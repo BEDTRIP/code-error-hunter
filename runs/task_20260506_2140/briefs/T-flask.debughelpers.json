@@ -1,0 +1,33 @@
+{
+  "task_id": "T-flask.debughelpers",
+  "task_type": "module",
+  "module": "flask.debughelpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/debughelpers.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_top_cc_function",
+      "value": 13,
+      "comparison": "explain_template_loading_attempts @ src/flask/debughelpers.py:124",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "investigation_brief": "flask.debughelpers is a debugging utility module (129 SLOC) that provides development-time helpers like template loading explanations and redirect debugging. The brief highlights two key issues: explain_template_loading_attempts has high cyclomatic complexity (CC=13), suggesting a Long Method smell, and there's an assert statement outside a test that will be disabled with python -O optimization. The searcher should focus on whether the high CC function can be refactored into smaller, more focused methods, and whether the assert should be replaced with proper runtime validation. Don't spend time on trivial helper functions; concentrate on the complex debugging logic.",
+  "open_questions": [
+    "Can explain_template_loading_attempts (CC=13) be refactored into smaller, single-responsibility methods to reduce complexity?",
+    "Should the assert statement at line 59 be replaced with proper runtime validation (raise TypeError/ValueError) since it's disabled under python -O?",
+    "Are there other debugging helpers in this module that have similar complexity issues or rely on optimization-sensitive constructs?"
+  ]
+}

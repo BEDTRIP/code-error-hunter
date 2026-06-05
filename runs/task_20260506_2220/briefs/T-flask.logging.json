@@ -1,0 +1,69 @@
+{
+  "task_id": "T-flask.logging",
+  "task_type": "module",
+  "module": "flask.logging",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/logging.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "local_proxy_usage",
+      "smell_hint": "B7",
+      "file": "playground/flask/src/flask/logging.py",
+      "line": 15,
+      "snippet": "@LocalProxy",
+      "note": "wsgi_errors_stream uses LocalProxy decorator for request-aware error stream selection; verify type safety and proxy behavior."
+    },
+    {
+      "kind": "default_handler_config",
+      "smell_hint": "B15",
+      "file": "playground/flask/src/flask/logging.py",
+      "line": 52,
+      "snippet": "default_handler = logging.StreamHandler(wsgi_errors_stream)",
+      "note": "Module-level default handler configuration; check if format string contains any sensitive data patterns."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.logging is an entry module providing logging configuration utilities for Flask applications. The module uses LocalProxy for request-aware error stream selection and defines a default log handler with a specific format. No print statements, hardcoded secrets, mutable class attributes, or caching patterns detected. The module is small and focused but should be examined for LocalProxy edge cases and whether the default logging format could leak sensitive information in certain configurations.",
+  "open_questions": [
+    "Does the LocalProxy-wrapped wsgi_errors_stream handle None/empty request contexts correctly in all execution paths?",
+    "Could the default log format '[%(asctime)s] %(levelname)s in %(module)s: %(message)s' inadvertently expose sensitive data in module names or messages?",
+    "Does has_level_handler function properly handle logging hierarchy with propagate=False edge cases?",
+    "Should create_logger be caching logger instances with @lru_cache to avoid repeated configuration checks?"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "T-core.orchestration",
+  "task_type": "module",
+  "module": "core.orchestration",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 4,
+      "comparison": "> p90 (~2)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "logging_mistake_in_submodules",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line": 40,
+      "snippet": "        print(f\"--- Starting station using {self.config.config_path} ---\")",
+      "note": "Orchestration submodules contain 38 print statements (B21) instead of proper logging. This __init__.py re-exports those modules, so the smell propagates."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 38
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 3
+    }
+  ],
+  "investigation_brief": "This __init__.py re-exports key orchestration components: ProcessOrchestrator, TangoHealthCheck, StationConfig, Station, Service. While the file itself is trivial, its high_out_degree (4) reflects its role as facade for the orchestration subsystem. Scout greps revealed B21 logging mistakes in submodules - 38 print statements across station.py, manager.py, cli.py, and emulator_dashboard.py instead of proper logging. No hardcoded secrets, resource leaks (open() uses with), or async functions found. The searcher should focus on whether print statements should be replaced with logging and verify the facade's exported API matches actual usage.",
+  "open_questions": [
+    "scout_observations[0] shows 38 print statements in orchestration submodules - should these be converted to proper logging (logger.info/etc.)?",
+    "The module has high_out_degree (4) - does this facade properly abstract the orchestration subsystem, or is it leaking implementation details?",
+    "Lines 1-4 import specific symbols - is this the complete public API, or are other symbols from submodules being used directly elsewhere?"
+  ]
+}

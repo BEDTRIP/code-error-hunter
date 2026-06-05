@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "run_id": "task_20260506_2332",
+  "cap": 10,
+  "task_ids": ["B-scc1", "T-flask.app", "T-flask.cli", "B-pair-flask.app_flask.signals", "T-flask.wrappers", "T-flask.globals", "T-flask.helpers", "T-flask.ctx", "T-flask.debughelpers", "B-pair-flask_flask.signals"]
+}

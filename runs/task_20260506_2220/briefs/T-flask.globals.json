@@ -1,0 +1,91 @@
+{
+  "task_id": "T-flask.globals",
+  "task_type": "module",
+  "module": "flask.globals",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/globals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_in_degree",
+      "value": 12,
+      "comparison": "> p95 (~9)",
+      "note": "Many modules import from this one. Changes have wide blast radius — watch for Large Class / God Object."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.2419,
+      "comparison": "> p90 (~0.1289)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "deprecated_alias",
+      "smell_hint": "maintenance",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 65,
+      "snippet": "def __getattr__(name: str) -> t.Any:",
+      "note": "__getattr__ provides deprecated 'request_ctx' alias for 'app_ctx' with Flask 4.0 removal warning."
+    },
+    {
+      "kind": "proxy_bottleneck",
+      "smell_hint": "architecture",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 41,
+      "snippet": "app_ctx: AppContextProxy = LocalProxy(",
+      "note": "Defines LocalProxy objects that are imported by 12+ modules (high in-degree), creating a central bottleneck."
+    },
+    {
+      "kind": "protocol_leak",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 18,
+      "snippet": "def _get_current_object(self) -> T: ...",
+      "note": "Protocol defines _get_current_object() method that other modules access directly (seen in scout_observations for app.py and cli.py)."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\s+\\w+\\s*(?:\\([^)]*\\))?:\\s*$",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "\\w+\\s*=\\s*\\[\\]",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "`flask.globals` is a small module (77 LOC) but critical hub with highest betweenness (0.2419) and high in-degree (12). It defines context-local proxies (`current_app`, `request`, `session`, `g`) using `LocalProxy` and `ContextVar`. Scout found a deprecated `request_ctx` alias in `__getattr__` (removal in Flask 4.0), and a `ProxyMixin` protocol that leaks `_get_current_object()` method accessed by other modules (intensive coupling A7). As the central context management bottleneck, verify proxy performance and thread/async safety. The module has no traditional code smells due to its simplicity, but its architectural role makes it high-risk for changes.",
+  "open_questions": [
+    "scout_observations[0] shows `__getattr__` for deprecated `request_ctx` — are there usages in the codebase that need updating before Flask 4.0?",
+    "scout_observations[1] notes proxy bottleneck — do the `LocalProxy` objects have performance overhead in hot paths, and could they be optimized?",
+    "scout_observations[2] flags `_get_current_object()` protocol — why do modules like `app.py` and `cli.py` access this private method instead of using public proxy API?",
+    "Graph shows high betweenness (0.2419) — which specific import paths go through globals, and could any be restructured to reduce centrality?",
+    "The module has no metric_observations (small size) but high graph impact — does this indicate missing metrics for architectural importance vs. code size?"
+  ]
+}

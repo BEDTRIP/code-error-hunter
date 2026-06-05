@@ -1,0 +1,399 @@
+{
+  "schema_version": 3,
+  "project_root": "C:\\Users\\Andrey\\Projects\\vkr2\\playground\\ksrs_saxs_copy",
+  "packages": [
+    "core"
+  ],
+  "aggregation_depth": 3,
+  "file_module_count": 17,
+  "module_count": 17,
+  "edge_count": 10,
+  "file_edge_count": 10,
+  "cycle_count": 0,
+  "cycle_max_len": 4,
+  "cycles_truncated": false,
+  "scc_count": 0,
+  "role_distribution": {
+    "isolated": 9,
+    "entry": 3,
+    "hub": 2,
+    "leaf": 3
+  },
+  "nodes": [
+    {
+      "id": "core"
+    },
+    {
+      "id": "core.controllers"
+    },
+    {
+      "id": "core.controllers.acs_motor_controller"
+    },
+    {
+      "id": "core.controllers.configurable_controller"
+    },
+    {
+      "id": "core.controllers.configurable_switch"
+    },
+    {
+      "id": "core.device_servers"
+    },
+    {
+      "id": "core.device_servers.acs_logging"
+    },
+    {
+      "id": "core.device_servers.acs_motor_mock"
+    },
+    {
+      "id": "core.macros"
+    },
+    {
+      "id": "core.macros.saxs_motion"
+    },
+    {
+      "id": "core.orchestration"
+    },
+    {
+      "id": "core.orchestration.cli"
+    },
+    {
+      "id": "core.orchestration.config"
+    },
+    {
+      "id": "core.orchestration.emulator_dashboard"
+    },
+    {
+      "id": "core.orchestration.health_check"
+    },
+    {
+      "id": "core.orchestration.manager"
+    },
+    {
+      "id": "core.orchestration.station"
+    }
+  ],
+  "edges": [
+    {
+      "from": "core.controllers.acs_motor_controller",
+      "to": "core.device_servers.acs_logging",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration.manager",
+      "to": "core.orchestration.health_check",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.config",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.health_check",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.manager",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.station",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration.cli",
+      "to": "core.orchestration.station",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.config",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.health_check",
+      "weight": 1
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.manager",
+      "weight": 1
+    }
+  ],
+  "file_edges": [
+    {
+      "from": "core.controllers.acs_motor_controller",
+      "to": "core.device_servers.acs_logging",
+      "line": null
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.config",
+      "line": null
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.health_check",
+      "line": null
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.manager",
+      "line": null
+    },
+    {
+      "from": "core.orchestration",
+      "to": "core.orchestration.station",
+      "line": null
+    },
+    {
+      "from": "core.orchestration.cli",
+      "to": "core.orchestration.station",
+      "line": null
+    },
+    {
+      "from": "core.orchestration.manager",
+      "to": "core.orchestration.health_check",
+      "line": null
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.config",
+      "line": null
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.health_check",
+      "line": null
+    },
+    {
+      "from": "core.orchestration.station",
+      "to": "core.orchestration.manager",
+      "line": null
+    }
+  ],
+  "metrics": {
+    "core": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/__init__.py",
+      "exports": []
+    },
+    "core.controllers.acs_motor_controller": {
+      "in_degree": 0,
+      "out_degree": 1,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 1,
+      "role": "entry",
+      "facade": "core/controllers/acs_motor_controller.py",
+      "exports": [
+        "ACSMotorController"
+      ]
+    },
+    "core.device_servers.acs_motor_mock": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/device_servers/acs_motor_mock.py",
+      "exports": [
+        "ACSController",
+        "ACSMotor"
+      ]
+    },
+    "core.orchestration.manager": {
+      "in_degree": 2,
+      "out_degree": 1,
+      "betweenness": 0.0,
+      "transitive_in_degree": 3,
+      "transitive_out_degree": 1,
+      "role": "hub",
+      "facade": "core/orchestration/manager.py",
+      "exports": [
+        "wait_for",
+        "ProcessOrchestrator"
+      ]
+    },
+    "core.orchestration": {
+      "in_degree": 0,
+      "out_degree": 4,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 4,
+      "role": "entry",
+      "facade": "core/orchestration/__init__.py",
+      "exports": [
+        "ProcessOrchestrator",
+        "TangoHealthCheck",
+        "StationConfig",
+        "Station",
+        "Service"
+      ]
+    },
+    "core.orchestration.config": {
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 3,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "core/orchestration/config.py",
+      "exports": [
+        "StationConfig"
+      ]
+    },
+    "core.device_servers": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/device_servers/__init__.py",
+      "exports": []
+    },
+    "core.orchestration.emulator_dashboard": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/orchestration/emulator_dashboard.py",
+      "exports": [
+        "main"
+      ]
+    },
+    "core.macros.saxs_motion": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/macros/saxs_motion.py",
+      "exports": [
+        "home"
+      ]
+    },
+    "core.device_servers.acs_logging": {
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 1,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "core/device_servers/acs_logging.py",
+      "exports": [
+        "log_method",
+        "log_init"
+      ]
+    },
+    "core.controllers.configurable_switch": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/controllers/configurable_switch.py",
+      "exports": [
+        "ConfigurableSwitchController"
+      ]
+    },
+    "core.macros": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/macros/__init__.py",
+      "exports": []
+    },
+    "core.controllers": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/controllers/__init__.py",
+      "exports": []
+    },
+    "core.controllers.configurable_controller": {
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 0,
+      "role": "isolated",
+      "facade": "core/controllers/configurable_controller.py",
+      "exports": [
+        "ConfigurableController"
+      ]
+    },
+    "core.orchestration.health_check": {
+      "in_degree": 3,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 4,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "core/orchestration/health_check.py",
+      "exports": [
+        "wait_for",
+        "TangoHealthCheck",
+        "TCPHealthCheck",
+        "EPICSHealthCheck"
+      ]
+    },
+    "core.orchestration.cli": {
+      "in_degree": 0,
+      "out_degree": 1,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 4,
+      "role": "entry",
+      "facade": "core/orchestration/cli.py",
+      "exports": [
+        "Station",
+        "setup_logging",
+        "StationCLI",
+        "main"
+      ]
+    },
+    "core.orchestration.station": {
+      "in_degree": 2,
+      "out_degree": 3,
+      "betweenness": 0.0125,
+      "transitive_in_degree": 2,
+      "transitive_out_degree": 3,
+      "role": "hub",
+      "facade": "core/orchestration/station.py",
+      "exports": [
+        "ProcessOrchestrator",
+        "StationConfig",
+        "TangoHealthCheck",
+        "TCPHealthCheck",
+        "EPICSHealthCheck",
+        "Service",
+        "Station",
+        "main"
+      ]
+    }
+  },
+  "scc": [],
+  "cycles": []
+}

@@ -1,0 +1,63 @@
+{
+  "task_id": "T-core.orchestration.cli",
+  "task_type": "module",
+  "module": "core.orchestration.cli",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/cli.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "print_statement",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line": 25,
+      "snippet": "        print(\"Stopping station...\")",
+      "note": "CLI uses print statements instead of logging - acceptable for CLI but consider using logging for consistency."
+    },
+    {
+      "kind": "print_statement",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line": 56,
+      "snippet": "            print(\"\\nShutting down station...\")",
+      "note": "CLI uses print statements instead of logging - acceptable for CLI but consider using logging for consistency."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This module implements a CLI interface for station orchestration using argparse. Scout found print statements (B21) used for user feedback - acceptable for CLI but could use logging for consistency with other modules. No hardcoded secrets, resource leaks, or other obvious smells detected. As a CLI entry point, focus on argument validation, help text clarity, and proper exit codes.",
+  "open_questions": [
+    "scout_observations show print statements at lines 25 and 56 - should these use logging instead for consistency with the rest of the codebase?",
+    "The CLI uses argparse but doesn't show subcommand structure - are there missing subcommands or is this a simple single-command CLI?",
+    "Error handling for station startup failures - does the CLI provide informative error messages and proper exit codes?"
+  ]
+}

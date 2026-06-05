@@ -1,0 +1,138 @@
+{
+  "task_id": "T-core.orchestration",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "The core.orchestration module is a facade that re-exports key orchestration components (ProcessOrchestrator, TangoHealthCheck, StationConfig, Station, Service) from its submodules. The module itself is trivial (7 lines) but has high out-degree (4) as it aggregates the orchestration subsystem. Scout greps found 38 print statements across submodules instead of proper logging (B21). The brief questions whether print statements should be converted to logging, if the facade properly abstracts the subsystem, and if the exported API is complete. Analysis shows inconsistent logging practices across submodules, with some using proper logging alongside print statements, and the facade not being used by external modules (in-degree 0).",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The 38 print statements across orchestration submodules (B21) should be converted to proper logging for production use.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Examined sample print statements: many are debug/info/error messages (e.g., 'DEBUG: Starting service:', 'ERROR: Service failed') that should use logging, though some user-facing CLI output may be acceptable."
+    },
+    {
+      "id": "H2",
+      "statement": "The high out-degree (4) indicates the facade properly aggregates the orchestration subsystem without leaking implementation details.",
+      "source": "brief.graph_observations[0]",
+      "outcome": "refuted",
+      "evidence_note": "Module graph shows core.orchestration has in-degree 0 (no external modules import from it); external modules import submodules directly (e.g., core.orchestration.cli imports from core.orchestration.station)."
+    },
+    {
+      "id": "H3",
+      "statement": "The facade exports Service from station.py but Service is a dataclass - potential Data Class smell (A4).",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "Service is a @dataclass which according to smell dictionary A4 is NOT a finding as @dataclass is an intended data container."
+    },
+    {
+      "id": "H4",
+      "statement": "Inconsistent logging practices across submodules (some use logger, some use print, some mix both) indicates lack of consistent logging strategy.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "station.py, manager.py, health_check.py, cli.py have logger but use print inconsistently; emulator_dashboard.py configures logging but uses only print."
+    },
+    {
+      "id": "H5",
+      "statement": "emulator_dashboard.py configures logging but doesn't use it - all output is via print statements.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "File has logging.basicConfig(level=logging.INFO) but all 13 print statements use print() instead of logger calls."
+    },
+    {
+      "id": "H6",
+      "statement": "The facade might be missing some exports that are used elsewhere.",
+      "source": "brief.open_questions[2]",
+      "outcome": "confirmed",
+      "evidence_note": "Facade isn't used at all (in-degree 0); external modules import submodules directly, suggesting facade may be unnecessary or incomplete."
+    },
+    {
+      "id": "H7",
+      "statement": "Some print statements might be for user-facing CLI output (acceptable) while others are for debugging (should be logging).",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "emulator_dashboard.py banner output is user-facing; cli.py 'Stopping station...' is user feedback; but manager.py 'DEBUG:' and 'ERROR:' messages should use logging."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "title": "38 print statements instead of proper logging in orchestration submodules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration",
+      "line_ranges": [[40, 40], [50, 50], [55, 55], [91, 91], [116, 116], [123, 123], [179, 179], [192, 192], [200, 202], [207, 207], [234, 234]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Scout grep found 38 print statements across station.py, manager.py, cli.py, and emulator_dashboard.py",
+        "station.py line 40: print(f\"--- Starting station using {self.config.config_path} ---\") - startup banner should be logger.info",
+        "manager.py line 56: print(f\"DEBUG: Starting service: {name}\") - debug output should be logger.debug",
+        "manager.py line 118: print(f\"\\nERROR: Service '{name}' failed to start or failed health check.\") - error should be logger.error",
+        "Files have logger = logging.getLogger(__name__) defined but use print inconsistently"
+      ],
+      "consequence": "Print statements bypass logging configuration, making it impossible to control output levels, redirect to files, or filter messages in production. Debug/error messages won't be captured in logs, hindering troubleshooting.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1", "H4", "H7"]
+    },
+    {
+      "id": "F2",
+      "category": "inconsistent-logging-practices",
+      "smell_hint": null,
+      "title": "Inconsistent logging strategy across orchestration submodules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration",
+      "line_ranges": [[1, 7], [15, 15]],
+      "symbol": null,
+      "evidence_bullets": [
+        "station.py: imports logging, defines logger, but uses 12 print statements alongside 1 logger.debug call",
+        "manager.py: imports logging, defines logger, uses 4 logger calls (info/warning) but 8 print statements",
+        "health_check.py: imports logging, defines logger, uses 5 logger calls properly",
+        "cli.py: imports logging, defines logger and setup_logging(), but uses 2 print statements",
+        "emulator_dashboard.py: imports and configures logging but uses 13 print statements, 0 logger calls"
+      ],
+      "consequence": "Inconsistent logging makes the codebase harder to maintain and debug. Different modules behave differently, requiring developers to remember which module uses which output method. Log aggregation and filtering becomes unreliable.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F3",
+      "category": "unused-facade",
+      "smell_hint": null,
+      "title": "Orchestration facade not used by external modules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+      "line_ranges": [[1, 6]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Module graph shows core.orchestration has in-degree 0 (no external modules import from it)",
+        "core.orchestration.cli imports from core.orchestration.station directly, not through facade",
+        "Facade exports 5 symbols but isn't used as intended entry point",
+        "High out-degree (4) reflects facade importing submodules, not external usage"
+      ],
+      "consequence": "The facade adds indirection without providing value. External modules import submodules directly, making the facade redundant. If facade is meant to be public API, it should be used consistently; otherwise it creates confusion about the proper way to import orchestration components.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H2", "H6"]
+    },
+    {
+      "id": "F4",
+      "category": "configured-but-unused-logging",
+      "smell_hint": "B21",
+      "title": "emulator_dashboard.py configures logging but uses only print statements",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [[19, 24], [28, 64]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "Line 24: logging.basicConfig(level=logging.INFO) configures logging",
+        "Lines 28-64: 13 print() statements for all output (banner, status, instructions)",
+        "No logger defined or used in the file",
+        "All output bypasses configured logging system"
+      ],
+      "consequence": "Logging configuration is wasted effort; output cannot be controlled via log levels or redirected. In production, print statements may interfere with log aggregation and monitoring systems that expect structured logging.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    }
+  ],
+  "summary_note": "Orchestration subsystem has inconsistent logging practices (38 print statements mixed with proper logging) and an unused facade. Primary issue is B21 logging mistakes across multiple submodules."
+}

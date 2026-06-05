@@ -1,0 +1,121 @@
+{
+  "task_id": "T-core.orchestration.station",
+  "task_type": "module",
+  "module": "core.orchestration.station",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/station.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 18,
+      "comparison": "Station.start_service @ core/orchestration/station.py:96",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 3,
+      "comparison": "> p90 (~2)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.0125,
+      "comparison": "> p90 (~0)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line": 84,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line": 40,
+      "snippet": "print(f\"--- Starting station using {self.config.config_path} ---\")",
+      "note": "Multiple self.config.attribute chains (10 hits) suggest Station may be doing too much configuration work that belongs in Config class."
+    },
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line": 59,
+      "snippet": "\"tango_fixtures._db_launcher\",",
+      "note": "Accessing leading-underscore member of external module indicates tight coupling that may break if implementation changes."
+    },
+    {
+      "kind": "long_method_candidate",
+      "smell_hint": "A1",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line": 96,
+      "snippet": "def start_service(self, name: str) -> Service:",
+      "note": "Function with high CC (18) identified; 11 total functions in module suggests potential for method extraction."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "\\\\w+\\\\.\\\\w+\\\\.\\\\w+\\\\.\\\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\\\._[a-z]\\\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\\\s*(async\\\\s+)?def\\\\s+\\\\w+",
+      "hits": 11
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\\\s+def[\\\\s\\\\S]+?(requests\\\\.|urllib\\\\.|\\\\.read\\\\(\\\\)|open\\\\()",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\\\([\\\\s\\\\S]*?\\\\braise\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\\\s*=\\\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\\\.)?lru_cache\\\\s*\\\\(\\\\s*(?:maxsize\\\\s*=\\\\s*None\\\\s*)?\\\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "core.orchestration.station is the main entry point for SAXS beamline station management, coordinating service startup with complex orchestration logic. The high CC (18) in start_service() combined with 10+ self.config.attribute chains suggests feature envy where Station handles too much configuration work. The module shows intensive coupling via access to tango_fixtures._db_launcher, risking breakage if that module's internals change. While no resource leaks or hardcoded secrets were found, the broad exception at line 84 and central architectural position make error handling critical.",
+  "open_questions": [
+    "scout_observations[0] shows 10 self.config.attribute chains - should configuration logic be moved to StationConfig class to reduce feature envy?",
+    "scout_observations[1] accesses tango_fixtures._db_launcher - is this a stable API or internal implementation detail that could change?",
+    "structural_observations[0] has broad Exception catch at line 84 - what specific exceptions should be caught instead for proper error recovery?",
+    "metric_observations[1] flags start_service() with CC=18 - can this be split into smaller methods (env setup, registration, health check)?"
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "task_id": "B-scc1",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask",
+    "flask.app",
+    "flask.blueprints",
+    "flask.cli",
+    "flask.ctx",
+    "flask.debughelpers",
+    "flask.globals",
+    "flask.helpers",
+    "flask.json",
+    "flask.json.tag",
+    "flask.sessions",
+    "flask.templating",
+    "flask.testing",
+    "flask.wrappers"
+  ],
+  "files": [
+    "playground/flask/src/flask/__init__.py",
+    "playground/flask/src/flask/app.py",
+    "playground/flask/src/flask/blueprints.py",
+    "playground/flask/src/flask/cli.py",
+    "playground/flask/src/flask/ctx.py",
+    "playground/flask/src/flask/debughelpers.py",
+    "playground/flask/src/flask/globals.py",
+    "playground/flask/src/flask/helpers.py",
+    "playground/flask/src/flask/json/__init__.py",
+    "playground/flask/src/flask/json/tag.py",
+    "playground/flask/src/flask/sessions.py",
+    "playground/flask/src/flask/templating.py",
+    "playground/flask/src/flask/testing.py",
+    "playground/flask/src/flask/wrappers.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 6046,
+      "comparison": "combined LOC across boundary members",
+      "note": "Boundary covers a substantial slice of code."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 in at least one member",
+      "note": "Complex methods on the boundary increase coupling risk."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "boundary_scc",
+      "value": 14,
+      "comparison": "SCC of 14 modules",
+      "note": "Modules form a strongly connected component — they import each other transitively. Look for circular contracts and shared mutable state."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/blueprints.py",
+      "line": 19,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 650,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "is_for_literal",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 845,
+      "snippet": "'When \"--cert\" is \"adhoc\", \"--key\" is not used.', ctx, param",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 956,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 563,
+      "snippet": "def __init__(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 935,
+      "snippet": "def run_command(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 200,
+      "snippet": "def url_for(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 417,
+      "snippet": "def send_file(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 59,
+      "snippet": "assert not (base_url or subdomain or url_scheme) or (",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 49,
+      "snippet": "def __init__(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "This boundary encompasses the entire strongly connected component (SCC) of 14 core Flask modules that form a tightly coupled cluster. According to project_map, these modules represent the central application framework including the Flask class, CLI, context management, and request/response handling. The boundary_scc observation indicates all these modules import each other transitively, creating a high risk of circular dependencies and shared mutable state. The searcher should focus on understanding the contracts between these modules rather than their internal implementations. Don't waste time on individual module smells that are already covered by separate module tasks; instead examine how these modules interact across boundaries.",
+  "open_questions": [
+    "What specific circular dependencies exist between flask.app and flask.cli that create the mutual imports shown in the graph?",
+    "How does flask.globals (central hub with betweenness 0.2419) share thread-local state across the SCC, and are there any race condition risks?",
+    "Do the multiple broad exception catches in flask.app (lines 1017, 1045, 1598) and flask.cli (line 650) intentionally swallow all exceptions, or should they be more specific?",
+    "Is the eval/exec usage in flask.cli line 1023 (eval(compile(...))) a security risk for arbitrary code execution, or is the context properly sandboxed?",
+    "Are the assert statements in flask.debughelpers line 59 and flask.testing line 59 critical runtime checks that would fail silently under python -O optimization?"
+  ]
+}

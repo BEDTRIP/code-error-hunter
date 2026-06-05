@@ -1,0 +1,26 @@
+{
+  "task_id": "T-core.device_servers",
+  "task_type": "module",
+  "module": "core.device_servers",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/device_servers/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [],
+  "investigation_brief": "This is a simple package __init__.py (11 lines) that adds the device_servers directory to sys.path and imports two submodules: acs_motor_mock and acs_logging. No scout queries were run as this is a trivial boilerplate file with no substantive code. The module's sole purpose is organizational to expose device server submodules. With only sys.path manipulation and imports, there are no code smells to investigate here.",
+  "open_questions": [
+    "Line 5-7 modifies sys.path at runtime - same pattern as in controllers/__init__.py. Is this a standard pattern in the codebase?",
+    "The module doesn't re-export the imported submodules in __all__ - should it for cleaner public API?"
+  ]
+}

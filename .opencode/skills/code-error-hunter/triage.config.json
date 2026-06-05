@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "_doc": "Triage configuration. Drives the deterministic triage_findings tool. Override any field; missing fields fall back to baked-in defaults inside triage_findings.ts. Every value here is copied into triage_draft.json for reproducibility. The searcher emits open-vocabulary categories and an initial_severity per finding; triage applies blast escalation, dedup, and cross-module clustering — it does NOT assign severity from a pattern lookup table anymore.",
+
+  "dedup": {
+    "_doc": "Single dedup strategy for every category. Two findings in the same file with the same category, the same symbol, and line ranges that round into the same line_window are exact duplicates. Fuzzy dedup runs after that, pair-wise within the same category, using line-overlap Jaccard.",
+    "line_window": 5,
+    "fuzzy_threshold": 0.7,
+    "fuzzy_weights": { "category": 0.4, "file": 0.3, "lines": 0.3 }
+  },
+
+  "severity_escalation": {
+    "_doc": "The searcher provides initial_severity per finding. Triage may bump it AT MOST ONE LEVEL per finding, regardless of blast — even at blast=1.0 a `low` finding only becomes `medium`. Critical never escalates. Thresholds are intentionally tight so that escalation only fires for the truly hot modules: low→medium needs blast >= 0.7, medium→high needs blast >= 0.85, high→critical needs blast >= 0.95. This respects the searcher's own assessment instead of overriding it.",
+    "blast_thresholds": {
+      "low_to_medium": 0.7,
+      "medium_to_high": 0.85,
+      "high_to_critical": 0.95
+    }
+  },
+
+  "cross_module_clusters": {
+    "_doc": "Auto-cluster: any open-vocabulary category that appears in >= min_modules distinct modules surfaces as one architectural finding A-NN. No category whitelist — the searcher's vocabulary drives clustering.",
+    "min_modules": 3
+  },
+
+  "scoring": {
+    "_doc": "final_score = arch_bonus * (severity * w_severity + blast * w_blast + confidence * w_confidence). Weights add to 1. severity dominates because triage already escalates it via blast; blast contributes a small tie-break bonus.",
+    "severity_weights": {
+      "critical": 1.0,
+      "high": 0.8,
+      "medium": 0.5,
+      "low": 0.25
+    },
+    "confidence_weights": {
+      "high": 1.0,
+      "medium": 0.7,
+      "low": 0.4
+    },
+    "weights": {
+      "severity": 0.7,
+      "blast": 0.1,
+      "confidence": 0.2
+    },
+    "arch_bonus": 1.5,
+    "blast_source": "betweenness",
+    "_doc_blast_source": "Field name on metrics[m] in module_graph.json. Default is `betweenness` because it captures structural centrality (how many shortest paths cross this module) rather than popularity (`transitive_in_degree`). The latter overrates leaf data classes that everyone imports but whose bugs surface immediately at boot. Both fields are normalized to [0, 1] by dividing through the per-graph maximum. Fallback is `in_degree` if the chosen field is missing on a node."
+  },
+
+  "report": {
+    "_doc": "How the triage LLM subagent shapes report.md. It does not recompute scores, only renders prose; these limits are advisory.",
+    "top_n_executive_summary": 5,
+    "top_n_per_category": 10,
+    "include_heatmap": true,
+    "include_coverage_gaps": true
+  }
+}

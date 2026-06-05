@@ -1,0 +1,108 @@
+{
+  "task_id": "T-core.orchestration.emulator_dashboard",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This module is an example script that creates a web portal dashboard aggregating multiple hardware emulator UIs running on different ports. It's isolated from the rest of the core orchestration system, imports only standard library and external hwmodel.web.server, and appears to be a demo/utility script rather than production code. The brief flagged extensive print statements (B21) and hardcoded localhost URLs (B15-like) as primary concerns. The script has basic KeyboardInterrupt handling and runs an infinite loop to keep the portal alive.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The module uses 12+ print() statements for user feedback instead of proper logging (B21).",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Counted 12 print() calls in 68-line file; logging is configured but never used."
+    },
+    {
+      "id": "H2",
+      "statement": "Hardcoded localhost URLs make the script non-configurable for different environments (B15-like).",
+      "source": "brief.scout_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "URLs 'http://localhost:8081', 'http://localhost:8082', 'http://localhost:8083' appear as string literals in remotes list and print statements with no configuration options."
+    },
+    {
+      "id": "H3",
+      "statement": "The script imports logging but only calls basicConfig() without actually using a logger - dead import/setup.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Line 24 configures logging but no logging.info() or logger calls exist in the file."
+    },
+    {
+      "id": "H4",
+      "statement": "The infinite loop with KeyboardInterrupt handler is simplistic but acceptable for a demo script.",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "Pattern 'while True: time.sleep(1)' with KeyboardInterrupt handler is standard for simple scripts needing to run until interrupted - not a smell."
+    },
+    {
+      "id": "H5",
+      "statement": "The module is isolated (no imports from core) which may indicate it's an unused example.",
+      "source": "brief.graph_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Only imports standard library and hwmodel.web.server; no imports from core.orchestration.* or other project modules."
+    },
+    {
+      "id": "H6",
+      "statement": "Port numbers (8081-8083, 9000) are magic numbers without constants or documentation.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Ports appear as literal numbers in URLs and WebServer constructor with no named constants explaining their purpose."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "title": "emulator_dashboard uses print() instead of logging",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [[28, 35], [49, 56], [62, 64]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "12 print() calls throughout the 68-line file for user feedback",
+        "Line 24 configures logging with basicConfig() but no logger is ever used",
+        "Console UI built entirely with print statements instead of proper logging framework"
+      ],
+      "consequence": "Production deployment would lose log aggregation, filtering, and rotation capabilities; debug output mixed with user messages; cannot adjust verbosity per component.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "hardcoded-configuration",
+      "smell_hint": "B15",
+      "title": "emulator_dashboard has hardcoded URLs and ports",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [[33, 34], [43, 45], [40, 47]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "URLs 'http://localhost:8081', 'http://localhost:8082', 'http://localhost:8083' hardcoded in remotes list (lines 43-45)",
+        "Same URLs repeated in print statements (lines 33-34)",
+        "Portal host='localhost', port=9000 hardcoded in WebServer constructor (lines 40-41)",
+        "No command-line arguments or environment variables for configuration"
+      ],
+      "consequence": "Script cannot be deployed to different environments (staging, production) without code modification; cannot run emulators on different hosts or ports without editing source.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2", "H6"]
+    },
+    {
+      "id": "F3",
+      "category": "dead-code",
+      "smell_hint": null,
+      "title": "Unused logging configuration in emulator_dashboard",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [[24, 24]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Line 24: logging.basicConfig(level=logging.INFO) configures logging",
+        "No logging.info(), logging.debug(), or logger calls anywhere in file",
+        "All output uses print() statements instead"
+      ],
+      "consequence": "Unnecessary import and configuration adds cognitive load; if logging is needed later, the current setup may be inappropriate (basicConfig affects root logger globally).",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    }
+  ],
+  "summary_note": "Simple example script with hardcoded configuration and print-based UI; low risk as demo code but would need logging and configurability for production use."
+}

@@ -1,0 +1,74 @@
+{
+  "task_id": "B-pair-flask_flask.signals",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask",
+    "flask.signals"
+  ],
+  "files": [
+    "playground/flask/src/flask/__init__.py",
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "boundary_mutual",
+      "value": 20,
+      "comparison": "mutual edges total weight",
+      "note": "Two modules import each other heavily. Either the boundary is wrong, or one of them leaks abstractions across the line."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "heavy_import_boundary",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/__init__.py",
+      "line": 24,
+      "snippet": "from .signals import appcontext_popped as appcontext_popped",
+      "note": "flask package imports 10 signals from flask.signals (lines 24-33), creating heavy one-way coupling from facade to leaf module."
+    },
+    {
+      "kind": "simple_leaf_module",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/signals.py",
+      "line": 1,
+      "snippet": "from __future__ import annotations",
+      "note": "flask.signals is a simple 17-line module that only creates signal objects with blinker.Namespace, no complex logic or imports back to flask."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B23",
+      "pattern": "for\\s+\\w+\\s+in\\s+(\\w+).*?\\bif\\s+\\w+\\s+in\\s+\\1",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This boundary examines the relationship between flask (package __init__.py) and flask.signals (leaf signal module). The graph shows heavy mutual coupling (weight=20), but inspection reveals this is actually one-way: flask imports 10 signals from flask.signals for re-export, while flask.signals has no imports back to flask. This is a facade pattern where the main package exposes signals from a dedicated module. flask.signals is a simple 17-line module that only creates signal objects using blinker.Namespace. No intensive coupling, feature envy, or other boundary smells were found — the relationship appears to be a clean facade-to-implementation pattern.",
+  "open_questions": [
+    "graph_observations[0] shows mutual edges weight=20 but analysis reveals one-way imports — is the graph metric misleading, or are there hidden dependencies?",
+    "flask imports 10 signals from flask.signals (lines 24-33) — would it be cleaner to import the namespace and access signals as attributes instead of individual imports?",
+    "flask.signals is a very simple module with just signal creation — should it be merged into flask.__init__.py or another module to reduce module count, or is the separation valuable for organization?"
+  ]
+}

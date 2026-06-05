@@ -1,0 +1,158 @@
+{
+  "task_id": "T-flask.cli",
+  "task_type": "module",
+  "module": "flask.cli",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/cli.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1127,
+      "comparison": "> p90 (~682)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 5,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 18,
+      "comparison": "routes_command @ src/flask/cli.py:1061",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 650,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "is_for_literal",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 845,
+      "snippet": "'When \"--cert\" is \"adhoc\", \"--key\" is not used.', ctx, param",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 956,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 563,
+      "snippet": "def __init__(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 935,
+      "snippet": "def run_command(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "long_method_candidate",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1061,
+      "snippet": "def routes_command(sort: str = \"endpoint\", all_methods: bool = False) -> None:",
+      "note": "routes_command has CC=18 (highest in codebase) — complex formatting logic for CLI route listing; consider breaking into helper functions."
+    },
+    {
+      "kind": "eval_usage",
+      "smell_hint": "B14",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval() used to load startup script — security risk if startup file is untrusted; consider safer alternatives like importlib."
+    },
+    {
+      "kind": "quadratic_scan",
+      "smell_hint": "B23",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 55,
+      "snippet": "matches = [v for v in module.__dict__.values() if isinstance(v, Flask)]",
+      "note": "Scans entire module.__dict__ to find Flask instances — O(n) where n is total module attributes; could be expensive for large modules."
+    },
+    {
+      "kind": "proper_resource_handling",
+      "smell_hint": "B11",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1022,
+      "snippet": "with open(startup) as f:",
+      "note": "File opened with with statement — correct resource handling pattern (contrasts with app.py's open_resource())."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\\\s*(async\\\\s+)?def\\\\s+\\\\w+",
+      "hits": 39
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\\\s*=\\\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\\\bprint\\\\(\\\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\\\(\\\\)",
+      "hits": 1
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B2",
+      "pattern": "lambda\\\\b[^:]*:\\\\s*[^,\\\\n]*\\\\bfor\\\\s+\\\\w+\\\\s+in\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^\\\\s+\\\\w+\\\\s*=\\\\s*\\\\[\\\\]",
+      "hits": 3
+    }
+  ],
+  "investigation_brief": "flask.cli implements Flask's command-line interface with high complexity (max CC=18) and multiple complex functions. The module contains the codebase's most complex function, routes_command (CC=18), which formats route listings and is a prime Long Method candidate (A1). Scout confirmed the seed's finding of eval() usage (B14) for loading startup scripts — a security consideration. A quadratic scan of module.__dict__ (B23) was identified for finding Flask instances. Notably, the module demonstrates proper resource handling with with open() (B11), contrasting with app.py's pattern. No hardcoded secrets (B15) or logging mistakes (B21) were found.",
+  "open_questions": [
+    "scout_observations[0] flags routes_command with CC=18 — can this complex route formatting logic be decomposed into smaller functions (e.g., _format_route, _sort_routes, _build_table)?",
+    "scout_observations[1] confirms eval() usage for startup scripts — is there a threat model where startup files could be untrusted, and should this use importlib or a sandboxed executor instead?",
+    "scout_observations[2] shows quadratic scan of module.__dict__ — how large can module dictionaries grow in practice, and would a registry pattern be more efficient than scanning all attributes?",
+    "The module has 5 high-CC functions — are there common complexity patterns (e.g., nested conditionals, deep validation logic) that could be extracted into shared utilities?"
+  ]
+}

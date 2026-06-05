@@ -1,0 +1,130 @@
+{
+  "task_id": "T-core.orchestration.manager",
+  "task_type": "module",
+  "module": "core.orchestration.manager",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/manager.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 42,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 116,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 127,
+      "snippet": "except Exception as log_err:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 145,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 159,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 45,
+      "snippet": "def start_service(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "logging_mistake",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 30,
+      "snippet": "print('rootdir =',rootdir)",
+      "note": "7 print() statements in production orchestration code instead of proper logging; line 30 shows debug info that should use logger.debug()."
+    },
+    {
+      "kind": "mutable_class_attribute",
+      "smell_hint": "B10",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 32,
+      "snippet": "self.running_services: List[str] = []",
+      "note": "Mutable default as instance attribute; shared across methods but re-initialized per instance - less risky than class-level but still mutable state."
+    },
+    {
+      "kind": "debug_print_in_production",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line": 56,
+      "snippet": "print(f\"DEBUG: Starting service: {name}\")",
+      "note": "Explicit DEBUG prefix in print suggests leftover debug statements that should be converted to logger.debug() calls."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\\\s\\\\S]*?\\\\n\\\\s+\\\\w+\\\\s*=\\\\s*(\\\\[\\\\]|\\\\{\\\\}|set\\\\(\\\\))",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B22",
+      "pattern": "def \\\\w+\\\\([\\\\s\\\\S]+?\\\\b\\\\1\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B23",
+      "pattern": "for\\\\s+\\\\w+\\\\s+in\\\\s+(\\\\w+).*?\\\\bif\\\\s+\\\\w+\\\\s+in\\\\s+\\\\1",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\\\._[a-z]\\\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\\\([\\\\s\\\\S]*?\\\\braise\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\\\.)?lru_cache\\\\s*\\\\(\\\\s*(?:maxsize\\\\s*=\\\\s*None\\\\s*)?\\\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\\\bprint\\\\(\\\\)",
+      "hits": 7
+    },
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\\\s+NotImplementedError",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "core.orchestration.manager handles service lifecycle using xprocess with extensive error handling via broad Exception catches. The module shows logging anti-patterns with 7 print() statements (including DEBUG prefixes) that should use proper logging. The mutable instance attribute running_services tracks state across method calls. While no recursion, quadratic patterns, or intensive coupling were found, the long parameter list in start_service() (7 params) suggests a config object would improve readability. The many broad Exception catches (6 total) indicate error handling could be more specific.",
+  "open_questions": [
+    "scout_observations[0] shows 7 print() statements - should these be converted to logger.debug/info with appropriate log levels?",
+    "scout_observations[1] has mutable instance attribute running_services - is thread safety needed given multiple services may start concurrently?",
+    "structural_observations[5] shows start_service() with 7 parameters - would a ServiceConfig dataclass improve maintainability?",
+    "structural_observations[0-4] have 5 broad Exception catches - what specific exception types should be caught for each operation (file removal, process start, log reading)?"
+  ]
+}

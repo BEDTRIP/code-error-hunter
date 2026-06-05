@@ -1,0 +1,133 @@
+{
+  "task_id": "T-core.controllers.configurable_controller",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This is a Sardana motor controller that delegates to Tango devices, providing flexible configuration for attribute/command mapping. The code is large (510 LOC) and complex, with a high-cyclomatic-complexity StateOne method (CC=16) that handles state reading, limit switch checking, and state mapping. The brief flagged extensive broad exception handling (12 except Exception, 1 bare except) which the code confirms. The module is isolated in the dependency graph, suggesting it may be imported dynamically or is a standalone component.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "ConfigurableController.StateOne (CC=16) is a Long Method that handles too many responsibilities: reading device state, checking limit switches, mapping string states.",
+      "source": "brief.metric_observations[3]",
+      "outcome": "confirmed",
+      "evidence_note": "Method (lines 314-363) handles device proxy retrieval, axis config, left/right limit checking with error handling, state attribute reading, string-to-DevState mapping, and fallback logic."
+    },
+    {
+      "id": "H2",
+      "statement": "The 12 except Exception as e: handlers and 1 bare except: are overly broad exception handling (B4) that may swallow important exceptions.",
+      "source": "brief.structural_observations",
+      "outcome": "confirmed",
+      "evidence_note": "Multiple handlers catch Exception: some re-raise (OK), but StopOne and AbortOne log errors without re-raising (lines 409, 428), and StateOne limit checks use broad except for debug logging (lines 329, 339)."
+    },
+    {
+      "id": "H3",
+      "statement": "The class is a Large Class with 18 methods and many attributes (config dictionaries + instance variables).",
+      "source": "brief.metric_observations[0]",
+      "outcome": "partially confirmed",
+      "evidence_note": "Class has 18 methods and 43 config properties across two dictionaries; responsibilities are cohesive (motor control) but volume is high."
+    },
+    {
+      "id": "H4",
+      "statement": "The bare except: at line 294 in AddDevice is particularly dangerous as it swallows all exceptions including KeyboardInterrupt.",
+      "source": "brief.structural_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 294: 'except:' catches all exceptions when formatting device name pattern; should be except (TypeError, ValueError):"
+    },
+    {
+      "id": "H5",
+      "statement": "The _parse_value method (lines 255-268) has type conversion logic that could fail silently.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Method tries to convert strings to int/float/bool; returns original value on failure which may cause type mismatch later when Tango expects specific types."
+    },
+    {
+      "id": "H6",
+      "statement": "Resource management: DeleteDevice removes reference but doesn't ensure Tango device cleanup.",
+      "source": "self",
+      "outcome": "inconclusive",
+      "evidence_note": "DeleteDevice only removes from dict (line 311); unclear if Tango DeviceProxy needs explicit cleanup without Tango-specific knowledge."
+    },
+    {
+      "id": "H7",
+      "statement": "The class has many configurable properties (27 in ctrl_properties, 16 in axis_attributes) which could indicate over-parameterization.",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "43 properties seem necessary for flexible adapter between Sardana and arbitrary Tango devices; complexity appears inherent to the problem domain."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "ConfigurableController.StateOne is a Long Method with multiple responsibilities",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [[314, 363]],
+      "symbol": "ConfigurableController.StateOne",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 16 (radon rank C)",
+        "Handles device state reading, limit switch checking, state mapping, and error handling",
+        "50 lines with nested try-except blocks and multiple conditional branches"
+      ],
+      "consequence": "Hard to maintain and test; changes to state logic may inadvertently affect limit checking or error handling. High complexity increases bug risk in critical motor control path.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "title": "Bare except in AddDevice swallows all exceptions including KeyboardInterrupt",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [[294, 295]],
+      "symbol": "ConfigurableController.AddDevice",
+      "evidence_bullets": [
+        "Line 294: 'except:' (no exception type specified)",
+        "Catches all exceptions when formatting device name pattern with axis number",
+        "Swallows KeyboardInterrupt, SystemExit, and other critical exceptions"
+      ],
+      "consequence": "Critical interrupts (Ctrl+C) may be ignored; debugging harder as exception types are lost; should catch specific formatting exceptions like TypeError, ValueError.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2", "H4"]
+    },
+    {
+      "id": "F3",
+      "category": "broad-except-handling",
+      "smell_hint": "B4",
+      "title": "Overly broad Exception catching in motor control methods",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [[329, 330], [339, 340], [409, 410], [428, 429]],
+      "symbol": "ConfigurableController.StateOne, StopOne, AbortOne",
+      "evidence_bullets": [
+        "Lines 329-330: except Exception in limit check (debug log only)",
+        "Lines 339-340: except Exception in limit check (debug log only)",
+        "Lines 409-410: except Exception in StopOne (logs error, doesn't re-raise)",
+        "Lines 428-429: except Exception in AbortOne (logs error, doesn't re-raise)"
+      ],
+      "consequence": "Swallows exceptions that should propagate (StopOne, AbortOne failures hidden from caller); debug logging with Exception may hide real errors; makes system less debatable when hardware communication fails.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F4",
+      "category": "type-conversion-pitfall",
+      "smell_hint": null,
+      "title": "_parse_value method has fragile string-to-type conversion",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [[255, 268]],
+      "symbol": "ConfigurableController._parse_value",
+      "evidence_bullets": [
+        "Tries to convert '1/true/on' → 1, '0/false/off' → 0",
+        "Attempts float then int conversion for numeric strings",
+        "Returns original value on any conversion failure"
+      ],
+      "consequence": "Invalid strings (e.g., '1.2.3', '') pass through unchanged, may cause type errors later when Tango expects specific numeric/boolean types; silent failures make debugging hardware communication issues difficult.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    }
+  ],
+  "summary_note": "Configurable controller has maintainability issues: complex state method, dangerous exception handling, and fragile type conversion. Critical for motor control safety but isolated in dependency graph."
+}

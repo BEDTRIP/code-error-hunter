@@ -1,0 +1,21 @@
+{
+  "task_id": "T-flask.json.tag",
+  "task_type": "module",
+  "module": "flask.json.tag",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/tag.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_function_count",
+      "value": 44,
+      "comparison": "> p90 (~39)",
+      "note": "Many functions concentrated in one module. Worth checking responsibilities."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": null,
+  "open_questions": []
+}

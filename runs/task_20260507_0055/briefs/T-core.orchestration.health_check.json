@@ -1,0 +1,49 @@
+{
+  "task_id": "T-core.orchestration.health_check",
+  "task_type": "module",
+  "module": "core.orchestration.health_check",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/health_check.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_in_degree",
+      "value": 3,
+      "comparison": "> p95 (~2)",
+      "note": "Many modules import from this one. Changes have wide blast radius — watch for Large Class / God Object."
+    },
+    {
+      "kind": "high_transitive_in_degree",
+      "value": 4,
+      "comparison": "> p90 (~3)",
+      "note": "Reachable transitively from many modules — high real blast radius."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line": 22,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line": 44,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line": 125,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "investigation_brief": null,
+  "open_questions": []
+}

@@ -1,0 +1,80 @@
+{
+  "task_id": "T-flask.debughelpers",
+  "task_type": "module",
+  "module": "flask.debughelpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/debughelpers.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_top_cc_function",
+      "value": 13,
+      "comparison": "explain_template_loading_attempts @ src/flask/debughelpers.py:124",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "debug_only_assert",
+      "smell_hint": "B5",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement in FormDataRoutingRedirect.__init__ validates routing_exception type - will be disabled under python -O optimization flag."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B17",
+      "pattern": "==\\s*-?\\d+\\.\\d+|-?\\d+\\.\\d+\\s*==",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.debughelpers contains debugging utilities and error classes for development mode. The module has a high-complexity function explain_template_loading_attempts (CC=13) that formats template loading diagnostics. Scout confirmed the B5 assert statement finding and found no other common smells. The module's custom exception classes (UnexpectedUnicodeError, DebugFilesKeyError, FormDataRoutingRedirect) provide enhanced error messages but rely on assert for type validation. No hardcoded secrets, async issues, or logging problems were detected.",
+  "open_questions": [
+    "The explain_template_loading_attempts function (CC=13) at line 124 has high cyclomatic complexity - could its formatting logic be split into smaller helper functions?",
+    "FormDataRoutingRedirect.__init__ uses assert for type checking at line 59 - should this be replaced with a proper isinstance check since asserts are disabled with python -O?",
+    "DebugFilesKeyError builds error messages by joining string fragments - is there risk of injection from request.form values used in the error message at line 39?"
+  ]
+}

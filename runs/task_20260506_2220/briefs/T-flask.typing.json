@@ -1,0 +1,58 @@
+{
+  "task_id": "T-flask.typing",
+  "task_type": "module",
+  "module": "flask.typing",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/typing.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "complex_type_definitions",
+      "smell_hint": "B7",
+      "file": "playground/flask/src/flask/typing.py",
+      "line": 36,
+      "snippet": "ResponseReturnValue = t.Union[",
+      "note": "Module defines 14 complex type aliases with nested Unions, Callables, and TypeVars for framework contracts."
+    },
+    {
+      "kind": "type_workaround_comment",
+      "smell_hint": "B8",
+      "file": "playground/flask/src/flask/typing.py",
+      "line": 73,
+      "snippet": "# This should take Exception, but that either breaks typing the argument",
+      "note": "Comment documents type system workaround for ErrorHandlerCallable using `t.Any` instead of `Exception` due to typing limitations."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B20",
+      "pattern": "(?:return|=|,)\\s*\\(\\s*\\w+\\s*\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B7",
+      "pattern": "def \\w+\\(.*\\)\\s*->\\s*(\\w+)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `flask.typing` module (64 SLOC) contains type definitions for the framework's public API: 14 type aliases covering response values, headers, callbacks, etc. It uses complex nested `Union` and `Callable` types with `TypeVar`s. Notably, `ErrorHandlerCallable` uses `t.Any` instead of `Exception` due to typing limitations (documented in comments). This is a pure type declaration module with no runtime logic—typical for modern Python frameworks.",
+  "open_questions": [
+    "Line 73-82: The `ErrorHandlerCallable` workaround uses `t.Any` instead of `Exception`—does this hide type errors in user code?",
+    "Are all 14 type aliases actually used, or do some exist for forward compatibility only?",
+    "Should complex types like `ResponseReturnValue` (5-way Union) be broken down for readability?"
+  ]
+}

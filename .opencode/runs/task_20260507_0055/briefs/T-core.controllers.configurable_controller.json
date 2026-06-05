@@ -1,0 +1,131 @@
+{
+  "task_id": "T-core.controllers.configurable_controller",
+  "task_type": "module",
+  "module": "core.controllers.configurable_controller",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 510,
+      "comparison": "> p90 (~385)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_function_count",
+      "value": 18,
+      "comparison": "> p90 (~16)",
+      "note": "Many functions concentrated in one module. Worth checking responsibilities."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 16,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 16,
+      "comparison": "ConfigurableController.StateOne @ core/controllers/configurable_controller.py:314",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 246,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 294,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 304,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 329,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 339,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 360,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 372,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 391,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 409,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 428,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 448,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line": 496,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "investigation_brief": null,
+  "open_questions": []
+}

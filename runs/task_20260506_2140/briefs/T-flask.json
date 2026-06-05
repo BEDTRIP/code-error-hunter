@@ -1,0 +1,26 @@
+{
+  "task_id": "T-flask",
+  "task_type": "module",
+  "module": "flask",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 10,
+      "comparison": "> p90 (~7)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    }
+  ],
+  "structural_observations": [],
+  "investigation_brief": "This is the main Flask package facade (__init__.py) that re-exports key public APIs like Flask, Blueprint, Config, and decorators. The brief shows high out-degree (10 imports), which is expected for a facade but still warrants checking for Dispersed Coupling. The searcher should focus on whether this facade properly encapsulates the framework's complexity or just acts as a pass-through that creates tight coupling. Don't spend time on simple re-export statements; instead examine if any logic in this file creates Feature Envy by reaching into too many implementation details of imported modules.",
+  "open_questions": [
+    "Does the facade contain any business logic beyond simple re-exports that creates Feature Envy?",
+    "Are there any conditional imports or dynamic imports that could cause runtime issues?",
+    "Does the high out-degree indicate Dispersed Coupling where this module knows too much about many other modules' internals?",
+    "Are there any circular imports created or masked by this facade module?"
+  ]
+}

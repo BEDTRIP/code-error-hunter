@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "run_id": "task_20260507_0055",
+  "groups": [
+    {
+      "representative_id": "I-066",
+      "merged_ids": ["I-007", "I-010"],
+      "canonical_category": "bare-except",
+      "reason": "All three findings describe bare except statements that swallow KeyboardInterrupt and other exceptions. I-007 (ConfigurableController.AddDevice), I-010 (ConfigurableSwitchController.AddDevice), and I-066 (Station.cleanup) all use 'except:' or 'except Exception:' that catch all exceptions including KeyboardInterrupt and SystemExit. Same defect pattern across different modules."
+    },
+    {
+      "representative_id": "I-047",
+      "merged_ids": ["I-003", "I-011", "I-046"],
+      "canonical_category": "broad-except",
+      "reason": "All findings describe overly broad 'except Exception:' handlers. I-003 (ACSMotorController methods), I-011 (ConfigurableSwitchController methods), I-046 (wait_for function), and I-047 (TangoHealthCheck and EPICSHealthCheck) all catch Exception which swallows KeyboardInterrupt and masks error details. Same defect with different naming variations (broad-except vs broad-exception in I-056 is separate file/symbol)."
+    },
+    {
+      "representative_id": "I-008",
+      "merged_ids": [],
+      "canonical_category": "broad-except-handling",
+      "reason": "I-008 describes 'except Exception' catching in ConfigurableController methods. This is similar to broad-except but in different methods (StateOne, StopOne, AbortOne) than I-003/I-011/I-046/I-047. Keep separate as it's in different file and symbols."
+    },
+    {
+      "representative_id": "I-056",
+      "merged_ids": [],
+      "canonical_category": "broad-exception",
+      "reason": "I-056 describes 'except Exception' in ProcessOrchestrator methods (cleanup_stale_pids, start_service, stop_service, get_status). Similar to broad-except but in different file (manager.py) and different symbols. Keep separate."
+    },
+    {
+      "representative_id": "I-051",
+      "merged_ids": ["I-055", "I-035", "I-043"],
+      "canonical_category": "logging-mistakes",
+      "reason": "All findings describe using print statements instead of proper logging. I-051 (orchestration submodules), I-055 (ProcessOrchestrator), I-035 (CLI), and I-043 (emulator_dashboard) all report the same defect: print() used instead of configured logger. Same category, different modules."
+    },
+    {
+      "representative_id": "I-018",
+      "merged_ids": [],
+      "canonical_category": "hardcoded-log-path",
+      "reason": "I-018 describes hardcoded log file path in current working directory (acs_logging.py). Specific to log file location configuration."
+    },
+    {
+      "representative_id": "I-019",
+      "merged_ids": [],
+      "canonical_category": "log-truncation-no-rotation",
+      "reason": "I-019 describes FileHandler using mode='w' which truncates logs, no rotation. Specific to log rotation/truncation issue."
+    },
+    {
+      "representative_id": "I-052",
+      "merged_ids": [],
+      "canonical_category": "inconsistent-logging-practices",
+      "reason": "I-052 describes inconsistent logging strategy across orchestration submodules. Different from logging-mistakes as it's about inconsistency rather than print vs logging."
+    },
+    {
+      "representative_id": "I-054",
+      "merged_ids": [],
+      "canonical_category": "configured-but-unused-logging",
+      "reason": "I-054 describes logging configured but not used (print statements used instead). Similar to logging-mistakes but more specific about configuration waste."
+    },
+    {
+      "representative_id": "I-014",
+      "merged_ids": ["I-017", "I-024"],
+      "canonical_category": "inconsistent-package-patterns",
+      "reason": "All findings describe inconsistent __init__.py patterns across packages. I-014 (unnecessary sys.path manipulation), I-017 (inconsistent package patterns across core subpackages), and I-024 (inconsistent package facades) all relate to inconsistent package initialization patterns. Same underlying issue with different aspects."
+    },
+    {
+      "representative_id": "I-015",
+      "merged_ids": [],
+      "canonical_category": "missing-all-export",
+      "reason": "I-015 describes missing __all__ export list in core.controllers.__init__.py. Specific export list issue."
+    },
+    {
+      "representative_id": "I-016",
+      "merged_ids": [],
+      "canonical_category": "missing-module-docstring",
+      "reason": "I-016 describes missing module-level docstring. Specific documentation issue."
+    },
+    {
+      "representative_id": "I-026",
+      "merged_ids": [],
+      "canonical_category": "empty-package-init",
+      "reason": "I-026 describes completely empty __init__.py file. Specific empty file issue."
+    },
+    {
+      "representative_id": "I-053",
+      "merged_ids": [],
+      "canonical_category": "unused-facade",
+      "reason": "I-053 describes facade not used by external modules. Specific facade usage pattern issue."
+    }
+  ],
+  "stats": {
+    "groups": 13,
+    "merged_findings": 9,
+    "individual_after_merge": 58
+  }
+}

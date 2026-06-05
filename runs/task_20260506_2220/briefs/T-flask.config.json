@@ -1,0 +1,97 @@
+{
+  "task_id": "T-flask.config",
+  "task_type": "module",
+  "module": "flask.config",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/config.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 163,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 209,
+      "snippet": "exec(compile(config_file.read(), filename, \"exec\"), d.__dict__)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "hardcoded_secret_candidate",
+      "smell_hint": "B15",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 66,
+      "snippet": "SECRET_KEY = 'development key'",
+      "note": "Example in docstring shows hardcoded default secret - verify actual implementation doesn't ship with this default."
+    },
+    {
+      "kind": "resource_handling",
+      "smell_hint": "B11",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 208,
+      "snippet": "with open(filename, mode=\"rb\") as config_file:",
+      "note": "File opened with context manager - good practice, but config loading from arbitrary files should be audited for path traversal."
+    },
+    {
+      "kind": "config_class_structure",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 50,
+      "snippet": "class Config(dict):  # type: ignore[type-arg]",
+      "note": "Config class inherits from dict - may be a data class with mostly attribute access methods rather than behavior."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\()",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\s+\\w+\\s*(?:\\([^)]*\\))?:\\s*$",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A3",
+      "pattern": "^class\\s+\\w+",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "SECRET_KEY",
+      "pattern": "SECRET_KEY",
+      "hits": 1
+    }
+  ],
+  "investigation_brief": "flask.config provides configuration management with ConfigAttribute descriptor and Config dict subclass. The module shows security concerns with exec-based config loading (B14) and a broad except clause (B4). Scout found a hardcoded secret example in documentation (B15) and proper resource handling with context managers (B11). The Config class inheriting from dict suggests data class pattern (A4). As a leaf module with configuration responsibilities, the searcher should focus on security implications of exec-based loading and validation of the example hardcoded secret.",
+  "open_questions": [
+    "Line 66 shows `SECRET_KEY = 'development key'` in documentation - does the actual implementation prevent this insecure default in production?",
+    "The exec at line 209 loads arbitrary Python code - what safeguards exist against malicious config files?",
+    "The broad except Exception at line 163 swallows all errors during config loading - should this be more specific?",
+    "Config inherits from dict - does this lead to any interface confusion or missing validation compared to a custom class?"
+  ]
+}

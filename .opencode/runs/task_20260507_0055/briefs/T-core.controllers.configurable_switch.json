@@ -1,0 +1,123 @@
+{
+  "task_id": "T-core.controllers.configurable_switch",
+  "task_type": "module",
+  "module": "core.controllers.configurable_switch",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 121,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 161,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 170,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 198,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 216,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 246,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "exception_in_init",
+      "smell_hint": "B12",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 121,
+      "snippet": "except Exception as e:",
+      "note": "__init__ contains a try-except that catches Exception and re-raises - verify if this is proper resource cleanup or should be more specific."
+    },
+    {
+      "kind": "mutable_class_attribute_candidate",
+      "smell_hint": "B10",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line": 29,
+      "snippet": "    ctrl_properties = {",
+      "note": "Class-level dictionaries ctrl_properties and axis_attributes could be mutable defaults shared across instances - check if they're modified."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This module implements a configurable Sardana I/O controller for switches/shutters with hardware abstraction. The deterministic seed already flagged 6 broad/bare exception handlers (B4), which should be reviewed for specificity. Scout found that __init__ contains Exception catching that re-raises (B12) - verify if this is proper resource initialization error handling. Also, class-level dictionaries ctrl_properties and axis_attributes could be mutable class attributes (B10) - check if they're modified post-initialization. Given this is a hardware controller, focus on error handling robustness and state machine logic.",
+  "open_questions": [
+    "structural_observations show 6 broad/bare except statements - should these be narrowed to specific exceptions for a hardware controller?",
+    "scout_observations[0] shows __init__ catching Exception at line 121 - is this catching initialization failures from parent class or resource acquisition? Should it be more specific?",
+    "scout_observations[1] flags ctrl_properties and axis_attributes as mutable class attributes - are these ever modified after class definition, or are they read-only configuration templates?"
+  ]
+}

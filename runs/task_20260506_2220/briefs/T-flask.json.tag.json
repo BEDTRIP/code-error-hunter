@@ -1,0 +1,81 @@
+{
+  "task_id": "T-flask.json.tag",
+  "task_type": "module",
+  "module": "flask.json.tag",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/tag.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_function_count",
+      "value": 44,
+      "comparison": "> p90 (~39)",
+      "note": "Many functions concentrated in one module. Worth checking responsibilities."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "tag_class_proliferation",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/json/tag.py",
+      "line": 60,
+      "snippet": "class JSONTag:",
+      "note": "Base tag class with 8+ concrete subclasses (TagDict, PassDict, TagTuple, etc.); each implements check/to_json/to_python - potential for code duplication."
+    },
+    {
+      "kind": "many_small_functions",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/json/tag.py",
+      "line": 32,
+      "snippet": "def check(self, value):",
+      "note": "Module has 37 function definitions; many are small one-liner methods in tag classes - could indicate over-decomposition."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\s*(async\\s+)?def\\s+\\w+",
+      "hits": 37
+    },
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\s+\\w+\\s*(?:\\([^)]*\\))?:\\s*$",
+      "hits": 10
+    },
+    {
+      "smell_hint": "B7",
+      "pattern": "return None",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.json.tag is a regular module implementing JSON tagging system for custom serialization with 44 functions (above p90). The module shows class proliferation with JSONTag base and 8+ concrete subclasses, each implementing check/to_json/to_python methods. Many small functions suggest potential over-decomposition. No type lies, asymmetric dunders, mutable class attributes, or caching patterns detected. The high function count combined with tag class proliferation warrants examination for duplication and whether a more data-driven approach could simplify the architecture.",
+  "open_questions": [
+    "Could the 8+ JSONTag subclasses be replaced with a registry pattern using functions or a data-driven approach?",
+    "Is there significant code duplication across check/to_json/to_python implementations in the tag classes?",
+    "Given the high function count, would consolidating some tag classes reduce cognitive load without losing flexibility?",
+    "Are all 44 functions actually necessary, or could some be combined or made private/internal?"
+  ]
+}

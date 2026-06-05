@@ -1,0 +1,260 @@
+{
+  "task_id": "B-scc1",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask",
+    "flask.app",
+    "flask.blueprints",
+    "flask.cli",
+    "flask.ctx",
+    "flask.debughelpers",
+    "flask.globals",
+    "flask.helpers",
+    "flask.json",
+    "flask.json.tag",
+    "flask.sessions",
+    "flask.templating",
+    "flask.testing",
+    "flask.wrappers"
+  ],
+  "files": [
+    "playground/flask/src/flask/__init__.py",
+    "playground/flask/src/flask/app.py",
+    "playground/flask/src/flask/blueprints.py",
+    "playground/flask/src/flask/cli.py",
+    "playground/flask/src/flask/ctx.py",
+    "playground/flask/src/flask/debughelpers.py",
+    "playground/flask/src/flask/globals.py",
+    "playground/flask/src/flask/helpers.py",
+    "playground/flask/src/flask/json/__init__.py",
+    "playground/flask/src/flask/json/tag.py",
+    "playground/flask/src/flask/sessions.py",
+    "playground/flask/src/flask/templating.py",
+    "playground/flask/src/flask/testing.py",
+    "playground/flask/src/flask/wrappers.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 6046,
+      "comparison": "combined LOC across boundary members",
+      "note": "Boundary covers a substantial slice of code."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 in at least one member",
+      "note": "Complex methods on the boundary increase coupling risk."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "boundary_scc",
+      "value": 14,
+      "comparison": "SCC of 14 modules",
+      "note": "Modules form a strongly connected component — they import each other transitively. Look for circular contracts and shared mutable state."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/blueprints.py",
+      "line": 19,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 650,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "is_for_literal",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 845,
+      "snippet": "'When \"--cert\" is \"adhoc\", \"--key\" is not used.', ctx, param",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 956,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 563,
+      "snippet": "def __init__(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 935,
+      "snippet": "def run_command(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 200,
+      "snippet": "def url_for(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 417,
+      "snippet": "def send_file(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 59,
+      "snippet": "assert not (base_url or subdomain or url_scheme) or (",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 49,
+      "snippet": "def __init__(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 94,
+      "snippet": "return self.app.json.dumps(obj, **kwargs)",
+      "note": "Three-level attribute chain `self.app.json.dumps` suggests the method might belong on a different object in the boundary."
+    },
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 351,
+      "snippet": "app = current_app._get_current_object()",
+      "note": "Accessing leading-underscore method `_get_current_object()` from another module's object violates encapsulation in the SCC boundary."
+    },
+    {
+      "kind": "quadratic_scan_candidate",
+      "smell_hint": "B23",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 55,
+      "snippet": "matches = [v for v in module.__dict__.values() if isinstance(v, Flask)]",
+      "note": "Linear scan of module.__dict__.values() could be O(n^2) if nested in loops; check surrounding context."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 130
+    },
+    {
+      "smell_hint": "B23",
+      "pattern": "for.*in.*if.*in",
+      "hits": 1
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The 14-module SCC forms the core of Flask's tightly coupled architecture. Seed observations show repeated broad exception handling (B4) and long parameter lists (A2) across modules like `flask.app` and `flask.cli`. Scout found feature envy in `testing.py` (`self.app.json.dumps`), intensive coupling in `helpers.py` (accessing `_get_current_object()`), and a potential quadratic scan in `cli.py`. Focus on cross-module contracts: how `flask.app` delegates to `flask.json`, `flask.helpers` interacts with `flask.globals`, and whether the circular imports hide abstraction leaks. The high betweenness of `flask.globals` suggests it's a critical bottleneck.",
+  "open_questions": [
+    "scout_observations[0] shows `self.app.json.dumps` in testing.py:94 — does `FlaskClient.json.dumps` belong on `Flask.json` instead, or is this a deliberate adapter pattern?",
+    "scout_observations[1] flags `current_app._get_current_object()` in helpers.py:351 — why does flash messaging need the real app object, and could this be a proxy leak?",
+    "scout_observations[2] found `[v for v in module.__dict__.values() if isinstance(v, Flask)]` in cli.py:55 — is this scan called repeatedly, and could it be cached?",
+    "Seed shows multiple `except Exception:` in app.py (1017, 1045, 1598) and a bare `except:` at 1601 — what error recovery scenarios justify such broad catching?",
+    "The boundary has 73 cycles — which specific import cycles are most problematic, and could any be broken by moving signal handling or context management?"
+  ]
+}

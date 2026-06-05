@@ -1,0 +1,1606 @@
+{
+  "schema_version": 2,
+  "run_id": "task_20260506_2332",
+  "source_artifacts": {
+    "module_graph": "module_graph.json",
+    "tasks": "tasks.json",
+    "findings_dir": "findings/"
+  },
+  "config": {
+    "schema_version": 2,
+    "dedup": {
+      "line_window": 5,
+      "fuzzy_threshold": 0.7,
+      "fuzzy_weights": {
+        "category": 0.4,
+        "file": 0.3,
+        "lines": 0.3
+      },
+      "_doc": "Single dedup strategy for every category. Two findings in the same file with the same category, the same symbol, and line ranges that round into the same line_window are exact duplicates. Fuzzy dedup runs after that, pair-wise within the same category, using line-overlap Jaccard."
+    },
+    "severity_escalation": {
+      "blast_thresholds": {
+        "low_to_medium": 0.7,
+        "medium_to_high": 0.85,
+        "high_to_critical": 0.95
+      },
+      "_doc": "The searcher provides initial_severity per finding. Triage may bump it AT MOST ONE LEVEL per finding, regardless of blast — even at blast=1.0 a `low` finding only becomes `medium`. Critical never escalates. Thresholds are intentionally tight so that escalation only fires for the truly hot modules: low→medium needs blast >= 0.7, medium→high needs blast >= 0.85, high→critical needs blast >= 0.95. This respects the searcher's own assessment instead of overriding it."
+    },
+    "cross_module_clusters": {
+      "min_modules": 3,
+      "_doc": "Auto-cluster: any open-vocabulary category that appears in >= min_modules distinct modules surfaces as one architectural finding A-NN. No category whitelist — the searcher's vocabulary drives clustering."
+    },
+    "scoring": {
+      "severity_weights": {
+        "critical": 1,
+        "high": 0.8,
+        "medium": 0.5,
+        "low": 0.25
+      },
+      "confidence_weights": {
+        "high": 1,
+        "medium": 0.7,
+        "low": 0.4
+      },
+      "weights": {
+        "severity": 0.7,
+        "blast": 0.1,
+        "confidence": 0.2
+      },
+      "arch_bonus": 1.5,
+      "blast_source": "betweenness",
+      "_doc": "final_score = arch_bonus * (severity * w_severity + blast * w_blast + confidence * w_confidence). Weights add to 1. severity dominates because triage already escalates it via blast; blast contributes a small tie-break bonus.",
+      "_doc_blast_source": "Field name on metrics[m] in module_graph.json. Default is `betweenness` because it captures structural centrality (how many shortest paths cross this module) rather than popularity (`transitive_in_degree`). The latter overrates leaf data classes that everyone imports but whose bugs surface immediately at boot. Both fields are normalized to [0, 1] by dividing through the per-graph maximum. Fallback is `in_degree` if the chosen field is missing on a node."
+    },
+    "report": {
+      "top_n_executive_summary": 5,
+      "top_n_per_category": 10,
+      "include_heatmap": true,
+      "include_coverage_gaps": true,
+      "_doc": "How the triage LLM subagent shapes report.md. It does not recompute scores, only renders prose; these limits are advisory."
+    },
+    "_doc": "Triage configuration. Drives the deterministic triage_findings tool. Override any field; missing fields fall back to baked-in defaults inside triage_findings.ts. Every value here is copied into triage_draft.json for reproducibility. The searcher emits open-vocabulary categories and an initial_severity per finding; triage applies blast escalation, dedup, and cross-module clustering — it does NOT assign severity from a pattern lookup table anymore."
+  },
+  "stats": {
+    "total_input": 37,
+    "after_exact_dedup": 37,
+    "after_fuzzy_dedup": 36,
+    "architectural_clusters": 1,
+    "rejected": 0,
+    "launched_tasks": 10,
+    "by_category": {
+      "eval-on-untrusted-input": 1,
+      "eval-on-input": 1,
+      "data-class-registry": 1,
+      "long-method": 3,
+      "bare-except": 1,
+      "large-class": 1,
+      "resource-leak": 1,
+      "broad-exception": 1,
+      "long-parameter-list": 3,
+      "inconsistent-error-handling": 1,
+      "assert-for-runtime-validation": 1,
+      "error-handling-sequence": 1,
+      "unbounded-cache": 1,
+      "intensive-coupling": 2,
+      "broad-except": 2,
+      "assert-for-validation": 1,
+      "feature-envy": 1,
+      "quadratic-scan": 1,
+      "duplicated-pattern": 1,
+      "debug-logic-mixing": 1,
+      "type-annotation-weakness": 1,
+      "type-annotation-conflict": 1,
+      "misleading-exception-inheritance": 1,
+      "runtime-monkey-patch": 1,
+      "incomplete-interface": 1,
+      "graph-data-inconsistency": 1,
+      "maintenance-overhead-imports": 1,
+      "data-container-module": 1,
+      "linear-scan-performance": 1,
+      "asymmetric-module-boundary": 1
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 5,
+      "medium": 14,
+      "low": 15
+    },
+    "by_module_heatmap": {
+      "flask.cli": 5,
+      "flask.globals": 1,
+      "flask.app": 4,
+      "flask.wrappers": 5,
+      "flask.debughelpers": 4,
+      "flask.ctx": 2,
+      "flask.helpers": 3
+    }
+  },
+  "individual": [
+    {
+      "id": "I-019",
+      "source_finding_ids": [
+        "T-flask.cli::F2"
+      ],
+      "task_ids": [
+        "T-flask.cli"
+      ],
+      "category": "eval-on-untrusted-input",
+      "smell_hint": "B14",
+      "confidence": "high",
+      "severity_initial": "critical",
+      "severity": "critical",
+      "severity_escalated": false,
+      "title": "eval() executes arbitrary code from user's PYTHONSTARTUP file",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          1020,
+          1024
+        ]
+      ],
+      "symbol": "shell_command",
+      "module": "flask.cli",
+      "evidence_bullets": [
+        "Line 1023: eval(compile(f.read(), startup, 'exec'), ctx)",
+        "Executes code from user-specified PYTHONSTARTUP environment variable",
+        "File is opened with with statement (proper resource handling B11)",
+        "No sandboxing or validation of the startup file content"
+      ],
+      "consequence": "If PYTHONSTARTUP points to untrusted file (e.g., in shared hosting, compromised environment variables), arbitrary code execution occurs in the Flask app context, potentially compromising the application.",
+      "blast": 0.5329,
+      "final_score": 0.9533,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-008",
+      "source_finding_ids": [
+        "B-scc1::F3"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "eval-on-input",
+      "smell_hint": "B14",
+      "confidence": "high",
+      "severity_initial": "critical",
+      "severity": "critical",
+      "severity_escalated": false,
+      "title": "eval executes arbitrary code from PYTHONSTARTUP environment variable",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          1023,
+          1023
+        ]
+      ],
+      "symbol": "shell_command",
+      "module": null,
+      "evidence_bullets": [
+        "Line 1023: eval(compile(f.read(), startup, exec), ctx)",
+        "Executes arbitrary Python code from PYTHONSTARTUP environment variable",
+        "Only checks os.path.isfile(startup), no validation of file safety or ownership"
+      ],
+      "consequence": "Arbitrary code execution if PYTHONSTARTUP points to untrusted file; security risk in shared or compromised environments.",
+      "blast": 0,
+      "final_score": 0.9,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-029",
+      "source_finding_ids": [
+        "T-flask.globals::F1"
+      ],
+      "task_ids": [
+        "T-flask.globals"
+      ],
+      "category": "data-class-registry",
+      "smell_hint": "A4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "flask.globals acts as central Data Class/Registry with high dependency bottleneck",
+      "file": "playground/flask/src/flask/globals.py",
+      "line_ranges": [
+        [
+          1,
+          77
+        ]
+      ],
+      "symbol": null,
+      "module": "flask.globals",
+      "evidence_bullets": [
+        "Module has highest in-degree (12) in the framework - imported by 12 other modules",
+        "Betweenness centrality of 0.2419 > p90 (~0.1289) - sits on many shortest dependency paths",
+        "Contains only proxy variable definitions (app_ctx, current_app, g, request, session) with no business logic methods",
+        "Appears in 73 dependency cycles, deeply embedded in Flask's architecture",
+        "Acts as pure container/registry - Data Class smell (A4) with extreme centrality"
+      ],
+      "consequence": "Changes to this module have wide blast radius; refactoring proxies to their logical homes (e.g., request in wrappers.py, session in sessions.py) is high-risk due to tight coupling. The central registry creates a single point of failure for thread-local access patterns.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H4"
+      ]
+    },
+    {
+      "id": "I-013",
+      "source_finding_ids": [
+        "T-flask.app::F1"
+      ],
+      "task_ids": [
+        "T-flask.app"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Flask.make_response is excessively complex (CC=16, 141 lines)",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          1224,
+          1364
+        ]
+      ],
+      "symbol": "Flask.make_response",
+      "module": "flask.app",
+      "evidence_bullets": [
+        "Cyclomatic complexity 16 (radon rank C)",
+        "141 lines handling 8 distinct response type conversions",
+        "Nested conditionals for tuple unpacking (3-tuple, 2-tuple with status vs headers)",
+        "Multiple isinstance checks for str, bytes, dict, list, BaseResponse, callable",
+        "Complex error messages with type names embedded"
+      ],
+      "consequence": "High maintenance cost; changes to response handling require understanding entire complex method. Error-prone when adding new response types. Hard to test all code paths.",
+      "blast": 0.9582,
+      "final_score": 0.8558,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-015",
+      "source_finding_ids": [
+        "T-flask.app::F3"
+      ],
+      "task_ids": [
+        "T-flask.app"
+      ],
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Bare except: in wsgi_app swallows KeyboardInterrupt/SystemExit",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          1601,
+          1601
+        ]
+      ],
+      "symbol": "Flask.wsgi_app",
+      "module": "flask.app",
+      "evidence_bullets": [
+        "Line 1601: 'except:' (no exception type specified)",
+        "In nested try block inside wsgi_app method",
+        "Catches KeyboardInterrupt and SystemExit before re-raising",
+        "Pattern: try/except Exception for user errors, bare except for everything else with re-raise"
+      ],
+      "consequence": "Interferes with clean process shutdown. KeyboardInterrupt temporarily caught before re-raise, potentially delaying SIGINT handling. SystemExit similarly affected.",
+      "blast": 0.9582,
+      "final_score": 0.8558,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-016",
+      "source_finding_ids": [
+        "T-flask.app::F4"
+      ],
+      "task_ids": [
+        "T-flask.app"
+      ],
+      "category": "large-class",
+      "smell_hint": "A3",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Flask class is monolithic (39 methods, 1625 lines)",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          109,
+          1625
+        ]
+      ],
+      "symbol": "Flask",
+      "module": "flask.app",
+      "evidence_bullets": [
+        "39 methods spanning entire 1625-line file",
+        "Responsibilities: initialization, file/resources, templating, URL routing, request/response lifecycle, error handling, testing, CLI, WSGI",
+        "Inherits from sansio.app.App but still contains most framework logic",
+        "High cohesion but excessive size for single class"
+      ],
+      "consequence": "Cognitive overload for maintainers. Hard to navigate and understand. Changes risk unintended side effects across unrelated features. Testing becomes complex.",
+      "blast": 0.9582,
+      "final_score": 0.8558,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-007",
+      "source_finding_ids": [
+        "B-scc1::F2",
+        "T-flask.app::F2"
+      ],
+      "task_ids": [
+        "B-scc1",
+        "T-flask.app"
+      ],
+      "category": "resource-leak",
+      "smell_hint": "B11",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "open_resource() returns file handles without context manager",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          443,
+          443
+        ]
+      ],
+      "symbol": "Flask.open_resource",
+      "module": null,
+      "evidence_bullets": [
+        "Line 443: return open(path, mode) without with statement",
+        "Method documentation shows with usage but doesn't enforce it",
+        "Callers must remember to close file handles, especially in error paths"
+      ],
+      "consequence": "Resource leaks if callers forget to close file handles or if exceptions occur before close(); file descriptors could be exhausted in long-running applications.",
+      "blast": 0,
+      "final_score": 0.76,
+      "also_reported_by": [
+        {
+          "task_id": "T-flask.app",
+          "finding_id": "T-flask.app::F2",
+          "confidence": "high"
+        }
+      ],
+      "hypothesis_ids": [
+        "H3",
+        "H2"
+      ]
+    },
+    {
+      "id": "I-017",
+      "source_finding_ids": [
+        "T-flask.app::F5"
+      ],
+      "task_ids": [
+        "T-flask.app"
+      ],
+      "category": "broad-exception",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "medium",
+      "severity_escalated": true,
+      "title": "Three except Exception: catches in critical framework paths",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          1017,
+          1017
+        ],
+        [
+          1045,
+          1045
+        ],
+        [
+          1598,
+          1598
+        ]
+      ],
+      "symbol": "Flask.full_dispatch_request, Flask.finalize_request, Flask.wsgi_app",
+      "module": "flask.app",
+      "evidence_bullets": [
+        "Line 1017: except Exception as e: in full_dispatch_request",
+        "Line 1045: except Exception: in finalize_request",
+        "Line 1598: except Exception as e: in wsgi_app",
+        "All in framework error-handling paths to ensure stability",
+        "Convert any unhandled user exception to HTTP 500 response"
+      ],
+      "consequence": "Swallows debugging information; makes it harder to diagnose unexpected errors. Could mask bugs that should surface during development. Framework robustness at cost of debuggability.",
+      "blast": 0.9582,
+      "final_score": 0.6458,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-018",
+      "source_finding_ids": [
+        "T-flask.cli::F1"
+      ],
+      "task_ids": [
+        "T-flask.cli"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "routes_command is a Long Method with CC=18 handling multiple concerns",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          1061,
+          1108
+        ]
+      ],
+      "symbol": "routes_command",
+      "module": "flask.cli",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 18 (highest in codebase per signals)",
+        "47 lines handling 7 distinct concerns: rule collection, method filtering, host matching check, row building with conditional columns, sorting, width calculation, table formatting",
+        "Contains nested conditionals and loops for building and formatting route table"
+      ],
+      "consequence": "Difficult to test, modify, or understand. Adding new route display features or fixing bugs requires navigating complex conditional logic. Changes to one concern (e.g., sorting) risk breaking another (e.g., table formatting).",
+      "blast": 0.5329,
+      "final_score": 0.6033,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-022",
+      "source_finding_ids": [
+        "T-flask.cli::F5"
+      ],
+      "task_ids": [
+        "T-flask.cli"
+      ],
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "run_command has 10 parameters with many boolean flags",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          935,
+          945
+        ]
+      ],
+      "symbol": "run_command",
+      "module": "flask.cli",
+      "evidence_bullets": [
+        "10 parameters: info, host, port, reload, debugger, with_threads, cert, extra_files, exclude_patterns",
+        "Multiple boolean flags controlling server behavior: reload, debugger, with_threads",
+        "Parameters control unrelated aspects: networking (host, port), SSL (cert), file watching (extra_files, exclude_patterns)"
+      ],
+      "consequence": "Difficult to remember parameter order and purpose. Adding new server options requires extending an already long signature. Boolean flags create combinatorial explosion of server states.",
+      "blast": 0.5329,
+      "final_score": 0.6033,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-035",
+      "source_finding_ids": [
+        "T-flask.wrappers::F3"
+      ],
+      "task_ids": [
+        "T-flask.wrappers"
+      ],
+      "category": "inconsistent-error-handling",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "on_json_loading_failed() has different debug/production behavior",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line_ranges": [
+        [
+          212,
+          219
+        ]
+      ],
+      "symbol": "Request.on_json_loading_failed",
+      "module": "flask.wrappers",
+      "evidence_bullets": [
+        "In production: raises new BadRequest() hiding original error details",
+        "In debug: re-raises original error with full traceback",
+        "Different error reporting between environments could mask production issues"
+      ],
+      "consequence": "Production errors lose diagnostic details, making debugging harder when issues occur in production but not in development.",
+      "blast": 0.4105,
+      "final_score": 0.5911,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-025",
+      "source_finding_ids": [
+        "T-flask.debughelpers::F1"
+      ],
+      "task_ids": [
+        "T-flask.debughelpers"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "explain_template_loading_attempts is a Long Method with high cyclomatic complexity",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line_ranges": [
+        [
+          124,
+          179
+        ]
+      ],
+      "symbol": "explain_template_loading_attempts",
+      "module": "flask.debughelpers",
+      "evidence_bullets": [
+        "Function has cyclomatic complexity 13 (from brief.metric_observations[0])",
+        "55 lines total handling 5 distinct concerns: setup/blueprint detection, iteration with formatting, result analysis, blueprint guidance, and logging",
+        "Multiple nested conditionals and loops for formatting template loading diagnostics"
+      ],
+      "consequence": "High maintenance cost: changes to any part (e.g., formatting, blueprint detection, logging) require understanding the entire function. Error-prone to modify due to intertwined logic.",
+      "blast": 0.1604,
+      "final_score": 0.566,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-026",
+      "source_finding_ids": [
+        "T-flask.debughelpers::F2"
+      ],
+      "task_ids": [
+        "T-flask.debughelpers"
+      ],
+      "category": "assert-for-runtime-validation",
+      "smell_hint": "B5",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "FormDataRoutingRedirect.__init__ uses assert for runtime type validation",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line_ranges": [
+        [
+          59,
+          59
+        ]
+      ],
+      "symbol": "FormDataRoutingRedirect.__init__",
+      "module": "flask.debughelpers",
+      "evidence_bullets": [
+        "Line 59: assert isinstance(exc, RequestRedirect) validates request.routing_exception type",
+        "assert statements are removed when Python runs with -O optimization flag",
+        "This is runtime input validation, not a developer invariant check"
+      ],
+      "consequence": "In production with python -O, the type check disappears silently, potentially allowing incorrect exception types to pass through undetected and cause confusing downstream errors.",
+      "blast": 0.1604,
+      "final_score": 0.566,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-023",
+      "source_finding_ids": [
+        "T-flask.ctx::F1"
+      ],
+      "task_ids": [
+        "T-flask.ctx"
+      ],
+      "category": "error-handling-sequence",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "AppContext.pop() resets context before sending teardown signal",
+      "file": "playground/flask/src/flask/ctx.py",
+      "line_ranges": [
+        [
+          498,
+          504
+        ]
+      ],
+      "symbol": "AppContext.pop",
+      "module": "flask.ctx",
+      "evidence_bullets": [
+        "Line 498: `_cv_app.reset(self._cv_token)` resets the context variable",
+        "Line 499: `self._cv_token = None` clears the token",
+        "Line 502: `appcontext_popped.send(...)` sends signal after context reset",
+        "If signal handler raises exception, context is already reset (_cv_token=None) but teardown might not be complete"
+      ],
+      "consequence": "If appcontext_popped signal handler raises an exception, the context is already marked as popped (_cv_token=None) but teardown error handling in _CollectErrors might not have completed, potentially leaving resources in inconsistent state.",
+      "blast": 0.143,
+      "final_score": 0.5643,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-030",
+      "source_finding_ids": [
+        "T-flask.helpers::F1"
+      ],
+      "task_ids": [
+        "T-flask.helpers"
+      ],
+      "category": "unbounded-cache",
+      "smell_hint": "B24",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "_split_blueprint_path uses @cache without size limit",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line_ranges": [
+        [
+          644,
+          651
+        ]
+      ],
+      "symbol": "_split_blueprint_path",
+      "module": "flask.helpers",
+      "evidence_bullets": [
+        "@cache decorator (from functools) used without maxsize parameter",
+        "Function recursively splits blueprint names by dots (e.g., 'admin.users' → ['admin.users', 'admin'])",
+        "Called from flask.wrappers and flask.sansio.app modules",
+        "Cache could grow unbounded if called with many unique blueprint names"
+      ],
+      "consequence": "In applications with dynamically generated blueprint names or long-running processes, the cache could consume unbounded memory. While typical usage involves limited blueprint names, the pattern is risky for edge cases.",
+      "blast": 0.0554,
+      "final_score": 0.5555,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-031",
+      "source_finding_ids": [
+        "T-flask.helpers::F2"
+      ],
+      "task_ids": [
+        "T-flask.helpers"
+      ],
+      "category": "intensive-coupling",
+      "smell_hint": "A7",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Direct access to private _flashes attribute on AppContext",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line_ranges": [
+        [
+          391,
+          394
+        ]
+      ],
+      "symbol": "get_flashed_messages",
+      "module": "flask.helpers",
+      "evidence_bullets": [
+        "Line 391: 'flashes = app_ctx._flashes' reads private attribute",
+        "Line 394: 'app_ctx._flashes = flashes' writes private attribute",
+        "_flashes is defined in flask.ctx.AppContext.__init__ as private implementation detail",
+        "No public API exists for flash message storage; helpers module knows ctx internals"
+      ],
+      "consequence": "Changes to AppContext's internal flash storage implementation would break flask.helpers. The modules are tightly coupled, reducing maintainability and violating encapsulation.",
+      "blast": 0.0554,
+      "final_score": 0.5555,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-001",
+      "source_finding_ids": [
+        "B-pair-flask.app_flask.signals::F1"
+      ],
+      "task_ids": [
+        "B-pair-flask.app_flask.signals"
+      ],
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Flask.__init__, Flask.run, and Flask.url_for have excessive parameters",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          310,
+          322
+        ],
+        [
+          632,
+          639
+        ],
+        [
+          1102,
+          1112
+        ]
+      ],
+      "symbol": "Flask.__init__, Flask.run, Flask.url_for",
+      "module": null,
+      "evidence_bullets": [
+        "Flask.__init__ has 12 parameters (import_name, static_url_path, static_folder, static_host, host_matching, subdomain_matching, template_folder, instance_path, instance_relative_config, root_path)",
+        "Flask.run has 7 parameters (host, port, debug, load_dotenv, **options)",
+        "Flask.url_for has 10 parameters (endpoint, _anchor, _method, _scheme, _external, **values) including positional-only separator '/'",
+        "All exceed the ≥5 threshold for Long Parameter List smell (A2 from python-pitfalls.md)"
+      ],
+      "consequence": "High cognitive load for API users; difficult to remember parameter order; boolean flags can obscure behavior; maintenance burden when adding new parameters.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-006",
+      "source_finding_ids": [
+        "B-scc1::F1"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Broad Exception handlers in request processing",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          1017,
+          1017
+        ],
+        [
+          1045,
+          1045
+        ]
+      ],
+      "symbol": "Flask.full_dispatch_request, Flask.finalize_request",
+      "module": null,
+      "evidence_bullets": [
+        "Line 1017: except Exception as e in full_dispatch_request catches all exceptions in request handling",
+        "Line 1045: except Exception in finalize_request catches exceptions during response finalization",
+        "While intentional for web framework error handling, these are broad exception handlers that could swallow unexpected framework errors"
+      ],
+      "consequence": "Important framework errors or unexpected exceptions could be swallowed without proper logging, making debugging difficult and potentially hiding bugs in production.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-009",
+      "source_finding_ids": [
+        "B-scc1::F4"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "assert-for-validation",
+      "smell_hint": "B5",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "assert statements used for runtime validation",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line_ranges": [
+        [
+          59,
+          59
+        ]
+      ],
+      "symbol": "FormDataRoutingRedirect.__init__",
+      "module": null,
+      "evidence_bullets": [
+        "Line 59: assert isinstance(exc, RequestRedirect) validates runtime type",
+        "assert not (base_url or subdomain or url_scheme) or ... in testing.py:59 validates API contract",
+        "Both would be disabled with python -O flag, hiding validation failures"
+      ],
+      "consequence": "Runtime validation silently disabled in optimized mode (-O), potentially allowing invalid states or parameter combinations to pass without error.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-010",
+      "source_finding_ids": [
+        "B-scc1::F5"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "feature-envy",
+      "smell_hint": "A5",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Template logic shows feature envy across module boundaries",
+      "file": "playground/flask/src/flask/templating.py",
+      "line_ranges": [
+        [
+          147,
+          147
+        ]
+      ],
+      "symbol": "render_template",
+      "module": null,
+      "evidence_bullets": [
+        "Line 147: template = ctx.app.jinja_env.get_or_select_template(template_name_or_list)",
+        "Three-level attribute chain across modules: context → app → jinja_env",
+        "Template logic is more interested in jinja_env's data than its own module's responsibilities"
+      ],
+      "consequence": "Tight coupling across module boundaries; changes to App or jinja_env interfaces could break templating module; violates encapsulation principle.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-011",
+      "source_finding_ids": [
+        "B-scc1::F6"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "intensive-coupling",
+      "smell_hint": "A7",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Access to private method _get_current_object() violates encapsulation",
+      "file": "playground/flask/src/flask/templating.py",
+      "line_ranges": [
+        [
+          25,
+          25
+        ]
+      ],
+      "symbol": "_default_template_ctx_processor",
+      "module": null,
+      "evidence_bullets": [
+        "Line 25: ctx = app_ctx._get_current_object()",
+        "Accesses private method (starts with _) of LocalProxy",
+        "Tight coupling to implementation details of thread-local storage"
+      ],
+      "consequence": "Breaks encapsulation; changes to LocalProxy implementation could break templating module; creates maintenance burden across module boundaries.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H7"
+      ]
+    },
+    {
+      "id": "I-020",
+      "source_finding_ids": [
+        "T-flask.cli::F3"
+      ],
+      "task_ids": [
+        "T-flask.cli"
+      ],
+      "category": "quadratic-scan",
+      "smell_hint": "B23",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "find_best_app scans entire module.__dict__ for Flask instances",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          54,
+          56
+        ]
+      ],
+      "symbol": "find_best_app",
+      "module": "flask.cli",
+      "evidence_bullets": [
+        "Line 55: matches = [v for v in module.__dict__.values() if isinstance(v, Flask)]",
+        "Scans all attributes of imported module O(n) where n is total module attributes",
+        "Called during app discovery when no explicit app name is provided",
+        "Also has fallback logic to check for app factory functions"
+      ],
+      "consequence": "For large modules with many attributes (third-party libraries, large applications), scanning all attributes is inefficient. Performance degrades as module size grows. A registry pattern or explicit app naming would be O(1).",
+      "blast": 0.5329,
+      "final_score": 0.4283,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-033",
+      "source_finding_ids": [
+        "T-flask.wrappers::F1"
+      ],
+      "task_ids": [
+        "T-flask.wrappers"
+      ],
+      "category": "duplicated-pattern",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Request config properties have identical duplicated patterns",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line_ranges": [
+        [
+          60,
+          87
+        ],
+        [
+          92,
+          114
+        ],
+        [
+          119,
+          141
+        ]
+      ],
+      "symbol": "Request.max_content_length, Request.max_form_memory_size, Request.max_form_parts",
+      "module": "flask.wrappers",
+      "evidence_bullets": [
+        "Three properties (max_content_length, max_form_memory_size, max_form_parts) follow identical 9-line pattern",
+        "Each checks private attribute, current_app, returns config value or super().property",
+        "Could be refactored into shared helper method _get_config_or_override()"
+      ],
+      "consequence": "Maintenance burden: changes to the pattern (e.g., adding logging, validation) must be made in three places. Risk of inconsistent updates.",
+      "blast": 0.4105,
+      "final_score": 0.4161,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-034",
+      "source_finding_ids": [
+        "T-flask.wrappers::F2"
+      ],
+      "task_ids": [
+        "T-flask.wrappers"
+      ],
+      "category": "debug-logic-mixing",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "_load_form_data() mixes core functionality with debug-specific logic",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line_ranges": [
+        [
+          197,
+          210
+        ]
+      ],
+      "symbol": "Request._load_form_data",
+      "module": "flask.wrappers",
+      "evidence_bullets": [
+        "Method calls super()._load_form_data() then adds conditional debug logic",
+        "Imports attach_enctype_error_multidict inside method body (not at module level)",
+        "Debug logic conditionally attaches error helper based on current_app.debug flag"
+      ],
+      "consequence": "Debug-specific imports and logic in production code path; could be separated into a decorator or debug-only subclass for cleaner separation.",
+      "blast": 0.4105,
+      "final_score": 0.4161,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-036",
+      "source_finding_ids": [
+        "T-flask.wrappers::F4"
+      ],
+      "task_ids": [
+        "T-flask.wrappers"
+      ],
+      "category": "type-annotation-weakness",
+      "smell_hint": "B7",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "json_module uses t.Any losing type safety",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line_ranges": [
+        [
+          31,
+          31
+        ],
+        [
+          242,
+          242
+        ]
+      ],
+      "symbol": "Request.json_module, Response.json_module",
+      "module": "flask.wrappers",
+      "evidence_bullets": [
+        "Line 31: json_module: t.Any = json",
+        "Line 242: json_module = json (implicitly t.Any)",
+        "Should use more specific type like t.Union[ModuleType, t.Any] or protocol"
+      ],
+      "consequence": "Type checker cannot validate json_module usage; callers might assume incorrect interface leading to runtime errors.",
+      "blast": 0.4105,
+      "final_score": 0.4161,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-037",
+      "source_finding_ids": [
+        "T-flask.wrappers::F5"
+      ],
+      "task_ids": [
+        "T-flask.wrappers"
+      ],
+      "category": "type-annotation-conflict",
+      "smell_hint": "B7",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "max_cookie_size property has type: ignore due to parent conflict",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line_ranges": [
+        [
+          247,
+          257
+        ]
+      ],
+      "symbol": "Response.max_cookie_size",
+      "module": "flask.wrappers",
+      "evidence_bullets": [
+        "Line 247: @property def max_cookie_size(self) -> int:  # type: ignore",
+        "Type ignore comment indicates conflict with parent class signature",
+        "Suggests Werkzeug's ResponseBase has different return type or signature"
+      ],
+      "consequence": "Type safety bypassed; if parent class changes signature, this override might break silently at runtime.",
+      "blast": 0.4105,
+      "final_score": 0.4161,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-027",
+      "source_finding_ids": [
+        "T-flask.debughelpers::F3"
+      ],
+      "task_ids": [
+        "T-flask.debughelpers"
+      ],
+      "category": "misleading-exception-inheritance",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Debug exception classes inherit from AssertionError",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line_ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          50,
+          50
+        ]
+      ],
+      "symbol": null,
+      "module": "flask.debughelpers",
+      "evidence_bullets": [
+        "UnexpectedUnicodeError(AssertionError, UnicodeError) at line 17",
+        "DebugFilesKeyError(KeyError, AssertionError) at line 23",
+        "FormDataRoutingRedirect(AssertionError) at line 50",
+        "AssertionError is meant for assert statement failures, not runtime exceptions"
+      ],
+      "consequence": "Error handling code that catches AssertionError expecting only failed assertions will also catch these runtime debugging exceptions, potentially masking real assertion failures or causing incorrect error recovery.",
+      "blast": 0.1604,
+      "final_score": 0.391,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-028",
+      "source_finding_ids": [
+        "T-flask.debughelpers::F4"
+      ],
+      "task_ids": [
+        "T-flask.debughelpers"
+      ],
+      "category": "runtime-monkey-patch",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "attach_enctype_error_multidict monkey-patches request.files.__class__ at runtime",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line_ranges": [
+        [
+          81,
+          104
+        ]
+      ],
+      "symbol": "attach_enctype_error_multidict",
+      "module": "flask.debughelpers",
+      "evidence_bullets": [
+        "Creates new class dynamically: class newcls(oldcls): at line 90",
+        "Reassigns request.files.__class__ = newcls at line 104",
+        "Patches __getitem__ to raise DebugFilesKeyError with better error messages"
+      ],
+      "consequence": "Runtime class modification can have subtle side effects: affects isinstance checks, method resolution order, and could interfere with other code expecting the original class. Also has performance overhead for each request in debug mode.",
+      "blast": 0.1604,
+      "final_score": 0.391,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-024",
+      "source_finding_ids": [
+        "T-flask.ctx::F2"
+      ],
+      "task_ids": [
+        "T-flask.ctx"
+      ],
+      "category": "incomplete-interface",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "_AppCtxGlobals has incomplete dict-like interface",
+      "file": "playground/flask/src/flask/ctx.py",
+      "line_ranges": [
+        [
+          30,
+          116
+        ]
+      ],
+      "symbol": "_AppCtxGlobals",
+      "module": "flask.ctx",
+      "evidence_bullets": [
+        "Class implements get(), pop(), setdefault(), __contains__(), __iter__() like a dict",
+        "Missing common dict methods: keys(), values(), items(), update(), clear(), copy()",
+        "Users accessing g object might expect full dict API based on existing dict-like methods"
+      ],
+      "consequence": "Users of the g object may try to call g.keys() or g.items() expecting dict-like behavior and get AttributeError, leading to confusion and workarounds. The incomplete interface violates principle of least surprise for a dict-like namespace object.",
+      "blast": 0.143,
+      "final_score": 0.3893,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-032",
+      "source_finding_ids": [
+        "T-flask.helpers::F3"
+      ],
+      "task_ids": [
+        "T-flask.helpers"
+      ],
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "send_file function has 9 parameters",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line_ranges": [
+        [
+          417,
+          426
+        ]
+      ],
+      "symbol": "send_file",
+      "module": "flask.helpers",
+      "evidence_bullets": [
+        "Function signature has 9 parameters: path_or_file, mimetype, as_attachment, download_name, conditional, etag, last_modified, max_age",
+        "Parameters control file sending, attachment behavior, caching headers, and ETag generation",
+        "Wrapper around werkzeug.utils.send_file with Flask-specific defaults",
+        "Caching-related parameters (conditional, etag, last_modified, max_age) could be grouped"
+      ],
+      "consequence": "Callers must understand many parameters to use function correctly; signature is complex and error-prone. While backward compatibility constrains changes, the design makes the API harder to use and maintain.",
+      "blast": 0.0554,
+      "final_score": 0.3805,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-003",
+      "source_finding_ids": [
+        "B-pair-flask.app_flask.signals::F3"
+      ],
+      "task_ids": [
+        "B-pair-flask.app_flask.signals"
+      ],
+      "category": "graph-data-inconsistency",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Brief incorrectly claims mutual imports between flask.app and flask.signals",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [
+        [
+          47,
+          51
+        ]
+      ],
+      "symbol": null,
+      "module": null,
+      "evidence_bullets": [
+        "Brief states 'mutual edges total weight: 10' with 'weight_a_to_b: 5' and 'weight_b_to_a: 5'",
+        "Actual module graph shows flask.app → flask.signals weight 5 (5 import statements at lines 47-51)",
+        "flask.signals has out_degree 0 - imports no Flask modules, only blinker external dependency",
+        "No mutual dependency exists; signals is a leaf module consumed by app and others"
+      ],
+      "consequence": "Inaccurate analysis could misdirect investigation; boundary trigger based on incorrect mutual weight assumption.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-004",
+      "source_finding_ids": [
+        "B-pair-flask_flask.signals::F1"
+      ],
+      "task_ids": [
+        "B-pair-flask_flask.signals"
+      ],
+      "category": "maintenance-overhead-imports",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "flask facade imports 10 individual signals creating maintenance coupling",
+      "file": "playground/flask/src/flask/__init__.py",
+      "line_ranges": [
+        [
+          24,
+          33
+        ]
+      ],
+      "symbol": null,
+      "module": null,
+      "evidence_bullets": [
+        "10 separate import statements for signals (lines 24-33): appcontext_popped, appcontext_pushed, appcontext_tearing_down, before_render_template, got_request_exception, message_flashed, request_finished, request_started, request_tearing_down, template_rendered",
+        "Each new signal requires adding an import line here and creating the signal in flask.signals.py",
+        "Alternative: import the namespace _signals and expose it or use attribute access"
+      ],
+      "consequence": "Adding/removing/renaming signals requires synchronized changes in two files; risk of mismatch if one is updated without the other.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-005",
+      "source_finding_ids": [
+        "B-pair-flask_flask.signals::F2"
+      ],
+      "task_ids": [
+        "B-pair-flask_flask.signals"
+      ],
+      "category": "data-container-module",
+      "smell_hint": "A4",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "flask.signals is a simple data container module with no behavior",
+      "file": "playground/flask/src/flask/signals.py",
+      "line_ranges": [
+        [
+          1,
+          17
+        ]
+      ],
+      "symbol": null,
+      "module": null,
+      "evidence_bullets": [
+        "17-line module with only signal object creation",
+        "No functions, classes, or logic beyond 9 signal assignments",
+        "Serves as pure namespace/container for blinker.Namespace signals"
+      ],
+      "consequence": "Module exists only to hold data; could be merged into flask.__init__.py or another module to reduce module count, though separation may aid organization.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-012",
+      "source_finding_ids": [
+        "B-scc1::F7"
+      ],
+      "task_ids": [
+        "B-scc1"
+      ],
+      "category": "linear-scan-performance",
+      "smell_hint": "B23",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Linear scan of module.__dict__ for Flask instances",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          55,
+          55
+        ]
+      ],
+      "symbol": "find_app_by_string",
+      "module": null,
+      "evidence_bullets": [
+        "Line 55: matches = [v for v in module.__dict__.values() if isinstance(v, Flask)]",
+        "Scans all module attributes O(n) to find Flask instances",
+        "Could be slow for modules with many imports, classes, or attributes"
+      ],
+      "consequence": "Performance degradation for large modules; not truly quadratic but linear scan that could impact CLI responsiveness for complex applications.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H8"
+      ]
+    },
+    {
+      "id": "I-021",
+      "source_finding_ids": [
+        "T-flask.cli::F4"
+      ],
+      "task_ids": [
+        "T-flask.cli"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "medium",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "except Exception swallows KeyboardInterrupt in CLI command listing",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [
+        [
+          649,
+          651
+        ]
+      ],
+      "symbol": "FlaskGroup.list_commands",
+      "module": "flask.cli",
+      "evidence_bullets": [
+        "Line 650: except Exception: catches any exception when loading app commands",
+        "In CLI context where we want to show errors and continue listing other commands",
+        "Swallows KeyboardInterrupt (Ctrl+C) which could prevent graceful CLI shutdown"
+      ],
+      "consequence": "Users pressing Ctrl+C during command listing may not exit the CLI as expected. The exception is caught and converted to an error message display instead of propagating the interrupt signal.",
+      "blast": 0.5329,
+      "final_score": 0.3683,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-002",
+      "source_finding_ids": [
+        "B-pair-flask.app_flask.signals::F2"
+      ],
+      "task_ids": [
+        "B-pair-flask.app_flask.signals"
+      ],
+      "category": "asymmetric-module-boundary",
+      "smell_hint": null,
+      "confidence": "medium",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Extreme size disparity (95:1) between flask.app and flask.signals modules",
+      "file": "playground/flask/src/flask/signals.py",
+      "line_ranges": [
+        [
+          1,
+          17
+        ]
+      ],
+      "symbol": null,
+      "module": null,
+      "evidence_bullets": [
+        "flask.app is 1625 LOC (690 SLOC) with 39 functions and max CC 16",
+        "flask.signals is 17 LOC (13 SLOC) with 0 functions - just a registry of 9 signal objects",
+        "95:1 size ratio in a boundary pair raises questions about module boundary appropriateness",
+        "Signals module imports blinker.Namespace but has no logic - pure constant definitions"
+      ],
+      "consequence": "Questionable module decomposition; tiny module may not justify separate file overhead; could be nested module or class attributes but would increase coupling elsewhere.",
+      "blast": 0,
+      "final_score": 0.315,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    }
+  ],
+  "architectural": [
+    {
+      "id": "A-001",
+      "category": "long-method",
+      "scope": [
+        "flask.app",
+        "flask.cli",
+        "flask.debughelpers"
+      ],
+      "constituents": [
+        "I-013",
+        "I-018",
+        "I-025"
+      ],
+      "count": 3,
+      "severity": "high",
+      "blast": 0.5505,
+      "final_score": 1.2226,
+      "summary": "3 occurrences across 3 modules: flask.app, flask.cli, flask.debughelpers"
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "task_id": "B-scc1",
+      "reason": "partial-oversize"
+    }
+  ],
+  "out_of_scope_by_cap": [
+    {
+      "task_id": "T-flask.sessions",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.testing",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.views",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.config",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.json",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.json.provider",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.templating",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.blueprints",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.json.tag",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.logging",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.typing",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.signals",
+      "reason": "capped-out"
+    },
+    {
+      "task_id": "T-flask.__main__",
+      "reason": "capped-out"
+    }
+  ]
+}

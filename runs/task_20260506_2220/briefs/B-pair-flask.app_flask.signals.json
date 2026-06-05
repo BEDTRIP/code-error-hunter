@@ -1,0 +1,147 @@
+{
+  "task_id": "B-pair-flask.app_flask.signals",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask.app",
+    "flask.signals"
+  ],
+  "files": [
+    "playground/flask/src/flask/app.py",
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1642,
+      "comparison": "combined LOC across boundary members",
+      "note": "Boundary covers a substantial slice of code."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 16,
+      "comparison": ">= 15 in at least one member",
+      "note": "Complex methods on the boundary increase coupling risk."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "boundary_mutual",
+      "value": 10,
+      "comparison": "mutual edges total weight",
+      "note": "Two modules import each other heavily. Either the boundary is wrong, or one of them leaks abstractions across the line."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "signal_contract",
+      "smell_hint": "boundary_analysis",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 47,
+      "snippet": "from .signals import appcontext_tearing_down",
+      "note": "app.py imports 5 signals from signals.py but signals.py doesn't import from app.py — asymmetry in mutual weight 10."
+    },
+    {
+      "kind": "signal_usage",
+      "smell_hint": "boundary_analysis",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1013,
+      "snippet": "request_started.send(self, _async_wrapper=self.ensure_sync)",
+      "note": "Signal sent at request start; check if all signal sends follow consistent patterns with error handling."
+    },
+    {
+      "kind": "signal_usage",
+      "smell_hint": "boundary_analysis",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 926,
+      "snippet": "got_request_exception.send(self, _async_wrapper=self.ensure_sync, exception=e)",
+      "note": "Signal sent on exception; verify signal handlers don't interfere with error recovery."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 15
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B23",
+      "pattern": "for.*in.*if.*in",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "Boundary between `flask.app` (large hub) and `flask.signals` (tiny leaf). Graph shows mutual weight 10, but signals.py (17 lines) only defines blinker signals; app.py imports 5 signals and sends them at request/context lifecycle points. Seed observations show broad exception handling (B4) and long parameter lists (A2) in app.py. Scout found the mutual import is asymmetric: app depends heavily on signals for event notification, but signals has no dependency on app. Check signal contract: are all signals sent with consistent `_async_wrapper=self.ensure_sync` pattern? Do signal sends happen in correct order (request_started → request_finished → request_tearing_down)?",
+  "open_questions": [
+    "scout_observations[0] notes asymmetry in mutual weight — why does graph show weight 10 if signals.py has no imports from app.py? Could be transitive through other modules.",
+    "scout_observations[1-2] show signal sends at lines 1013 and 926 — do all signal sends include `_async_wrapper=self.ensure_sync`, and is this boilerplate hiding sync/async complexity?",
+    "Seed shows `except Exception:` at app.py:1017 wraps `request_started.send` — if a signal handler raises, does it get caught by this broad except, masking handler errors?",
+    "signals.py defines 8 signals but app.py only imports 5 — which signals are unused by app, and are they used by other modules in the boundary's context?",
+    "The boundary has high LOC (1642) but signals.py is only 17 lines — does the size imbalance indicate signals should be defined inline in app.py, or is the separation justified?"
+  ]
+}

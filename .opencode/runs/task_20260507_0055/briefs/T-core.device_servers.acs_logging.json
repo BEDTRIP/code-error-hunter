@@ -1,0 +1,111 @@
+{
+  "task_id": "T-core.device_servers.acs_logging",
+  "task_type": "module",
+  "module": "core.device_servers.acs_logging",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "is_for_literal",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 67,
+      "snippet": "# First arg is 'self' for instance methods",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 83,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 91,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 98,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 109,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 114,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "hardcoded_log_path",
+      "smell_hint": "B15",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 25,
+      "snippet": "LOG_FILE = os.path.join(os.getcwd(), \"acs_debug.log\")",
+      "note": "Hardcoded log file path in current working directory - could cause permission issues or clutter. Consider configurable path."
+    },
+    {
+      "kind": "logging_mistake_candidate",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line": 37,
+      "snippet": "    file_handler = logging.FileHandler(LOG_FILE, mode='w')",
+      "note": "FileHandler uses mode='w' which truncates log on each run - may lose debugging history. Consider mode='a' or rotation."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This module provides ACS motor controller debugging utilities with a decorator-based logging approach. Deterministic seed already flagged 1 is_for_literal (B6) and 5 broad_except statements (B4). Scout found a hardcoded log file path (B15) in current working directory which could cause permission issues, and FileHandler uses mode='w' which truncates logs on each run (B21). As a logging utility module, focus on configuration flexibility, log rotation, and proper exception handling for logging failures.",
+  "open_questions": [
+    "structural_observations show 5 broad except statements in logging decorator - should these catch specific logging exceptions instead of Exception?",
+    "scout_observations[0] shows hardcoded LOG_FILE at line 25 - should this be configurable via environment variable or parameter?",
+    "scout_observations[1] shows FileHandler with mode='w' truncating logs - should this use mode='a' or implement log rotation for production use?"
+  ]
+}

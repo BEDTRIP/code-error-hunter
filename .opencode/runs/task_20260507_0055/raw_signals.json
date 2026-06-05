@@ -1,0 +1,423 @@
+{
+  "schema_version": 2,
+  "project_root": "C:\\Users\\Andrey\\Projects\\vkr2\\playground\\ksrs_saxs_copy",
+  "packages": [
+    "core"
+  ],
+  "aggregation_depth": 3,
+  "tool_versions": {
+    "radon": "6.0.1"
+  },
+  "graph_module_count": 17,
+  "modules": {
+    "core": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 1,
+      "sloc": 0,
+      "comments": 1,
+      "blank": 0,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "core.controllers.acs_motor_controller": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 350,
+      "sloc": 224,
+      "comments": 2,
+      "blank": 59,
+      "function_count": 15,
+      "max_cc": 15,
+      "avg_cc": 4.47,
+      "high_cc_funcs": [
+        {
+          "name": "ACSMotorController.SendToCtrl",
+          "complexity": 15,
+          "rank": "C",
+          "line": 283,
+          "file": "core/controllers/acs_motor_controller.py"
+        },
+        {
+          "name": "ACSMotorController.GetAxisPar",
+          "complexity": 12,
+          "rank": "C",
+          "line": 250,
+          "file": "core/controllers/acs_motor_controller.py"
+        },
+        {
+          "name": "ACSMotorController.StateOne",
+          "complexity": 10,
+          "rank": "B",
+          "line": 132,
+          "file": "core/controllers/acs_motor_controller.py"
+        }
+      ],
+      "mi": 46.5,
+      "mi_rank": "A"
+    },
+    "core.controllers.configurable_controller": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 510,
+      "sloc": 442,
+      "comments": 6,
+      "blank": 53,
+      "function_count": 18,
+      "max_cc": 16,
+      "avg_cc": 4.67,
+      "high_cc_funcs": [
+        {
+          "name": "ConfigurableController.StateOne",
+          "complexity": 16,
+          "rank": "C",
+          "line": 314,
+          "file": "core/controllers/configurable_controller.py"
+        }
+      ],
+      "mi": 28.01,
+      "mi_rank": "A"
+    },
+    "core.controllers.configurable_switch": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 263,
+      "sloc": 220,
+      "comments": 2,
+      "blank": 38,
+      "function_count": 12,
+      "max_cc": 10,
+      "avg_cc": 4.67,
+      "high_cc_funcs": [
+        {
+          "name": "ConfigurableSwitchController.StateOne",
+          "complexity": 10,
+          "rank": "B",
+          "line": 180,
+          "file": "core/controllers/configurable_switch.py"
+        },
+        {
+          "name": "ConfigurableSwitchController.WriteOne",
+          "complexity": 10,
+          "rank": "B",
+          "line": 220,
+          "file": "core/controllers/configurable_switch.py"
+        }
+      ],
+      "mi": 35.65,
+      "mi_rank": "A"
+    },
+    "core.controllers": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 12,
+      "sloc": 8,
+      "comments": 2,
+      "blank": 2,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "core.device_manager.src": {
+      "files": 5,
+      "in_graph": false,
+      "loc": 4344,
+      "sloc": 2875,
+      "comments": 154,
+      "blank": 731,
+      "function_count": 255,
+      "max_cc": 30,
+      "avg_cc": 3.91,
+      "high_cc_funcs": [
+        {
+          "name": "SardanaPoolConfig.from_dict",
+          "complexity": 30,
+          "rank": "D",
+          "line": 978,
+          "file": "core/device_manager/src/device_manager/sardana_helpers.py"
+        },
+        {
+          "name": "TangoEntityManager.merge_with",
+          "complexity": 27,
+          "rank": "D",
+          "line": 895,
+          "file": "core/device_manager/src/device_manager/manager.py"
+        },
+        {
+          "name": "TangoEntityManager.from_db",
+          "complexity": 25,
+          "rank": "D",
+          "line": 563,
+          "file": "core/device_manager/src/device_manager/manager.py"
+        },
+        {
+          "name": "TangoRegistrar.apply_access_control",
+          "complexity": 25,
+          "rank": "D",
+          "line": 260,
+          "file": "core/device_manager/src/device_manager/register.py"
+        },
+        {
+          "name": "SardanaMacroServerConfig.discover",
+          "complexity": 24,
+          "rank": "D",
+          "line": 1258,
+          "file": "core/device_manager/src/device_manager/sardana_helpers.py"
+        }
+      ],
+      "mi": 36.75,
+      "mi_rank": "A"
+    },
+    "core.device_manager.tests": {
+      "files": 16,
+      "in_graph": false,
+      "loc": 5964,
+      "sloc": 4194,
+      "comments": 319,
+      "blank": 1098,
+      "function_count": 285,
+      "max_cc": 23,
+      "avg_cc": 4.19,
+      "high_cc_funcs": [
+        {
+          "name": "TestSardanaScanWithYAMLConfig.test_scan_with_yaml_config",
+          "complexity": 23,
+          "rank": "D",
+          "line": 346,
+          "file": "core/device_manager/tests/test_sardana_yaml_config.py"
+        },
+        {
+          "name": "TestSardanaTangoMotorControllerAnd2DDetector",
+          "complexity": 20,
+          "rank": "C",
+          "line": 363,
+          "file": "core/device_manager/tests/test_sardana_integration.py"
+        },
+        {
+          "name": "TestSardanaTangoMotorControllerAnd2DDetector.test_scan_with_tango_motor_controller_and_2d_detector",
+          "complexity": 19,
+          "rank": "C",
+          "line": 366,
+          "file": "core/device_manager/tests/test_sardana_integration.py"
+        },
+        {
+          "name": "TestSardanaTangoMotorController.test_scan_with_tango_motor_controller",
+          "complexity": 17,
+          "rank": "C",
+          "line": 185,
+          "file": "core/device_manager/tests/test_sardana_integration.py"
+        },
+        {
+          "name": "TestSardanaScanWithYAMLConfig.test_services_running",
+          "complexity": 17,
+          "rank": "C",
+          "line": 259,
+          "file": "core/device_manager/tests/test_sardana_yaml_config.py"
+        }
+      ],
+      "mi": 45.87,
+      "mi_rank": "A"
+    },
+    "core.device_servers.acs_logging": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 134,
+      "sloc": 70,
+      "comments": 21,
+      "blank": 26,
+      "function_count": 2,
+      "max_cc": 2,
+      "avg_cc": 1.5,
+      "high_cc_funcs": [],
+      "mi": 75.16,
+      "mi_rank": "A"
+    },
+    "core.device_servers.acs_motor_mock": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 437,
+      "sloc": 272,
+      "comments": 31,
+      "blank": 83,
+      "function_count": 42,
+      "max_cc": 3,
+      "avg_cc": 1.21,
+      "high_cc_funcs": [],
+      "mi": 44.96,
+      "mi_rank": "A"
+    },
+    "core.device_servers": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 11,
+      "sloc": 7,
+      "comments": 2,
+      "blank": 2,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "core.macros.saxs_motion": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 47,
+      "sloc": 23,
+      "comments": 6,
+      "blank": 12,
+      "function_count": 2,
+      "max_cc": 2,
+      "avg_cc": 1.5,
+      "high_cc_funcs": [],
+      "mi": 88.39,
+      "mi_rank": "A"
+    },
+    "core.macros": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 0,
+      "sloc": 0,
+      "comments": 0,
+      "blank": 0,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "core.orchestration.cli": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 64,
+      "sloc": 50,
+      "comments": 0,
+      "blank": 14,
+      "function_count": 7,
+      "max_cc": 7,
+      "avg_cc": 2.0,
+      "high_cc_funcs": [],
+      "mi": 50.75,
+      "mi_rank": "A"
+    },
+    "core.orchestration.config": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 55,
+      "sloc": 39,
+      "comments": 0,
+      "blank": 9,
+      "function_count": 8,
+      "max_cc": 3,
+      "avg_cc": 1.75,
+      "high_cc_funcs": [],
+      "mi": 52.72,
+      "mi_rank": "A"
+    },
+    "core.orchestration.emulator_dashboard": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 68,
+      "sloc": 39,
+      "comments": 4,
+      "blank": 14,
+      "function_count": 1,
+      "max_cc": 3,
+      "avg_cc": 3.0,
+      "high_cc_funcs": [],
+      "mi": 85.11,
+      "mi_rank": "A"
+    },
+    "core.orchestration.health_check": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 139,
+      "sloc": 106,
+      "comments": 4,
+      "blank": 19,
+      "function_count": 13,
+      "max_cc": 5,
+      "avg_cc": 2.08,
+      "high_cc_funcs": [],
+      "mi": 53.61,
+      "mi_rank": "A"
+    },
+    "core.orchestration.manager": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 160,
+      "sloc": 117,
+      "comments": 11,
+      "blank": 26,
+      "function_count": 7,
+      "max_cc": 11,
+      "avg_cc": 4.14,
+      "high_cc_funcs": [
+        {
+          "name": "ProcessOrchestrator.start_service",
+          "complexity": 11,
+          "rank": "C",
+          "line": 45,
+          "file": "core/orchestration/manager.py"
+        }
+      ],
+      "mi": 54.94,
+      "mi_rank": "A"
+    },
+    "core.orchestration.station": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 237,
+      "sloc": 174,
+      "comments": 11,
+      "blank": 42,
+      "function_count": 13,
+      "max_cc": 18,
+      "avg_cc": 4.46,
+      "high_cc_funcs": [
+        {
+          "name": "Station.start_service",
+          "complexity": 18,
+          "rank": "C",
+          "line": 96,
+          "file": "core/orchestration/station.py"
+        }
+      ],
+      "mi": 41.43,
+      "mi_rank": "A"
+    },
+    "core.orchestration": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 7,
+      "sloc": 5,
+      "comments": 0,
+      "blank": 2,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    }
+  },
+  "totals": {
+    "files_total": 38,
+    "files_with_error": 0,
+    "loc": 12803,
+    "sloc": 8865,
+    "function_count": 680,
+    "modules_in_graph": 17,
+    "modules_outside_graph": 2,
+    "modules_with_high_cc": 5
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "task_id": "T-flask.wrappers",
+  "task_type": "module",
+  "module": "flask.wrappers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/wrappers.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line": 80,
+      "snippet": "if self._max_content_length is not None:",
+      "note": "Request class accesses its own private attribute _max_content_length - expected pattern for property getter/setter in Flask wrappers."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line": 90,
+      "snippet": "self._max_content_length = value",
+      "note": "Setter method writes to private attribute - standard property pattern in Flask's HTTP wrapper classes."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/wrappers.py",
+      "line": 198,
+      "snippet": "super()._load_form_data()",
+      "note": "Calls parent class private method _load_form_data - expected inheritance pattern in Werkzeug wrapper extension."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 10
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B17",
+      "pattern": "==\\s*-?\\d+\\.\\d+|-?\\d+\\.\\d+\\s*==",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.wrappers provides HTTP request/response wrappers extending Werkzeug's base classes. The module defines Flask-specific Request and Response classes with added functionality like blueprint detection and configuration-aware limits. Scout found intensive coupling patterns (A7) with 10 private attribute accesses, all within expected property getter/setter patterns for max_content_length, max_form_memory_size, and max_form_parts. No hardcoded secrets, async I/O issues, or caching concerns were detected. The module appears to follow Flask's standard extension pattern for Werkzeug wrappers.",
+  "open_questions": [
+    "The _load_form_data() method at line 198 calls super()._load_form_data() and conditionally patches request.files in debug mode - should this debug-specific logic be separated from the core wrapper class?",
+    "All three config properties (max_content_length, max_form_memory_size, max_form_parts) follow identical patterns accessing current_app.config - could this be refactored into a shared helper method to reduce duplication?",
+    "The on_json_loading_failed method at line 212 re-raises BadRequest in production but preserves original error in debug - is this debug/production behavior difference documented and tested?"
+  ]
+}

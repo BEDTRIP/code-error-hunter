@@ -1,0 +1,67 @@
+{
+  "task_id": "T-flask",
+  "task_type": "module",
+  "module": "flask",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 10,
+      "comparison": "> p90 (~7)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "clean_facade",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/__init__.py",
+      "line": 1,
+      "snippet": "from . import json as json",
+      "note": "Module is a pure re-export facade with no feature envy chains or complex logic; all imports are simple aliases."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B20",
+      "pattern": "(?:return|=|,)\\s*\\(\\s*\\w+\\s*\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `flask` module (`__init__.py`) is a pure facade that re-exports public API symbols from submodules. With high out-degree (10), it imports heavily but contains no actual logic—just aliases like `from .app import Flask as Flask`. This is a standard pattern for framework root modules. No complex smells found in the facade itself; the architectural coupling is intentional for API convenience.",
+  "open_questions": [
+    "Given the high out-degree (10 imports), should any of these imports be lazy-loaded to reduce startup overhead?",
+    "Are all 39 re-exported symbols actually used by downstream code, or could the facade be trimmed?",
+    "Does the pattern of aliasing (`import X as X`) provide any benefit over direct import for type checkers or autocomplete?"
+  ]
+}

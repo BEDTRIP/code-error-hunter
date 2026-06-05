@@ -1,0 +1,154 @@
+{
+  "task_id": "T-core.orchestration.health_check",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "The health_check module provides health checking utilities for a beamline control system, with a generic wait_for function and three health check classes (Tango, TCP, EPICS). It has high in-degree (3 imports) because it's a core utility used by the orchestration subsystem. The brief flagged 3 broad except Exception statements (B4) which need verification. The module is well-structured with small, focused classes, not a Large Class/God Object as the graph observation might suggest.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The broad except Exception in wait_for (line 22) swallows all exceptions including KeyboardInterrupt, making it impossible to interrupt waiting with Ctrl+C.",
+      "source": "brief.structural_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 22 has except Exception as e: inside a while loop; KeyboardInterrupt would be caught and stored as last_exc, preventing interruption."
+    },
+    {
+      "id": "H2",
+      "statement": "The broad except Exception in TangoHealthCheck.__call__ (line 44) and EPICSHealthCheck.__call__ (line 125) swallow all errors including import errors and network errors that should be logged or handled differently.",
+      "source": "brief.structural_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "Both methods have except Exception: that catches all exceptions and returns False, hiding error details; TCPHealthCheck correctly catches specific exceptions."
+    },
+    {
+      "id": "H3",
+      "statement": "EPICSHealthCheck.__call__ has conditional imports of os, socket, and caproto inside the method, which is inefficient if called repeatedly in a loop.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 99-105 import os, socket, and conditionally import caproto inside __call__, executed on every health check invocation."
+    },
+    {
+      "id": "H4",
+      "statement": "TCPHealthCheck.__call__ imports socket inside the method, which is inefficient for repeated calls.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Line 66 has import socket inside __call__, executed on every health check call."
+    },
+    {
+      "id": "H5",
+      "statement": "EPICSHealthCheck.__call__ modifies global environment variables (EPICS_CA_ADDR_LIST, EPICS_CA_AUTO_ADDR_LIST) which affects other parts of the program and is not thread-safe.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 108-109 set os.environ['EPICS_CA_ADDR_LIST'] and os.environ['EPICS_CA_AUTO_ADDR_LIST'] without restoring original values, causing race conditions."
+    },
+    {
+      "id": "H6",
+      "statement": "The wait_for function has a last_exc variable that only stores the last exception, losing earlier exceptions.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 16-23 show last_exc is overwritten on each exception; only the final exception is reported in the timeout error message."
+    },
+    {
+      "id": "H7",
+      "statement": "The module has high in-degree (3) but low complexity (max CC=5), suggesting it's a well-contained utility, not a Large Class/God Object as the graph observation hinted.",
+      "source": "brief.graph_observations[0]",
+      "outcome": "refuted",
+      "evidence_note": "Module has 3 small classes with 3 methods each and 1 function; not a Large Class. High in-degree is due to being a utility module, not excessive responsibility."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "wait_for swallows KeyboardInterrupt and all exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [[22, 22]],
+      "symbol": "wait_for",
+      "evidence_bullets": [
+        "Line 22: except Exception as e: catches all exceptions including KeyboardInterrupt",
+        "The function runs in a while loop (line 18) with time.sleep (line 24)",
+        "KeyboardInterrupt would be caught, preventing Ctrl+C from interrupting the wait"
+      ],
+      "consequence": "Users cannot interrupt long-running health checks with Ctrl+C; the wait will continue until timeout. Also hides the type of exceptions that occur during checking.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "TangoHealthCheck and EPICSHealthCheck swallow all exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [[44, 44], [125, 125]],
+      "symbol": "TangoHealthCheck.__call__, EPICSHealthCheck.__call__",
+      "evidence_bullets": [
+        "Line 44: except Exception: in TangoHealthCheck.__call__",
+        "Line 125: except Exception: in EPICSHealthCheck.__call__",
+        "Both return False for any exception, hiding error details",
+        "TCPHealthCheck (line 70) correctly catches specific exceptions: (ConnectionRefusedError, socket.timeout, OSError)"
+      ],
+      "consequence": "Debugging health check failures is difficult because all exception details are lost. Import errors, network configuration issues, and other problems appear as generic 'health check failed'.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "inefficient-imports",
+      "smell_hint": null,
+      "title": "Repeated imports inside health check methods",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [[66, 66], [99, 105], [113, 113]],
+      "symbol": "TCPHealthCheck.__call__, EPICSHealthCheck.__call__",
+      "evidence_bullets": [
+        "Line 66: import socket inside TCPHealthCheck.__call__",
+        "Lines 99-100: import os, import socket inside EPICSHealthCheck.__call__",
+        "Lines 102-105: conditional from caproto import inside EPICSHealthCheck.__call__",
+        "Line 113: from caproto.sync.client import read inside try block"
+      ],
+      "consequence": "Imports are executed every time health check runs (potentially many times in wait_for loop). Wastes CPU cycles and increases overhead for frequent health checks.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H3", "H4"]
+    },
+    {
+      "id": "F4",
+      "category": "global-state-modification",
+      "smell_hint": null,
+      "title": "EPICSHealthCheck modifies global environment variables unsafely",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [[108, 109]],
+      "symbol": "EPICSHealthCheck.__call__",
+      "evidence_bullets": [
+        "Lines 108-109: os.environ['EPICS_CA_ADDR_LIST'] = self.host",
+        "Lines 108-109: os.environ['EPICS_CA_AUTO_ADDR_LIST'] = 'NO'",
+        "Modifies process-global state without restoring original values",
+        "Not thread-safe: concurrent health checks will race"
+      ],
+      "consequence": "Race conditions if multiple EPICSHealthCheck instances run concurrently. Affects other code using EPICS environment variables. Last caller's host wins globally.",
+      "initial_severity": "high",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    },
+    {
+      "id": "F5",
+      "category": "exception-history-loss",
+      "smell_hint": null,
+      "title": "wait_for loses exception history, only reports last error",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [[16, 23], [26, 29]],
+      "symbol": "wait_for",
+      "evidence_bullets": [
+        "Line 16: last_exc = None initialized once",
+        "Line 23: last_exc = e overwrites on each exception",
+        "Lines 27-28: Only last exception included in timeout error message",
+        "If check fails multiple times with different errors, only final error reported"
+      ],
+      "consequence": "Debugging intermittent failures is harder because root cause (first exception) may be different from final exception. Lost exception history makes troubleshooting timeout failures more difficult.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H6"]
+    }
+  ],
+  "summary_note": "Health check module has several error handling issues: broad exceptions hide errors and prevent Ctrl+C interruption, inefficient imports in hot paths, thread-unsafe global state modification, and lost exception history. Fixes would improve debuggability and robustness."
+}

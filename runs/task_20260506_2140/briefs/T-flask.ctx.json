@@ -1,0 +1,18 @@
+{
+  "task_id": "T-flask.ctx",
+  "task_type": "module",
+  "module": "flask.ctx",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/ctx.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": "flask.ctx is a hub module (206 SLOC) that implements Flask's request and application context system, providing thread-local storage for request state. The brief shows no metric, graph, or structural observations, which is notable for a hub module that's part of the 14-module strongly connected component. This module likely contains the AppContext and RequestContext classes that manage the request lifecycle. The searcher should focus on whether the context management logic has hidden complexity or tight coupling issues not captured by metrics. Check for subtle race conditions or thread-safety issues in the context stack management rather than looking for obvious code smells.",
+  "open_questions": [
+    "Does the context stack management in AppContext/RequestContext have proper thread-safety guarantees given Flask's thread-local storage model?",
+    "Are there any subtle race conditions or state corruption risks in the push/pop operations of the context stack?",
+    "Given this module is part of a 14-module SCC, are there circular import dependencies or tight coupling issues that complicate testing or maintenance?"
+  ]
+}

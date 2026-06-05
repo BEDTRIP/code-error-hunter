@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "run_id": "task_20260506_2220",
+  "cap": "top 10",
+  "task_ids": [
+    "B-pair-flask.app_flask.signals",
+    "B-pair-flask_flask.signals",
+    "B-scc1",
+    "T-flask.app",
+    "T-flask.cli",
+    "T-flask.config",
+    "T-flask.globals",
+    "T-flask.testing",
+    "T-flask.views",
+    "T-flask.wrappers"
+  ]
+}

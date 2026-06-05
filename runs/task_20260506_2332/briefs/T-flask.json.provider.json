@@ -1,0 +1,14 @@
+{
+  "task_id": "T-flask.json.provider",
+  "task_type": "module",
+  "module": "flask.json.provider",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/provider.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": null,
+  "open_questions": []
+}

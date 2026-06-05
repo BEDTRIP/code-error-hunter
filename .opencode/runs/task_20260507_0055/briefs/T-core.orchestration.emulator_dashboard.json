@@ -1,0 +1,70 @@
+{
+  "task_id": "T-core.orchestration.emulator_dashboard",
+  "task_type": "module",
+  "module": "core.orchestration.emulator_dashboard",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "print_statement",
+      "smell_hint": "B21",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line": 28,
+      "snippet": "    print(\"=\" * 60)",
+      "note": "Dashboard uses extensive print statements for UI - acceptable for simple script but consider using logging framework."
+    },
+    {
+      "kind": "hardcoded_urls",
+      "smell_hint": "B15",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line": 33,
+      "snippet": "    print(\"  - SAXS (http://localhost:8081)\")",
+      "note": "Hardcoded localhost URLs for emulator services - should these be configurable for different environments?"
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 16
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This module implements a simple web portal dashboard aggregating multiple hardware emulator UIs. Scout found extensive print statements (B21) for console UI - acceptable for example script but consider logging. Also found hardcoded localhost URLs (B15-like) for emulator services - should be configurable. The module is isolated (no imports) and appears to be an example/utility script rather than core production code. Focus on configurability and error handling for network connectivity.",
+  "open_questions": [
+    "scout_observations show 16 print statements - is this acceptable for an example script, or should it use logging for production readiness?",
+    "Hardcoded localhost URLs at lines 33-34 - should these emulator endpoints be configurable via command line or environment variables?",
+    "The module is isolated with no imports from the rest of core - is this intentional as a standalone example, or should it integrate with orchestration config?"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "task_id": "T-flask.testing",
+  "task_type": "module",
+  "module": "flask.testing",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/testing.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 59,
+      "snippet": "assert not (base_url or subdomain or url_scheme) or (",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 49,
+      "snippet": "def __init__(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 94,
+      "snippet": "return self.app.json.dumps(obj, **kwargs)",
+      "note": "Three-level attribute chain (self.app.json.dumps) suggests feature envy — should this JSON serialization logic be encapsulated elsewhere?"
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.testing provides testing utilities like EnvironBuilder, FlaskClient, and FlaskCliRunner for Flask application testing. The module shows two code smells worth chasing: (1) A long 9-parameter constructor in EnvironBuilder.__init__ (structural_observations[1]) that could benefit from a config object, and (2) A feature-envy chain at line 94 where self.app.json.dumps suggests JSON serialization logic might belong elsewhere. The assert statement at line 59 is also problematic as it's disabled under python -O. Most other common testing smells (resource leaks, print statements, hardcoded secrets) were not found.",
+  "open_questions": [
+    "The EnvironBuilder.__init__ has 9 parameters (line 49) — would a config dataclass or builder pattern simplify this interface?",
+    "scout_observations[0] shows self.app.json.dumps at line 94 — is this three-level attribute chain justified, or should JSON serialization be handled differently in testing contexts?",
+    "The assert at line 59 validates parameter combinations but is disabled under python -O — should this be replaced with a proper runtime check or exception?"
+  ]
+}

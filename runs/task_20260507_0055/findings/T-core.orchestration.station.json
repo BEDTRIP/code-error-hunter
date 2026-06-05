@@ -1,0 +1,168 @@
+{
+  "task_id": "T-core.orchestration.station",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "The core.orchestration.station module is the main entry point for SAXS beamline station management, coordinating service startup with complex orchestration logic. It depends on config, health_check, and manager modules, and exports ProcessOrchestrator, StationConfig, and health check classes. The brief highlighted a high-complexity start_service method (CC=18) likely doing too much, feature envy with self.config.attribute chains, intensive coupling via tango_fixtures._db_launcher access, and a broad except Exception. After reading the code, I confirmed these issues and found additional problems with platform-specific cleanup logic and signal handling.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "Station.start_service (CC=18, 76 lines) is a Long Method doing too many things: config lookup, env setup, health check creation, path resolution, and orchestrator invocation.",
+      "source": "brief.scout_observations[2]",
+      "outcome": "confirmed",
+      "evidence_note": "Read method body (lines 96-171) and identified 6 distinct responsibilities that could be extracted into separate methods."
+    },
+    {
+      "id": "H2",
+      "statement": "The 10+ self.config.attribute chains indicate Feature Envy where Station manipulates configuration data that should be handled by StationConfig.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Counted 6 self.config. accesses (lines 40, 43, 98, 103, 108, 203) where Station coordinates config data that might belong in StationConfig or a service factory."
+    },
+    {
+      "id": "H3",
+      "statement": "Access to tango_fixtures._db_launcher (line 59) shows Intensive Coupling to a private implementation detail of an external module.",
+      "source": "brief.scout_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "tango_fixtures._db_launcher has leading underscore indicating private/internal implementation; Station depends on unstable API."
+    },
+    {
+      "id": "H4",
+      "statement": "Broad except Exception at line 84 in cleanup could swallow important exceptions like KeyboardInterrupt or SystemExit.",
+      "source": "brief.structural_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 84: except Exception as e: catches all exceptions during subprocess.run; should catch specific exceptions like subprocess.SubprocessError."
+    },
+    {
+      "id": "H5",
+      "statement": "The cleanup method uses platform-specific logic (Windows vs Unix) but implements it incorrectly (same command for both).",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 77-83 check sys.platform but both branches execute pkill command; on Windows without Unix tools, this fails silently."
+    },
+    {
+      "id": "H6",
+      "statement": "The main function has an infinite while True: time.sleep(1) loop with only KeyboardInterrupt handling, which could prevent proper cleanup on other signals.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 231-235: while True: time.sleep(1) with only except KeyboardInterrupt; SIGTERM wouldn't be caught, though atexit.register helps."
+    },
+    {
+      "id": "H7",
+      "statement": "The Service dataclass is defined in station.py but also exported, suggesting it might belong in a shared types module.",
+      "source": "self",
+      "outcome": "inconclusive",
+      "evidence_note": "Service is simple and used internally; exporting it suggests public API but may be fine. Need to check usage in other modules to decide."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "Station.start_service is overly complex (CC=18, 76 lines)",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[96, 171]],
+      "symbol": "Station.start_service",
+      "evidence_bullets": [
+        "Cyclomatic complexity 18 (radon rank C)",
+        "76 lines implementing 6 distinct responsibilities: config lookup, env setup, registration/sardana special cases, health check creation, path resolution, orchestrator invocation",
+        "Method handles both service registration (lines 115-127) and regular service startup (lines 129-171)"
+      ],
+      "consequence": "High maintenance cost: changes to any service startup aspect require modifying this large method, increasing risk of regression. Hard to test individual responsibilities.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "feature-envy",
+      "smell_hint": "A5",
+      "title": "Station exhibits Feature Envy towards StationConfig",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[40, 40], [43, 43], [98, 100], [103, 103], [108, 108], [203, 203]],
+      "symbol": "Station",
+      "evidence_bullets": [
+        "6+ self.config.attribute accesses throughout class",
+        "Station coordinates configuration data (services lookup, env preparation, tango_host access) that might belong in StationConfig or a service factory",
+        "start_service method heavily manipulates config data rather than delegating to StationConfig"
+      ],
+      "consequence": "Tight coupling between Station and StationConfig implementation; changes to config structure require changes in Station. Violates single responsibility principle.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "intensive-coupling",
+      "smell_hint": "A7",
+      "title": "Station tightly coupled to tango_fixtures._db_launcher private implementation",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[59, 59]],
+      "symbol": "Station.cleanup",
+      "evidence_bullets": [
+        "Line 59: 'tango_fixtures._db_launcher' accessed in cleanup patterns list",
+        "Leading underscore indicates private/internal implementation detail",
+        "Station depends on unstable API that could change without notice"
+      ],
+      "consequence": "If tango_fixtures module changes its internal implementation, Station.cleanup will break silently or fail to clean up properly.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    },
+    {
+      "id": "F4",
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "title": "Broad except Exception in cleanup swallows important exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[84, 85]],
+      "symbol": "Station.cleanup",
+      "evidence_bullets": [
+        "Line 84: except Exception as e: catches all exceptions during subprocess.run",
+        "Could swallow KeyboardInterrupt, SystemExit, or other important signals",
+        "Only logs at debug level, potentially hiding failures"
+      ],
+      "consequence": "Important exceptions like KeyboardInterrupt may be swallowed during cleanup, preventing proper shutdown. Debug-level logging may hide real errors in production.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F5",
+      "category": "platform-specific-bug",
+      "smell_hint": null,
+      "title": "Platform-specific cleanup logic incorrectly implemented",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[77, 83]],
+      "symbol": "Station.cleanup",
+      "evidence_bullets": [
+        "Lines 77-83 check sys.platform == 'win32' but both branches execute same pkill command",
+        "On Windows without Unix tools (pkill), command fails silently (check=False)",
+        "Comment suggests awareness of issue but implementation doesn't address it"
+      ],
+      "consequence": "Cleanup fails silently on Windows systems without Unix-like environment (WSL, Cygwin, Git Bash), leaving stale processes running.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    },
+    {
+      "id": "F6",
+      "category": "signal-handling-gap",
+      "smell_hint": null,
+      "title": "Main loop only handles KeyboardInterrupt, missing other signals",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [[231, 235]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "Lines 231-235: while True: time.sleep(1) with only except KeyboardInterrupt",
+        "SIGTERM, SIGHUP, and other termination signals not handled",
+        "atexit.register(self.stop) provides some cleanup but may not run on all termination paths"
+      ],
+      "consequence": "Process may not clean up properly when terminated by system signals (e.g., systemd stop, docker stop), potentially leaving orphaned subprocesses.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H6"]
+    }
+  ],
+  "summary_note": "Station is architecturally central but has multiple maintainability issues: a complex start_service method, feature envy towards config, intensive coupling to private APIs, and error handling gaps. The platform-specific bug in cleanup is particularly concerning for Windows deployments."
+}

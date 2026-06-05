@@ -1,0 +1,26 @@
+{
+  "task_id": "T-flask.json.tag",
+  "task_type": "module",
+  "module": "flask.json.tag",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/tag.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_function_count",
+      "value": 44,
+      "comparison": "> p90 (~39)",
+      "note": "Many functions concentrated in one module. Worth checking responsibilities."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": "flask.json.tag implements JSON tagging for custom serialization of Python objects. The brief shows 44 functions concentrated in this module, which exceeds the 90th percentile (~39 functions). This high function density suggests the module may be taking on too many responsibilities or contains many small helper functions. The searcher should check if these functions are cohesive or if the module should be split, but can ignore the tagging logic itself unless it shows complexity issues.",
+  "open_questions": [
+    "Are the 44 functions mostly small, cohesive helpers, or do they represent multiple responsibilities that should be separated?",
+    "Does the module have a clear separation between public API functions and internal helpers?",
+    "Are there any functions with similar patterns that could be generalized with parameters or decorators?",
+    "Is the high function count due to many @property methods or actual functional complexity?"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "task_id": "T-core.orchestration.config",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This module provides a StationConfig class for loading YAML configuration for service orchestration in a SAXS beamline control system. It's a leaf module (in-degree 2, out-degree 0) imported by the orchestration package and station. The brief flagged it as a data class candidate (A4) with simple property getters exposing internal dictionary data. The code is small (55 LOC) with low complexity (max CC=3). The main issues are: 1) it's a plain class acting as a data container when a dataclass would be simpler, 2) has insecure development defaults that may fail in production, 3) lacks proper error handling for malformed YAML, and 4) missing validation of config structure and paths.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "StationConfig is a Data Class (A4) - a plain class that holds only fields with getter access and no behavior, masquerading as a class when it could be a dataclass.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Class has 1 instance attribute, 1 data attribute, and methods are simple getters or data access; no complex state coordination or business logic."
+    },
+    {
+      "id": "H2",
+      "statement": "Default TANGO_HOST value '127.0.0.1:10000' may be an insecure production default if not overridden.",
+      "source": "brief.open_questions[1]",
+      "outcome": "confirmed",
+      "evidence_note": "Hardcoded localhost default assumes development environment; no validation or warning about production requirements."
+    },
+    {
+      "id": "H3",
+      "statement": "The reload() method raises FileNotFoundError but doesn't handle YAML parsing errors gracefully.",
+      "source": "brief.open_questions[2]",
+      "outcome": "confirmed",
+      "evidence_note": "Method only catches FileNotFoundError; yaml.safe_load can raise various YAMLError exceptions for malformed YAML."
+    },
+    {
+      "id": "H4",
+      "statement": "The get_service_config method has O(n) linear search which could be inefficient for many services.",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "Expected number of services is small (<20); linear search is acceptable for this use case with no performance indicators."
+    },
+    {
+      "id": "H5",
+      "statement": "Missing validation of config structure - the class assumes the YAML has certain keys but doesn't validate them.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "No validation of data structure after loading; properties provide defaults but don't validate types or required keys."
+    },
+    {
+      "id": "H6",
+      "statement": "The get_env method constructs PYTHONPATH but doesn't validate that the paths exist.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Method constructs absolute paths but doesn't check existence; non-existent paths could cause import errors."
+    },
+    {
+      "id": "H7",
+      "statement": "Should confirm no unsafe yaml.load usage (only yaml.safe_load).",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "Only yaml.safe_load is used (line 19); no unsafe YAML loading patterns found."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "data-class",
+      "smell_hint": "A4",
+      "title": "StationConfig is a hand-rolled data container instead of a dataclass",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [[6, 55]],
+      "symbol": "StationConfig",
+      "evidence_bullets": [
+        "Class has 7 methods: __init__, reload, 3 property getters (tango_host, python_paths, services), get_service_config, get_env",
+        "Methods are simple data accessors: properties return self.data values with defaults",
+        "No complex state coordination or business logic beyond loading and exposing data",
+        "Uses plain class instead of @dataclass or NamedTuple which would reduce boilerplate"
+      ],
+      "consequence": "Increased boilerplate and maintenance cost; dataclass would provide automatic __init__, __repr__, __eq__ and reduce code by ~50%. Changes to fields require manual updates to multiple methods.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "insecure-default",
+      "smell_hint": null,
+      "title": "Hardcoded default TANGO_HOST assumes local development environment",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [[22, 24]],
+      "symbol": "StationConfig.tango_host",
+      "evidence_bullets": [
+        "Default value '127.0.0.1:10000' (localhost) hardcoded at line 24",
+        "No validation or warning that this should be overridden in production",
+        "Property provides default via self.data.get('tango_host', '127.0.0.1:10000')",
+        "Documentation doesn't mention production requirements"
+      ],
+      "consequence": "In production deployments where TANGO services run on different hosts, services may fail to connect or connect to wrong host if config file omits tango_host. Silent failure mode difficult to debug.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "incomplete-error-handling",
+      "smell_hint": null,
+      "title": "reload() method doesn't handle YAML parsing errors",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [[13, 20]],
+      "symbol": "StationConfig.reload",
+      "evidence_bullets": [
+        "Method only catches FileNotFoundError (line 16)",
+        "yaml.safe_load(f) at line 19 can raise yaml.YAMLError and subclasses (ScannerError, ParserError, ConstructorError)",
+        "Malformed YAML config file will cause unhandled exception",
+        "No graceful fallback or informative error message for parsing failures"
+      ],
+      "consequence": "Malformed YAML configuration files cause application crashes instead of graceful error reporting. Operators get generic Python tracebacks instead of actionable 'config syntax error' messages.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    },
+    {
+      "id": "F4",
+      "category": "missing-validation",
+      "smell_hint": null,
+      "title": "No validation of config structure or path existence",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [[47, 55], [26, 33]],
+      "symbol": "StationConfig.get_env, StationConfig.python_paths",
+      "evidence_bullets": [
+        "get_env() constructs PYTHONPATH from python_paths but doesn't validate paths exist (lines 47-55)",
+        "python_paths property returns list without checking path validity (lines 26-33)",
+        "No schema validation of YAML structure (required keys, types)",
+        "get_service_config assumes services list contains dicts with 'name' key"
+      ],
+      "consequence": "Non-existent paths in PYTHONPATH cause import errors at runtime. Malformed config structure (wrong types, missing required keys) causes late failures deep in service startup rather than early validation errors.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H5", "H6"]
+    }
+  ],
+  "summary_note": "Configuration module with clean resource handling but missing production-ready validation and error handling; would benefit from conversion to dataclass."
+}

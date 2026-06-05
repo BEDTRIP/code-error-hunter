@@ -1,0 +1,45 @@
+{
+  "task_id": "T-flask.__main__",
+  "task_type": "module",
+  "module": "flask.__main__",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/__main__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "minimal_entry_point",
+      "smell_hint": "B21",
+      "file": "playground/flask/src/flask/__main__.py",
+      "line": 1,
+      "snippet": "from .cli import main",
+      "note": "Module is a 3-line entry point that imports and executes CLI main; no error handling or configuration."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `flask.__main__` module is a minimal entry point (3 lines) that imports `main` from `flask.cli` and executes it. This allows `python -m flask` invocation. No error handling, configuration, or complex logic—just a straightforward delegation. Common pattern for Python packages.",
+  "open_questions": [
+    "Should the entry point include any error handling or sys.exit code propagation?",
+    "Is there any benefit to making this more than a simple import/execution stub?",
+    "Could this module be auto-generated or eliminated in favor of `__main__.py` in `src/flask/`?"
+  ]
+}

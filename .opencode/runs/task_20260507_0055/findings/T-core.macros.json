@@ -1,0 +1,122 @@
+{
+  "task_id": "T-core.macros",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "The core.macros module is an empty __init__.py file serving as a package marker for the macros subsystem, which contains core.macros.saxs_motion (23 SLOC) implementing a 'home' macro class for Sardana motor control. The brief flagged it as isolated with no imports and noted the completely empty __init__.py. The code appears unused in the codebase, and the empty package initialization may indicate missing exports or an oversight given the functional submodule.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The completely empty __init__.py file is a potential maintenance issue because it doesn't re-export the 'home' macro from saxs_motion.py, forcing users to import from the submodule directly.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "The __init__.py is 0 bytes with no content, and saxs_motion.py defines __all__ = ['home'] but package doesn't re-export it."
+    },
+    {
+      "id": "H2",
+      "statement": "The core.macros package appears to be unused (isolated module with no imports).",
+      "source": "brief.graph_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "No imports of core.macros or core.macros.saxs_motion found in the codebase via grep."
+    },
+    {
+      "id": "H3",
+      "statement": "The saxs_motion.py file has a parameter mismatch between param_def and run method parameters.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "param_def expects 'moveable' and 'reference' parameters but run method expects 'moveable' and 'pos'."
+    },
+    {
+      "id": "H4",
+      "statement": "The 'home' macro in saxs_motion.py has complex motion logic with potential error handling issues.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "run method has nested try-finally with motion operations; if startMove fails, waitMove in finally may use invalid _id."
+    },
+    {
+      "id": "H5",
+      "statement": "The __all__ in saxs_motion.py suggests star imports but empty package __init__.py prevents from core.macros import * from working.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "saxs_motion.py has __all__ = ['home'] but package __init__.py is empty, so star imports at package level import nothing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "empty-package-init",
+      "smell_hint": null,
+      "title": "core.macros/__init__.py is completely empty (0 bytes)",
+      "file": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "line_ranges": [[1, 1]],
+      "symbol": null,
+      "evidence_bullets": [
+        "File is 0 bytes with no content",
+        "Package contains functional submodule core.macros.saxs_motion with 'home' macro",
+        "No exports from submodule are re-exported at package level",
+        "Forces users to import from submodule directly: 'from core.macros.saxs_motion import home' instead of 'from core.macros import home'"
+      ],
+      "consequence": "Poor API ergonomics and discoverability; users must know internal module structure. If package grows with more macros, each requires explicit submodule imports rather than clean package-level imports.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H1", "H5"]
+    },
+    {
+      "id": "F2",
+      "category": "parameter-mismatch",
+      "smell_hint": null,
+      "title": "home macro param_def/rerun parameter mismatch in saxs_motion.py",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [[27, 31]],
+      "symbol": "home.run",
+      "evidence_bullets": [
+        "param_def defines parameters: ['moveable', Type.Moveable, None, 'moveable to home'], ['reference', Type.Float, None, 'reference position']",
+        "run method signature: def run(self, moveable, pos):",
+        "Parameter 'reference' in param_def vs 'pos' in run method creates inconsistency",
+        "Sardana macro system may pass wrong parameter values at runtime"
+      ],
+      "consequence": "Runtime TypeError or incorrect parameter binding when macro is executed; 'reference' value from param_def may be passed to 'pos' parameter or vice versa, causing logical errors in motor control.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    },
+    {
+      "id": "F3",
+      "category": "error-handling-gap",
+      "smell_hint": "B12",
+      "title": "Potential error handling gap in home macro motion operations",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [[34, 46]],
+      "symbol": "home.run",
+      "evidence_bullets": [
+        "motion.startMove([-1000]) assigns _id variable",
+        "try-finally block uses _id in motion.waitMove(id=_id)",
+        "If startMove fails or returns None/Invalid, waitMove may fail with invalid ID",
+        "finally block executes even after exceptions in try block"
+      ],
+      "consequence": "Unhandled exceptions or invalid state if motion operations fail; finally block may attempt to wait on invalid motion ID causing cascading failures in motor control sequence.",
+      "initial_severity": "medium",
+      "confidence": "medium",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F4",
+      "category": "unused-module",
+      "smell_hint": null,
+      "title": "core.macros package appears unused (isolated, no imports)",
+      "file": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "line_ranges": [[1, 1]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Module role is 'isolated' in dependency graph",
+        "No imports of core.macros or core.macros.saxs_motion found in codebase",
+        "Empty __init__.py suggests package may be vestigial or not integrated",
+        "Functional saxs_motion.py submodule exists but appears unused"
+      ],
+      "consequence": "Dead code that increases maintenance burden without providing value; if macros are needed for beamline operations, they're not properly integrated into the system.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    }
+  ],
+  "summary_note": "The core.macros package has structural issues: empty __init__.py, unused code, and a parameter mismatch in the home macro. Most concerning is the parameter mismatch that could cause runtime errors in motor control."
+}

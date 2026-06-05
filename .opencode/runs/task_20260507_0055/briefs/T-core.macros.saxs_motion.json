@@ -1,0 +1,47 @@
+{
+  "task_id": "T-core.macros.saxs_motion",
+  "task_type": "module",
+  "module": "core.macros.saxs_motion",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/macros/saxs_motion.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This is a small Sardana macro module (47 LOC) containing a single 'home' macro class for executing asynchronous motor movements. The module is isolated with no imports from the analyzed scope. No code smells were detected in the scout greps - no hardcoded secrets, print statements, resource leaks, or deep attribute chains. The macro appears to be a straightforward motion control wrapper that gets motion objects and executes moves with proper cleanup in finally block. Given its simplicity and lack of detected smells, this module is low priority for deep investigation.",
+  "open_questions": [
+    "The module is isolated - how is it invoked/imported in the actual system? Is it dynamically loaded by Sardana?",
+    "Line 44 calls moveable.definePosition(pos) - is this method documented/safe to call during motion operations?"
+  ]
+}

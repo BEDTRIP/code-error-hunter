@@ -1,0 +1,27 @@
+{
+  "task_id": "T-flask.views",
+  "task_type": "module",
+  "module": "flask.views",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/views.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 190,
+      "snippet": "assert meth is not None, f\"Unimplemented method {request.method!r}\"",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "investigation_brief": "flask.views provides class-based view abstractions with View and MethodView base classes for structuring request handlers. The single observation is an assert statement on line 190 that checks for unimplemented HTTP methods, which would be silently disabled under Python's -O optimization flag. This is particularly concerning because it's in a core routing component where missing method implementations should always raise proper exceptions. The searcher should focus on whether this assert guards critical validation and whether there are other similar assertions in view dispatch logic. Don't spend time on simple class inheritance patterns unless they show clear design flaws.",
+  "open_questions": [
+    "Does the assert statement on line 190 guard against unimplemented HTTP methods that should instead raise HTTP 405 Method Not Allowed?",
+    "Are there other assertions in view dispatch logic that could fail silently in optimized Python?",
+    "What is the context around line 190 - is this in a request dispatch path that could be reached in production?",
+    "Should this validation be moved to a proper exception that always runs regardless of Python optimization flags?"
+  ]
+}

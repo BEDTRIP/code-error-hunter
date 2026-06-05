@@ -1,0 +1,106 @@
+{
+  "task_id": "T-flask.helpers",
+  "task_type": "module",
+  "module": "flask.helpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/helpers.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 200,
+      "snippet": "def url_for(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 417,
+      "snippet": "def send_file(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 351,
+      "snippet": "app = current_app._get_current_object()",
+      "note": "Accesses private method _get_current_object() on thread-local proxy - required pattern for accessing underlying object in Flask's globals."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 391,
+      "snippet": "flashes = app_ctx._flashes",
+      "note": "Direct access to private _flashes attribute on app context - tight coupling with flask.ctx module's internal state."
+    },
+    {
+      "kind": "unbounded_cache_decorator",
+      "smell_hint": "B24",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 644,
+      "snippet": "@cache",
+      "note": "@cache decorator without size limit on get_root_path function - could grow unbounded if called with many different paths."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 4
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B17",
+      "pattern": "==\\s*-?\\d+\\.\\d+|-?\\d+\\.\\d+\\s*==",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@cache",
+      "hits": 1
+    }
+  ],
+  "investigation_brief": "flask.helpers provides utility functions for URL generation, file sending, and context management. The module already shows two long parameter lists (url_for with 8 params, send_file with 9 params). Scout found intensive coupling (A7) with 4 private attribute/method accesses, including direct manipulation of app context's _flashes. A @cache decorator without size limit was found on get_root_path function (B24 variant). No hardcoded secrets, resource leaks, or async issues were detected. The module exhibits tight integration with Flask's internal context system.",
+  "open_questions": [
+    "The @cache decorator at line 644 on get_root_path has no size limit - could this cause memory issues if called with many unique import_name values?",
+    "Direct access to app_ctx._flashes at lines 391 and 394 bypasses any encapsulation - should there be a public API for flash message management?",
+    "Both url_for (8 params) and send_file (9 params) have long signatures - could these benefit from parameter objects or builder patterns?"
+  ]
+}

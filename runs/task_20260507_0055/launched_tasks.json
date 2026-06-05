@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "run_id": "task_20260507_0055",
+  "cap": null,
+  "task_ids": [
+    "T-core.orchestration.station",
+    "T-core.orchestration.manager",
+    "T-core.controllers.configurable_switch",
+    "T-core.controllers.acs_motor_controller",
+    "T-core.controllers.configurable_controller",
+    "T-core.orchestration.config",
+    "T-core.orchestration.health_check",
+    "T-core.device_servers.acs_logging",
+    "T-core.orchestration.emulator_dashboard",
+    "T-core.orchestration.cli",
+    "T-core.device_servers.acs_motor_mock",
+    "T-core.macros.saxs_motion",
+    "T-core.controllers",
+    "T-core.device_servers",
+    "T-core.orchestration",
+    "T-core",
+    "T-core.macros"
+  ]
+}

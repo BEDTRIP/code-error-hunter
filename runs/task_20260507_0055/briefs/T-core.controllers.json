@@ -1,0 +1,37 @@
+{
+  "task_id": "T-core.controllers",
+  "task_type": "module",
+  "module": "core.controllers",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/controllers/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "B14",
+      "pattern": "eval\\(|exec\\(|pickle\\.load|yaml\\.load\\(|shell=True",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B18",
+      "pattern": "from\\s+.*\\s+import\\s+\\*",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "This is a simple package __init__.py (12 lines) that adds the controllers directory to sys.path and imports three submodules: acs_motor_controller, configurable_controller, and configurable_switch. No code smells were detected - no eval/exec, pickle/yaml unsafe loads, shell=True, or wildcard imports. The module's purpose is purely organizational to expose controller submodules. Since it's just boilerplate package initialization, there's little to investigate here beyond verifying the imports are correct and needed.",
+  "open_questions": [
+    "Line 5-7 modifies sys.path at runtime - is this necessary or could it cause import conflicts?",
+    "The module imports three controller submodules but doesn't re-export them in __all__ - is this intentional?"
+  ]
+}

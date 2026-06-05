@@ -1,0 +1,1902 @@
+{
+  "schema_version": 3,
+  "project_root": "C:\\Users\\Andrey\\Projects\\vkr2\\playground\\flask",
+  "packages": [
+    "flask"
+  ],
+  "aggregation_depth": 3,
+  "file_module_count": 21,
+  "module_count": 21,
+  "edge_count": 69,
+  "file_edge_count": 129,
+  "cycle_count": 73,
+  "cycle_max_len": 4,
+  "cycles_truncated": false,
+  "scc_count": 1,
+  "role_distribution": {
+    "hub": 5,
+    "regular": 7,
+    "entry": 3,
+    "utility": 2,
+    "leaf": 4
+  },
+  "nodes": [
+    {
+      "id": "flask"
+    },
+    {
+      "id": "flask.__main__"
+    },
+    {
+      "id": "flask.app"
+    },
+    {
+      "id": "flask.blueprints"
+    },
+    {
+      "id": "flask.cli"
+    },
+    {
+      "id": "flask.config"
+    },
+    {
+      "id": "flask.ctx"
+    },
+    {
+      "id": "flask.debughelpers"
+    },
+    {
+      "id": "flask.globals"
+    },
+    {
+      "id": "flask.helpers"
+    },
+    {
+      "id": "flask.json"
+    },
+    {
+      "id": "flask.json.provider"
+    },
+    {
+      "id": "flask.json.tag"
+    },
+    {
+      "id": "flask.logging"
+    },
+    {
+      "id": "flask.sessions"
+    },
+    {
+      "id": "flask.signals"
+    },
+    {
+      "id": "flask.templating"
+    },
+    {
+      "id": "flask.testing"
+    },
+    {
+      "id": "flask.typing"
+    },
+    {
+      "id": "flask.views"
+    },
+    {
+      "id": "flask.wrappers"
+    }
+  ],
+  "edges": [
+    {
+      "from": "flask.ctx",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.helpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.sessions",
+      "weight": 1
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.signals",
+      "weight": 2
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.typing",
+      "weight": 1
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask",
+      "to": "flask.blueprints",
+      "weight": 1
+    },
+    {
+      "from": "flask",
+      "to": "flask.config",
+      "weight": 1
+    },
+    {
+      "from": "flask",
+      "to": "flask.ctx",
+      "weight": 4
+    },
+    {
+      "from": "flask",
+      "to": "flask.globals",
+      "weight": 4
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "weight": 10
+    },
+    {
+      "from": "flask",
+      "to": "flask.json",
+      "weight": 2
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "weight": 10
+    },
+    {
+      "from": "flask",
+      "to": "flask.templating",
+      "weight": 4
+    },
+    {
+      "from": "flask",
+      "to": "flask.wrappers",
+      "weight": 2
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.cli",
+      "weight": 1
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.ctx",
+      "weight": 1
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.debughelpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "weight": 5
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "weight": 5
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.sessions",
+      "weight": 2
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "weight": 5
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.templating",
+      "weight": 1
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "weight": 5
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.typing",
+      "weight": 2
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.wrappers",
+      "weight": 2
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.cli",
+      "weight": 1
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.helpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.ctx",
+      "weight": 1
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.debughelpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.helpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.signals",
+      "weight": 2
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.cli",
+      "weight": 1
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.sessions",
+      "weight": 1
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.blueprints",
+      "weight": 1
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask.logging",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.json.tag",
+      "to": "flask.json",
+      "weight": 2
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "weight": 5
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.signals",
+      "weight": 1
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.debughelpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.helpers",
+      "weight": 1
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.json",
+      "weight": 1
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.json.tag",
+      "weight": 1
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.wrappers",
+      "weight": 2
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.json.provider",
+      "weight": 1
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask.__main__",
+      "to": "flask.cli",
+      "weight": 1
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask",
+      "weight": 2
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.globals",
+      "weight": 1
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.helpers",
+      "weight": 2
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.app",
+      "weight": 1
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.ctx",
+      "weight": 2
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.sessions",
+      "weight": 1
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.wrappers",
+      "weight": 1
+    },
+    {
+      "from": "flask.views",
+      "to": "flask.globals",
+      "weight": 2
+    },
+    {
+      "from": "flask.views",
+      "to": "flask.typing",
+      "weight": 1
+    }
+  ],
+  "file_edges": [
+    {
+      "from": "flask",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.blueprints",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.config",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.json",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.json",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.templating",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.templating",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.templating",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.templating",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.__main__",
+      "to": "flask.cli",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.cli",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.debughelpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.sessions",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.sessions",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.templating",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.testing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.typing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.typing",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.app",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.cli",
+      "line": null
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.blueprints",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.cli",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.sessions",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.typing",
+      "line": null
+    },
+    {
+      "from": "flask.ctx",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.blueprints",
+      "line": null
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.debughelpers",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.sessions",
+      "line": null
+    },
+    {
+      "from": "flask.globals",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.helpers",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.json.provider",
+      "line": null
+    },
+    {
+      "from": "flask.json",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.json.tag",
+      "to": "flask.json",
+      "line": null
+    },
+    {
+      "from": "flask.json.tag",
+      "to": "flask.json",
+      "line": null
+    },
+    {
+      "from": "flask.logging",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.json.tag",
+      "line": null
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.sessions",
+      "to": "flask.wrappers",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.ctx",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.debughelpers",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.templating",
+      "to": "flask.signals",
+      "line": null
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.app",
+      "line": null
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.cli",
+      "line": null
+    },
+    {
+      "from": "flask.testing",
+      "to": "flask.sessions",
+      "line": null
+    },
+    {
+      "from": "flask.views",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.views",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.views",
+      "to": "flask.typing",
+      "line": null
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.debughelpers",
+      "line": null
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.globals",
+      "line": null
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.helpers",
+      "line": null
+    },
+    {
+      "from": "flask.wrappers",
+      "to": "flask.json",
+      "line": null
+    }
+  ],
+  "metrics": {
+    "flask.ctx": {
+      "in_degree": 4,
+      "out_degree": 7,
+      "betweenness": 0.0346,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "hub",
+      "facade": "src/flask/ctx.py",
+      "exports": [
+        "ft",
+        "appcontext_popped",
+        "appcontext_pushed",
+        "after_this_request",
+        "copy_current_request_context",
+        "has_request_context",
+        "has_app_context",
+        "AppContext"
+      ]
+    },
+    "flask": {
+      "in_degree": 1,
+      "out_degree": 10,
+      "betweenness": 0.0689,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/__init__.py",
+      "exports": [
+        "json",
+        "Flask",
+        "Blueprint",
+        "Config",
+        "after_this_request",
+        "copy_current_request_context",
+        "has_app_context",
+        "has_request_context",
+        "current_app",
+        "g",
+        "request",
+        "session",
+        "abort",
+        "flash",
+        "get_flashed_messages",
+        "get_template_attribute",
+        "make_response",
+        "redirect",
+        "send_file",
+        "send_from_directory",
+        "stream_with_context",
+        "url_for",
+        "jsonify",
+        "appcontext_popped",
+        "appcontext_pushed",
+        "appcontext_tearing_down",
+        "before_render_template",
+        "got_request_exception",
+        "message_flashed",
+        "request_finished"
+      ]
+    },
+    "flask.app": {
+      "in_degree": 6,
+      "out_degree": 11,
+      "betweenness": 0.2318,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "hub",
+      "facade": "src/flask/app.py",
+      "exports": [
+        "cli",
+        "ft",
+        "AppContext",
+        "app_ctx",
+        "g",
+        "request",
+        "session",
+        "get_debug_flag",
+        "get_flashed_messages",
+        "get_load_dotenv",
+        "send_from_directory",
+        "App",
+        "SecureCookieSessionInterface",
+        "SessionInterface",
+        "appcontext_tearing_down",
+        "got_request_exception",
+        "request_finished",
+        "request_started",
+        "request_tearing_down",
+        "Environment",
+        "Request",
+        "Response",
+        "remove_ctx",
+        "add_ctx",
+        "Flask"
+      ]
+    },
+    "flask.blueprints": {
+      "in_degree": 2,
+      "out_degree": 4,
+      "betweenness": 0.0178,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/blueprints.py",
+      "exports": [
+        "AppGroup",
+        "current_app",
+        "send_from_directory",
+        "SansioBlueprint",
+        "BlueprintSetupState",
+        "Blueprint"
+      ]
+    },
+    "flask.templating": {
+      "in_degree": 2,
+      "out_degree": 5,
+      "betweenness": 0.0009,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/templating.py",
+      "exports": [
+        "AppContext",
+        "app_ctx",
+        "stream_with_context",
+        "before_render_template",
+        "template_rendered",
+        "Environment",
+        "DispatchingJinjaLoader",
+        "render_template",
+        "render_template_string",
+        "stream_template",
+        "stream_template_string"
+      ]
+    },
+    "flask.testing": {
+      "in_degree": 1,
+      "out_degree": 3,
+      "betweenness": 0.0,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/testing.py",
+      "exports": [
+        "ScriptInfo",
+        "SessionMixin",
+        "EnvironBuilder",
+        "FlaskClient",
+        "FlaskCliRunner"
+      ]
+    },
+    "flask.debughelpers": {
+      "in_degree": 3,
+      "out_degree": 3,
+      "betweenness": 0.0388,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/debughelpers.py",
+      "exports": [
+        "Blueprint",
+        "App",
+        "UnexpectedUnicodeError",
+        "DebugFilesKeyError",
+        "FormDataRoutingRedirect",
+        "attach_enctype_error_multidict",
+        "explain_template_loading_attempts"
+      ]
+    },
+    "flask.logging": {
+      "in_degree": 0,
+      "out_degree": 1,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 18,
+      "role": "entry",
+      "facade": "src/flask/logging.py",
+      "exports": [
+        "request",
+        "wsgi_errors_stream",
+        "has_level_handler",
+        "create_logger"
+      ]
+    },
+    "flask.json.tag": {
+      "in_degree": 1,
+      "out_degree": 1,
+      "betweenness": 0.0039,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/json/tag.py",
+      "exports": [
+        "dumps",
+        "loads",
+        "JSONTag",
+        "TagDict",
+        "PassDict",
+        "TagTuple",
+        "PassList",
+        "TagBytes",
+        "TagMarkup",
+        "TagUUID",
+        "TagDateTime",
+        "TaggedJSONSerializer"
+      ]
+    },
+    "flask.helpers": {
+      "in_degree": 7,
+      "out_degree": 3,
+      "betweenness": 0.0134,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "utility",
+      "facade": "src/flask/helpers.py",
+      "exports": [
+        "app_ctx",
+        "current_app",
+        "request",
+        "session",
+        "message_flashed",
+        "get_debug_flag",
+        "get_load_dotenv",
+        "stream_with_context",
+        "make_response",
+        "url_for",
+        "redirect",
+        "abort",
+        "get_template_attribute",
+        "flash",
+        "get_flashed_messages",
+        "send_file",
+        "send_from_directory",
+        "get_root_path"
+      ]
+    },
+    "flask.wrappers": {
+      "in_degree": 9,
+      "out_degree": 4,
+      "betweenness": 0.0993,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "hub",
+      "facade": "src/flask/wrappers.py",
+      "exports": [
+        "json",
+        "current_app",
+        "Request",
+        "Response"
+      ]
+    },
+    "flask.sessions": {
+      "in_degree": 4,
+      "out_degree": 3,
+      "betweenness": 0.0434,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "utility",
+      "facade": "src/flask/sessions.py",
+      "exports": [
+        "TaggedJSONSerializer",
+        "SessionMixin",
+        "SecureCookieSession",
+        "NullSession",
+        "SessionInterface",
+        "SecureCookieSessionInterface"
+      ]
+    },
+    "flask.json": {
+      "in_degree": 3,
+      "out_degree": 3,
+      "betweenness": 0.0816,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "regular",
+      "facade": "src/flask/json/__init__.py",
+      "exports": [
+        "current_app",
+        "dumps",
+        "dump",
+        "loads",
+        "load",
+        "jsonify"
+      ]
+    },
+    "flask.__main__": {
+      "in_degree": 0,
+      "out_degree": 1,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 18,
+      "role": "entry",
+      "facade": "src/flask/__main__.py",
+      "exports": [
+        "main"
+      ]
+    },
+    "flask.cli": {
+      "in_degree": 4,
+      "out_degree": 4,
+      "betweenness": 0.1289,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "hub",
+      "facade": "src/flask/cli.py",
+      "exports": [
+        "current_app",
+        "get_debug_flag",
+        "get_load_dotenv",
+        "NoAppException",
+        "find_best_app",
+        "find_app_by_string",
+        "prepare_import",
+        "locate_app",
+        "get_version",
+        "ScriptInfo",
+        "with_appcontext",
+        "AppGroup",
+        "FlaskGroup",
+        "load_dotenv",
+        "show_server_banner",
+        "CertParamType",
+        "SeparatedPathType",
+        "run_command",
+        "shell_command",
+        "routes_command",
+        "main"
+      ]
+    },
+    "flask.signals": {
+      "in_degree": 5,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 17,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "src/flask/signals.py",
+      "exports": []
+    },
+    "flask.globals": {
+      "in_degree": 12,
+      "out_degree": 4,
+      "betweenness": 0.2419,
+      "transitive_in_degree": 16,
+      "transitive_out_degree": 17,
+      "role": "hub",
+      "facade": "src/flask/globals.py",
+      "exports": []
+    },
+    "flask.typing": {
+      "in_degree": 3,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 17,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "src/flask/typing.py",
+      "exports": []
+    },
+    "flask.views": {
+      "in_degree": 0,
+      "out_degree": 2,
+      "betweenness": 0.0,
+      "transitive_in_degree": 0,
+      "transitive_out_degree": 18,
+      "role": "entry",
+      "facade": "src/flask/views.py",
+      "exports": [
+        "ft",
+        "current_app",
+        "request",
+        "View",
+        "MethodView"
+      ]
+    },
+    "flask.config": {
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 17,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "src/flask/config.py",
+      "exports": [
+        "ConfigAttribute",
+        "Config"
+      ]
+    },
+    "flask.json.provider": {
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0,
+      "transitive_in_degree": 17,
+      "transitive_out_degree": 0,
+      "role": "leaf",
+      "facade": "src/flask/json/provider.py",
+      "exports": [
+        "JSONProvider",
+        "DefaultJSONProvider"
+      ]
+    }
+  },
+  "scc": [
+    [
+      "flask",
+      "flask.app",
+      "flask.blueprints",
+      "flask.cli",
+      "flask.ctx",
+      "flask.debughelpers",
+      "flask.globals",
+      "flask.helpers",
+      "flask.json",
+      "flask.json.tag",
+      "flask.sessions",
+      "flask.templating",
+      "flask.testing",
+      "flask.wrappers"
+    ]
+  ],
+  "cycles": [
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.cli",
+      "flask"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.cli",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.debughelpers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.helpers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.templating"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.templating",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.app",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.globals",
+      "flask.app",
+      "flask.templating"
+    ],
+    [
+      "flask.ctx",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.globals",
+      "flask.sessions",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.helpers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.helpers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.helpers",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.sessions",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.sessions",
+      "flask.app",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.sessions",
+      "flask.app",
+      "flask.templating"
+    ],
+    [
+      "flask.ctx",
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.wrappers",
+      "flask.debughelpers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.wrappers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.ctx",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.wrappers",
+      "flask.helpers",
+      "flask.globals"
+    ],
+    [
+      "flask.ctx",
+      "flask.wrappers",
+      "flask.json",
+      "flask.globals"
+    ],
+    [
+      "flask.templating",
+      "flask.debughelpers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.templating",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.templating",
+      "flask.globals",
+      "flask.sessions",
+      "flask.app"
+    ],
+    [
+      "flask.templating",
+      "flask.helpers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.cli",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.debughelpers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.helpers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.app"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.testing"
+    ],
+    [
+      "flask.sessions",
+      "flask.app",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.json.tag",
+      "flask.json",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.debughelpers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.helpers",
+      "flask.globals"
+    ],
+    [
+      "flask.sessions",
+      "flask.wrappers",
+      "flask.json",
+      "flask.globals"
+    ],
+    [
+      "flask.helpers",
+      "flask.globals",
+      "flask.app",
+      "flask.cli"
+    ],
+    [
+      "flask.helpers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.helpers",
+      "flask.globals",
+      "flask.app",
+      "flask.wrappers"
+    ],
+    [
+      "flask.helpers",
+      "flask.globals",
+      "flask.wrappers"
+    ],
+    [
+      "flask.helpers",
+      "flask.wrappers",
+      "flask.debughelpers",
+      "flask.blueprints"
+    ],
+    [
+      "flask.helpers",
+      "flask.wrappers",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.helpers",
+      "flask.wrappers"
+    ],
+    [
+      "flask.testing",
+      "flask.app"
+    ],
+    [
+      "flask.testing",
+      "flask.cli",
+      "flask",
+      "flask.app"
+    ],
+    [
+      "flask.testing",
+      "flask.cli",
+      "flask.app"
+    ],
+    [
+      "flask.testing",
+      "flask.cli",
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.cli",
+      "flask"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.cli"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.debughelpers",
+      "flask.blueprints"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.debughelpers"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.debughelpers",
+      "flask.wrappers"
+    ],
+    [
+      "flask.globals",
+      "flask.app"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.wrappers",
+      "flask.debughelpers"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.wrappers"
+    ],
+    [
+      "flask.globals",
+      "flask.app",
+      "flask.wrappers",
+      "flask.json"
+    ],
+    [
+      "flask.globals",
+      "flask.wrappers",
+      "flask.debughelpers",
+      "flask.blueprints"
+    ],
+    [
+      "flask.globals",
+      "flask.wrappers",
+      "flask.debughelpers"
+    ],
+    [
+      "flask.globals",
+      "flask.wrappers"
+    ],
+    [
+      "flask.globals",
+      "flask.wrappers",
+      "flask.json"
+    ],
+    [
+      "flask.debughelpers",
+      "flask.blueprints",
+      "flask.cli",
+      "flask.app"
+    ],
+    [
+      "flask.debughelpers",
+      "flask.blueprints",
+      "flask.wrappers"
+    ],
+    [
+      "flask.debughelpers",
+      "flask.wrappers"
+    ],
+    [
+      "flask.app",
+      "flask.cli",
+      "flask"
+    ],
+    [
+      "flask.app",
+      "flask.cli"
+    ],
+    [
+      "flask",
+      "flask.blueprints",
+      "flask.cli"
+    ],
+    [
+      "flask.wrappers",
+      "flask.json"
+    ]
+  ]
+}

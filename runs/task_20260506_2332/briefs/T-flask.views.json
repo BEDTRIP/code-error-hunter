@@ -1,0 +1,73 @@
+{
+  "task_id": "T-flask.views",
+  "task_type": "module",
+  "module": "flask.views",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/views.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 190,
+      "snippet": "assert meth is not None, f\"Unimplemented method {request.method!r}\"",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "refused_bequest",
+      "smell_hint": "A8",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 83,
+      "snippet": "raise NotImplementedError()",
+      "note": "Base class View.dispatch_request raises NotImplementedError — subclasses must override, typical template method pattern but could indicate abstract base class should be used."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.views provides base classes View and MethodView for implementing class-based views in Flask. The module shows two code smells: (1) An assert statement at line 190 that validates HTTP method implementation but is disabled under python -O, and (2) A refused bequest pattern at line 83 where View.dispatch_request raises NotImplementedError, forcing subclasses to override (template method pattern). As a small entry module with only 61 SLOC, most complex smells aren't present. The design appears clean with focused responsibility for view base classes.",
+  "open_questions": [
+    "The assert at line 190 checks for unimplemented HTTP methods — should this be a proper runtime exception instead of an assert that's disabled under python -O?",
+    "scout_observations[0] shows NotImplementedError in View.dispatch_request — is this intentional template method pattern, or should View be an ABC with @abstractmethod?",
+    "Given this is a base class module, are there any missing validations or safety checks that should be added to prevent common view implementation errors?"
+  ]
+}

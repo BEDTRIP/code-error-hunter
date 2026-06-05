@@ -1,0 +1,72 @@
+{
+  "task_id": "T-flask.json",
+  "task_type": "module",
+  "module": "flask.json",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "facade_delegation",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/json/__init__.py",
+      "line": 41,
+      "snippet": "return current_app.json.dumps(obj, **kwargs)",
+      "note": "Module acts as facade, delegating to current_app.json - potential feature envy if logic should be encapsulated in JSON provider."
+    },
+    {
+      "kind": "type_annotation_consistency",
+      "smell_hint": "B7/B8",
+      "file": "playground/flask/src/flask/json/__init__.py",
+      "line": 77,
+      "snippet": "def loads(s: str | bytes, **kwargs: t.Any) -> t.Any:",
+      "note": "Returns t.Any - loose typing for JSON loading results; verify return type consistency."
+    },
+    {
+      "kind": "function_facade",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/json/__init__.py",
+      "line": 13,
+      "snippet": "def dumps(obj: t.Any, **kwargs: t.Any) -> str:",
+      "note": "Pure function module with 5 facade functions delegating to app.json or _json module - minimal logic."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\s*(async\\s+)?def\\s+\\w+",
+      "hits": 5
+    },
+    {
+      "smell_hint": "B7/B8",
+      "pattern": "def \\w+\\(.*\\)\\s*->\\s*(\\w+)",
+      "hits": 5
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 5
+    }
+  ],
+  "investigation_brief": "flask.json is a facade module providing JSON serialization/deserialization utilities that delegate to the app's JSON provider. The module contains 5 pure functions with consistent type annotations, though loads() returns t.Any indicating loose typing. All functions show the same pattern: check for current_app and delegate, otherwise use stdlib json with _default. This is a thin wrapper with minimal logic, acting as a public API facade. The searcher should verify the delegation pattern doesn't create unnecessary indirection and that type annotations accurately reflect return values.",
+  "open_questions": [
+    "Line 41 shows delegation to current_app.json.dumps - does this indirection provide value over direct app.json access?",
+    "The loads function returns t.Any at line 77 - should return type be more specific for JSON parsing results?",
+    "As a pure facade with 5 functions and 28 SLOC, is this module necessary or could it be merged into flask.json.provider?",
+    "The module imports _default from .provider - is this a stable internal API or implementation detail?"
+  ]
+}

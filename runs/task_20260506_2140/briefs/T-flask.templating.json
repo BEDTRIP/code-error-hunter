@@ -1,0 +1,18 @@
+{
+  "task_id": "T-flask.templating",
+  "task_type": "module",
+  "module": "flask.templating",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/templating.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": "flask.templating integrates Flask with template engines, providing context managers like stream_with_context and template rendering signals. The empty brief suggests this is a straightforward integration layer without obvious complexity. The searcher should focus on whether the template loading and rendering logic has proper error handling, but can skip deep analysis of simple wrapper functions.",
+  "open_questions": [
+    "Does _render or other core template rendering functions have adequate error handling for missing templates or rendering errors?",
+    "Are the template context processors (before_render_template signal) documented clearly about what they should return?",
+    "Does the module properly clean up template contexts after rendering exceptions?"
+  ]
+}

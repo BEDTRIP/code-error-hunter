@@ -1,0 +1,69 @@
+{
+  "task_id": "T-flask.json.provider",
+  "task_type": "module",
+  "module": "flask.json.provider",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/json/provider.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "abstract_base_class",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/json/provider.py",
+      "line": 19,
+      "snippet": "class JSONProvider:",
+      "note": "Abstract base class with NotImplementedError methods; typical provider pattern but could be data-heavy if subclasses add many attributes."
+    },
+    {
+      "kind": "typed_interface",
+      "smell_hint": "B7",
+      "file": "playground/flask/src/flask/json/provider.py",
+      "line": 41,
+      "snippet": "def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:",
+      "note": "Type-annotated abstract method; check concrete implementations for type consistency in DefaultJSONProvider."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\s+\\w+\\s*(?:\\([^)]*\\))?:\\s*$",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B7",
+      "pattern": "def \\w+\\(.*\\)\\s*->\\s*(\\w+)",
+      "hits": 10
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.json.provider is a leaf module providing JSON serialization abstraction with JSONProvider base class and DefaultJSONProvider concrete implementation. The module defines abstract methods with type annotations that need verification in concrete subclasses. No obvious hardcoded secrets or mutable class attributes found. Focus should be on verifying type consistency between abstract signatures and concrete implementations, and checking whether the provider pattern introduces unnecessary abstraction layers.",
+  "open_questions": [
+    "Do DefaultJSONProvider.dumps/loads methods honor the type signatures declared in JSONProvider abstract methods?",
+    "Are there any JSON serialization edge cases where DefaultJSONProvider might return unexpected types despite the t.Any annotations?",
+    "Does the weakref.proxy(self._app) in JSONProvider.__init__ introduce any subtle reference lifecycle issues?",
+    "Should JSONProvider be a Protocol or ABC with @abstractmethod decorators instead of raising NotImplementedError?"
+  ]
+}

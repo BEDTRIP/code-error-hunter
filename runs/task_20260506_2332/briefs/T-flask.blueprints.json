@@ -1,0 +1,22 @@
+{
+  "task_id": "T-flask.blueprints",
+  "task_type": "module",
+  "module": "flask.blueprints",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/blueprints.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/blueprints.py",
+      "line": 19,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": null,
+  "open_questions": []
+}

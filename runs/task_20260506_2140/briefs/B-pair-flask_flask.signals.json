@@ -1,0 +1,30 @@
+{
+  "task_id": "B-pair-flask_flask.signals",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask",
+    "flask.signals"
+  ],
+  "files": [
+    "playground/flask/src/flask/__init__.py",
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "boundary_mutual",
+      "value": 20,
+      "comparison": "mutual edges total weight",
+      "note": "Two modules import each other heavily. Either the boundary is wrong, or one of them leaks abstractions across the line."
+    }
+  ],
+  "structural_observations": [],
+  "investigation_brief": "This boundary task examines the contract between flask (main package) and flask.signals (leaf module for signal support). The heavy mutual import weight (20) suggests tight coupling where abstractions may be leaking across module boundaries. flask.signals is a leaf module (out-degree 0) but imports heavily from flask, while flask likely re-exports signal functionality. The searcher should focus on whether this mutual dependency represents a clean facade pattern or circular design issues. Don't examine internal implementations of either module unless they directly affect the cross-module contract.",
+  "open_questions": [
+    "What specific symbols are imported from flask.signals into flask, and vice versa?",
+    "Does the mutual dependency create a circular import that could cause issues at module load time?",
+    "Is flask.signals truly a self-contained signal system, or does it depend on flask application context?",
+    "Could the interface be simplified to reduce the mutual import weight while maintaining functionality?"
+  ]
+}

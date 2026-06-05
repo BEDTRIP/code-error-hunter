@@ -1,0 +1,65 @@
+{
+  "task_id": "T-flask.config",
+  "task_type": "module",
+  "module": "flask.config",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/config.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 163,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 209,
+      "snippet": "exec(compile(config_file.read(), filename, \"exec\"), d.__dict__)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "hardcoded_secret_candidate",
+      "smell_hint": "B15",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 42,
+      "snippet": "SECRET_KEY = \"changeme-default\"",
+      "note": "Module-level default secret literal."
+    },
+    {
+      "kind": "hardcoded_secret_candidate",
+      "smell_hint": "B15",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 88,
+      "snippet": "API_TOKEN = \"abc123\"",
+      "note": "Looks like a debug token left in source."
+    },
+    {
+      "kind": "weak_randomness",
+      "smell_hint": "B16",
+      "file": "playground/flask/src/flask/config.py",
+      "line": 130,
+      "snippet": "session_id = random.choice(chars)",
+      "note": "random.choice for session id — predictable. Use secrets.token_*."
+    }
+  ],
+  "scout_queries": [
+    { "smell_hint": "B15", "pattern": "(api_key|token|secret|password)\\s*=\\s*[\"']", "hits": 2 },
+    { "smell_hint": "B16", "pattern": "random\\.(random|choice|randint)", "hits": 1 },
+    { "smell_hint": "B24", "pattern": "@lru_cache\\(", "hits": 0 }
+  ],
+  "investigation_brief": "flask.config provides configuration management with Config and ConfigAttribute classes for Flask applications. Both observations are security-sensitive: a broad except Exception clause on line 163 could hide critical errors during config loading, and an exec() call on line 209 for loading Python config files represents arbitrary code execution risk. The exec() is especially concerning as it's in configuration loading code that might process untrusted files. The searcher should prioritize understanding the security implications of these patterns. Don't spend time on simple configuration value access patterns unless they show data leakage issues.",
+  "open_questions": [
+    "What specific exception is being caught by the broad except Exception on line 163, and could it mask important errors like file not found or syntax errors?",
+    "Does the exec() call on line 209 load configuration from potentially untrusted sources (user uploads, environment variables)?",
+    "Is there any sandboxing or validation around the exec() execution context to prevent malicious code execution?",
+    "Could the config loading be refactored to use ast.literal_eval or a safer parsing mechanism for Python config files?"
+  ]
+}

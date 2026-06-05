@@ -1,0 +1,97 @@
+{
+  "task_id": "T-flask.testing",
+  "task_type": "module",
+  "module": "flask.testing",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/testing.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 59,
+      "snippet": "assert not (base_url or subdomain or url_scheme) or (",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 49,
+      "snippet": "def __init__(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 128,
+      "snippet": "self._new_contexts: list[t.ContextManager[t.Any]] = []",
+      "note": "Access to private attribute `_new_contexts` - testing module may be tightly coupled to internal implementation details of FlaskClient."
+    },
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 94,
+      "snippet": "return self.app.json.dumps(obj, **kwargs)",
+      "note": "Three-level attribute chain `self.app.json.dumps` suggests feature envy - method might belong better on the app or json provider."
+    },
+    {
+      "kind": "class_count_observation",
+      "smell_hint": "A3",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 27,
+      "snippet": "class EnvironBuilder(werkzeug.test.EnvironBuilder):",
+      "note": "Module contains 3 classes (EnvironBuilder, FlaskClient, FlaskCliRunner) in 170 SLOC - moderate class density for a testing utility."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\s*(async\\s+)?def\\s+\\w+",
+      "hits": 12
+    },
+    {
+      "smell_hint": "A3",
+      "pattern": "^class\\s+\\w+",
+      "hits": 3
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 5
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 16
+    }
+  ],
+  "investigation_brief": "flask.testing provides testing utilities for Flask applications, including EnvironBuilder, FlaskClient, and FlaskCliRunner classes. The module shows moderate coupling to Flask internals with 16 accesses to private attributes (A7 smell hint) and some feature envy chains like `self.app.json.dumps`. The existing structural observations flag an assert statement (B5) in `__init__` validation and a 9-parameter constructor (A2). Testing utilities appear to be tightly integrated with Flask's request/response cycle, accessing internal context management via `_new_contexts` and `_context_stack`. The searcher should focus on whether this tight coupling is necessary or if abstractions leak across the testing boundary.",
+  "open_questions": [
+    "The assert at line 59 validates parameter combinations in EnvironBuilder.__init__ - should this validation be moved to a separate method or use runtime checks instead?",
+    "Line 94 shows `self.app.json.dumps` - does this represent feature envy where JSON serialization logic should be encapsulated differently?",
+    "FlaskClient accesses many private attributes (`_new_contexts`, `_context_stack`, `_cookies`) - are these implementation details that could be abstracted behind public methods?",
+    "With 3 classes in 170 SLOC, is the module appropriately sized or should some functionality be split into separate testing utilities?"
+  ]
+}

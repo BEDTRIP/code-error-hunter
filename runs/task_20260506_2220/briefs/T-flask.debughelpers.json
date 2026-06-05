@@ -1,0 +1,66 @@
+{
+  "task_id": "T-flask.debughelpers",
+  "task_type": "module",
+  "module": "flask.debughelpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/debughelpers.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_top_cc_function",
+      "value": 13,
+      "comparison": "explain_template_loading_attempts @ src/flask/debughelpers.py:124",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/debughelpers.py",
+      "line": 59,
+      "snippet": "assert isinstance(exc, RequestRedirect)",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def[\\s\\S]+?(requests\\.|urllib\\.|\\.read\\(\\)|open\\()",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "logger\\.\\w+\\(str\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.debughelpers is a debugging utility module that provides error explanation and debugging aids for Flask applications. The deterministic seed already flagged a high-complexity function (explain_template_loading_attempts, CC=13) and an assert statement that could be disabled in optimized mode. The scout ran 6 additional queries covering sync I/O in async (B9), exceptions in __init__ (B12), logging mistakes (B21), unbounded caching (B24), and resource leaks (B11), finding no hits. This suggests the module is focused on debugging logic without obvious resource management or security issues, though the high CC function warrants examination.",
+  "open_questions": [
+    "structural_observations[0] shows an assert statement at line 59 — should this be converted to a proper runtime check since it validates request redirect types in a debugging helper?",
+    "metric_observations[0] flags explain_template_loading_attempts with CC=13 — what specific branching logic makes this function complex, and could it be split into smaller helper functions?",
+    "The module contains debugging helpers for template loading errors and form data routing — are there any edge cases where these helpers could leak sensitive information in production if debug mode is accidentally enabled?"
+  ]
+}

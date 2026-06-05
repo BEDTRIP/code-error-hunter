@@ -1,0 +1,69 @@
+{
+  "task_id": "T-flask.templating",
+  "task_type": "module",
+  "module": "flask.templating",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/templating.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/templating.py",
+      "line": 147,
+      "snippet": "template = ctx.app.jinja_env.get_or_select_template(template_name_or_list)",
+      "note": "Three-deep attribute chain (ctx.app.jinja_env) suggests template logic might belong closer to jinja_env or a TemplateManager class."
+    },
+    {
+      "kind": "feature_envy_chain",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/templating.py",
+      "line": 159,
+      "snippet": "template = ctx.app.jinja_env.from_string(source)",
+      "note": "Similar chain pattern for string template rendering; repeated pattern indicates potential for refactoring."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 4
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.templating is a regular module handling Jinja2 template rendering integration. The module shows feature envy patterns with repeated ctx.app.jinja_env attribute chains, suggesting template operations might belong closer to the Jinja environment. No async I/O, resource leaks, or logging anti-patterns detected. The module appears focused on bridging Flask's context system with Jinja2, but the deep attribute chains warrant examination for proper responsibility assignment.",
+  "open_questions": [
+    "Should the repeated ctx.app.jinja_env chains be encapsulated in a TemplateRenderer helper class?",
+    "Are there any thread-safety concerns with accessing ctx.app.jinja_env across multiple template rendering functions?",
+    "Does the module properly handle template-not-found errors or does it rely on Jinja2's default exception propagation?",
+    "Could template caching be beneficial given the feature envy patterns, and if so, would @lru_cache be appropriate on any functions?"
+  ]
+}

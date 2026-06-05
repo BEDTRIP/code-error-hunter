@@ -1,0 +1,94 @@
+{
+  "task_id": "B-pair-flask.app_flask.signals",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask.app",
+    "flask.signals"
+  ],
+  "files": [
+    "playground/flask/src/flask/app.py",
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1642,
+      "comparison": "combined LOC across boundary members",
+      "note": "Boundary covers a substantial slice of code."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 16,
+      "comparison": ">= 15 in at least one member",
+      "note": "Complex methods on the boundary increase coupling risk."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "boundary_mutual",
+      "value": 10,
+      "comparison": "mutual edges total weight",
+      "note": "Two modules import each other heavily. Either the boundary is wrong, or one of them leaks abstractions across the line."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "This boundary examines the relationship between flask.app (the main application class) and flask.signals (a leaf module for event signaling). According to project_map, flask.signals is a leaf node with 0 out-degree, while flask.app is a hub importing 11 modules. The boundary_mutual observation with weight 10 indicates heavy bidirectional imports, which is suspicious for a leaf-signals relationship. The searcher should focus on understanding why these two modules are so tightly coupled and whether abstraction boundaries are being violated. Don't re-examine internal implementation details of flask.app already covered in its module task; instead look at the contract between app and signals.",
+  "open_questions": [
+    "Why does flask.app (a hub module) have heavy mutual imports with flask.signals (a leaf module), and what specific signals or events cross this boundary?",
+    "Does flask.signals leak implementation details into flask.app, or does flask.app violate the signals abstraction by reaching too deeply into its internals?",
+    "Are the signal-related imports in flask.app necessary for core functionality, or could they be abstracted behind a cleaner interface?",
+    "Given that flask.signals has 0 out-degree in the project_map, why does it need to import from flask.app, creating the mutual dependency?",
+    "Is the boundary correctly drawn, or should flask.signals be considered part of flask.app's internal implementation rather than a separate module?"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "task_id": "T-flask.app",
+  "task_type": "module",
+  "module": "flask.app",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/app.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1625,
+      "comparison": "> p90 (~682)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 16,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 4,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 16,
+      "comparison": "Flask.make_response @ src/flask/app.py:1224",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 11,
+      "comparison": "> p90 (~7)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.2318,
+      "comparison": "> p90 (~0.1289)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 100,
+      "snippet": "args = (app_ctx._get_current_object(),)",
+      "note": "Accessing leading-underscore method `_get_current_object()` from app_ctx (likely flask.globals) violates encapsulation."
+    },
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 102,
+      "snippet": "args = (app_ctx._get_current_object(), *args)",
+      "note": "Another access to private method `_get_current_object()` in same helper function."
+    },
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1407,
+      "snippet": "for func in ctx._after_request_functions:",
+      "note": "Accessing private attribute `_after_request_functions` from ctx (flask.ctx) object."
+    },
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1415,
+      "snippet": "if not self.session_interface.is_null_session(ctx._get_session()):",
+      "note": "Accessing private method `_get_session()` from ctx object."
+    },
+    {
+      "kind": "long_method_candidate",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1224,
+      "snippet": "def make_response(self, rv: ft.ResponseReturnValue) -> Response:",
+      "note": "Function with CC=16 (per metric_observations) handles many response type conversions; could be split by response type."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 12
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "`flask.app` is the central application class with high LOC (1625) and multiple high-CC functions. Seed observations show broad exception handling (B4) and long parameter lists (A2) in `__init__`, `run`, and `url_for`. Scout found intensive coupling (A7) with multiple accesses to private methods/attributes of `app_ctx` and `ctx` objects (`_get_current_object()`, `_after_request_functions`, `_get_session()`). The `make_response` method (CC=16) is a Long Method candidate handling many response type conversions. As a hub with high betweenness (0.2318), check whether these private accesses are abstraction leaks or necessary for the framework's context system.",
+  "open_questions": [
+    "scout_observations[0-1] show `app_ctx._get_current_object()` accesses in a decorator helper — why does Flask need the real app context object here, and could proxies be used instead?",
+    "scout_observations[2-3] flag `ctx._after_request_functions` and `ctx._get_session()` accesses in `process_response` — are these implementation details that should be hidden behind public API?",
+    "Seed shows `except:` (bare) at line 1601 and `except Exception:` at 1017, 1045, 1598 — what specific error recovery justifies swallowing all exceptions including KeyboardInterrupt?",
+    "metric_observations notes `make_response` has CC=16 — could the response type conversion logic be split into separate methods (e.g., `_make_response_from_str`, `_make_response_from_dict`)?",
+    "The module has high out-degree (11) — which imports are most problematic for coupling, and could any be replaced with interfaces or callbacks?"
+  ]
+}

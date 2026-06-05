@@ -1,0 +1,50 @@
+{
+  "task_id": "T-flask.signals",
+  "task_type": "module",
+  "module": "flask.signals",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "simple_signal_registry",
+      "smell_hint": "B21",
+      "file": "playground/flask/src/flask/signals.py",
+      "line": 8,
+      "snippet": "template_rendered = _signals.signal(\"template-rendered\")",
+      "note": "Module defines 9 blinker signals with descriptive names; no complex logic or error handling."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `flask.signals` module is a minimal signal registry (13 SLOC) that creates 9 blinker signals for framework events like `template_rendered`, `request_started`, etc. It imports `blinker.Namespace` and creates signal instances with descriptive string names. No functions, classes, or complex logic—just signal definitions. This is a well-contained configuration module with no apparent smells.",
+  "open_questions": [
+    "Are all 9 signals actually used elsewhere in the codebase, or are some legacy/unused?",
+    "Should signal names be defined as constants rather than inline strings to prevent typos?",
+    "Is there any validation that signals are properly connected/disconnected in async contexts?"
+  ]
+}

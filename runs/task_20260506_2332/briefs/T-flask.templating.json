@@ -1,0 +1,14 @@
+{
+  "task_id": "T-flask.templating",
+  "task_type": "module",
+  "module": "flask.templating",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/templating.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "investigation_brief": null,
+  "open_questions": []
+}

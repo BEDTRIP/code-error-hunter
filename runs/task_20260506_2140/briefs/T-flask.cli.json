@@ -1,0 +1,88 @@
+{
+  "task_id": "T-flask.cli",
+  "task_type": "module",
+  "module": "flask.cli",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/cli.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1127,
+      "comparison": "> p90 (~682)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 5,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 18,
+      "comparison": "routes_command @ src/flask/cli.py:1061",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 650,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "is_for_literal",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 845,
+      "snippet": "'When \"--cert\" is \"adhoc\", \"--key\" is not used.', ctx, param",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 956,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 563,
+      "snippet": "def __init__(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 935,
+      "snippet": "def run_command(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "flask.cli provides the command-line interface for Flask applications, handling commands like run, routes, and shell. According to project_map, it's a hub module with the highest cyclomatic complexity function in the codebase (routes_command, CC=18). The most suspicious observation is the eval/exec usage at line 1023, which poses arbitrary code execution risk. Additionally, the module has 5 high-CC functions indicating dispersed complexity rather than a single hotspot. The searcher should prioritize examining the security implications of eval usage and the complex CLI command logic. Don't spend time on simple CLI helpers; focus on the high-risk patterns and complex command implementations.",
+  "open_questions": [
+    "Is the eval(compile(...)) usage at line 1023 a security risk for arbitrary code execution, and is the execution context properly sandboxed or restricted?",
+    "Does routes_command (CC=18) have too many conditional branches for output formatting and filtering, and could it be split into smaller focused functions?",
+    "Are the broad Exception catches at lines 650 and 956 intentionally swallowing all CLI errors, or should they catch more specific exception types?",
+    "Is the 'is' comparison with literal 'adhoc' at line 845 relying on CPython string interning, and should it use '==' instead for portability?",
+    "Do the long parameter lists in __init__ (8 params) and run_command (10 params) indicate missing configuration objects or parameter grouping opportunities?"
+  ]
+}

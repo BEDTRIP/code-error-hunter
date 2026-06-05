@@ -1,0 +1,85 @@
+{
+  "task_id": "T-flask.globals",
+  "task_type": "module",
+  "module": "flask.globals",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/globals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_in_degree",
+      "value": 12,
+      "comparison": "> p95 (~9)",
+      "note": "Many modules import from this one. Changes have wide blast radius — watch for Large Class / God Object."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.2419,
+      "comparison": "> p90 (~0.1289)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "proxy_registry",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 41,
+      "snippet": "app_ctx: AppContextProxy = LocalProxy(",
+      "note": "Module acts as a registry for thread-local proxies (app_ctx, current_app, g, request, session) — essentially a data class/container with high centrality."
+    },
+    {
+      "kind": "deprecated_export",
+      "smell_hint": "maintenance",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 68,
+      "snippet": "if name == \"request_ctx\":",
+      "note": "__getattr__ provides deprecated 'request_ctx' alias with warning — legacy compatibility code that will be removed in Flask 4.0."
+    },
+    {
+      "kind": "type_heavy_interface",
+      "smell_hint": "B7/B8",
+      "file": "playground/flask/src/flask/globals.py",
+      "line": 18,
+      "snippet": "def _get_current_object(self) -> T: ...",
+      "note": "Protocol definitions with precise type annotations — verify implementations match these type contracts, especially covariance (T covariant)."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\\\s+\\\\w+\\\\s*(?:\\\\([^)]*\\\\))?:\\\\s*$",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^\\\\s+\\\\w+\\\\s*=\\\\s*\\\\[\\\\]",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\\\([\\\\s\\\\S]*?\\\\braise\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\\\bprint\\\\(\\\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B7/B8",
+      "pattern": "def \\\\w+\\\\(.*\\\\)\\\\s*->\\\\s*(\\\\w+)",
+      "hits": 2
+    }
+  ],
+  "investigation_brief": "flask.globals is the thread-local storage hub with the highest in-degree (12) and betweenness centrality (0.2419) in the framework. The module defines proxy objects (app_ctx, current_app, g, request, session) that provide thread-local/context-local access to framework state. Scout found it functions as a proxy registry (A4-like) rather than containing business logic. It includes a __getattr__ providing deprecated 'request_ctx' alias with removal planned for Flask 4.0. The module is type-heavy with Protocol definitions for proxy interfaces. No mutable class attributes (B10), exceptions in __init__ (B12), or logging mistakes (B21) were detected. Its centrality makes it a critical dependency bottleneck.",
+  "open_questions": [
+    "scout_observations[0] shows globals as a proxy registry with high in-degree (12) — does this create a bottleneck where changes to proxy behavior affect many modules, and could proxies be defined closer to their consumers?",
+    "scout_observations[1] flags deprecated 'request_ctx' alias — are there other callers still using this deprecated name, and what's the migration path for Flask 4.0?",
+    "scout_observations[2] notes Protocol definitions with covariant type parameter T — do all proxy implementations correctly satisfy covariance requirements, especially for mutable operations?",
+    "Given the module's high betweenness centrality, what would be the impact of moving proxy definitions to their respective modules (e.g., request proxy in wrappers.py, session proxy in sessions.py)?"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "task_id": "T-core.device_servers.acs_motor_mock",
+  "task_type": "module",
+  "module": "core.device_servers.acs_motor_mock",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 437,
+      "comparison": "> p90 (~385)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_function_count",
+      "value": 42,
+      "comparison": "> p90 (~16)",
+      "note": "Many functions concentrated in one module. Worth checking responsibilities."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "large_class_candidate",
+      "smell_hint": "A3",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "line": 28,
+      "snippet": "class ACSController(Device):",
+      "note": "Module has 2 classes with 42 total methods (high_function_count). ACSMotor class likely qualifies as Large Class with many property getters/setters."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "line": 62,
+      "snippet": "        ACSController._instance = self",
+      "note": "73 accesses to leading-underscore members (_instance, _motors, _position, etc.) across the module, indicating tight coupling between class internals."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\s*(async\\s+)?def\\s+\\w+",
+      "hits": 44
+    },
+    {
+      "smell_hint": "A3",
+      "pattern": "^class\\s+\\w+",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\()",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 73
+    }
+  ],
+  "investigation_brief": "This module is a mock ACS motor device server for testing, implementing ACSController and ACSMotor classes that mimic Java device server API. With 42 functions and 437 LOC, it shows signs of Large Class (A3) - particularly ACSMotor with numerous property getters/setters for motor state flags. The module exhibits Intensive Coupling (A7) with 73 accesses to leading-underscore members (_instance, _motors, _position, etc.), indicating tight internal coupling. No hardcoded secrets, weak randomness, or print statements were found. The searcher should focus on whether the class could be split and whether all those property methods are necessary.",
+  "open_questions": [
+    "scout_observations[0] shows 42 methods across 2 classes - should ACSMotor be split into smaller classes (e.g., MotorState, MotorFlags, MotorFaults)?",
+    "scout_observations[1] flagged 73 accesses to leading-underscore members - is this level of internal coupling appropriate for a mock, or does it indicate fragile design?",
+    "The module has high_loc (437) and high_function_count (42) but max CC is only 3 - does this suggest many trivial methods that could be simplified or generated?"
+  ]
+}

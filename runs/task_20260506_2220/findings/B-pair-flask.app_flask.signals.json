@@ -1,0 +1,114 @@
+{
+  "task_id": "B-pair-flask.app_flask.signals",
+  "type": "boundary",
+  "status": "complete",
+  "interpretation": "Boundary between flask.app (690 SLOC hub) and flask.signals (13 SLOC leaf). flask.app imports 5 of 8 signals for event notification at request/context lifecycle points. Graph shows one-way dependency (weight 5 app→signals), not mutual. The brief flagged broad exception handling wrapping signal sends, long parameter lists in framework APIs, and questions about signal contract consistency. This is a producer-consumer boundary where a large module depends on a tiny declaration module for event dispatch.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The mutual weight 10 reported in the graph is misleading — signals.py has no imports from app.py, so weight should be 5 (app→signals) not 10.",
+      "source": "brief.open_questions[0]",
+      "outcome": "confirmed",
+      "evidence_note": "module_graph.json shows edge app→signals weight 5, no edge signals→app; mutual weight calculation appears incorrect."
+    },
+    {
+      "id": "H2",
+      "statement": "Broad `except Exception:` at app.py:1017 wraps `request_started.send()` — if a signal handler raises, the exception is caught and handled as a user exception, potentially masking handler bugs.",
+      "source": "brief.structural_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 1017-1019 show `except Exception as e: rv = self.handle_user_exception(ctx, e)` wrapping request_started.send()."
+    },
+    {
+      "id": "H3",
+      "statement": "Bare `except:` at app.py:1601 swallows KeyboardInterrupt/SystemExit, violating B4.",
+      "source": "brief.structural_observations[3]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 1601 shows bare `except:` in wsgi_app method, catching everything including KeyboardInterrupt/SystemExit."
+    },
+    {
+      "id": "H4",
+      "statement": "Long parameter lists (A2) in `Flask.__init__` (12 params), `run` (7), `url_for` (10) are framework constructors that mirror configuration — may be justified as dataclass-like.",
+      "source": "brief.structural_observations[4]",
+      "outcome": "refuted",
+      "evidence_note": "Parameters are framework configuration options; __init__ mirrors parent App class, run has server options, url_for has URL generation flags — reasonable for public API."
+    },
+    {
+      "id": "H5",
+      "statement": "Signal sends always include `_async_wrapper=self.ensure_sync` — boilerplate that could be abstracted.",
+      "source": "brief.scout_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "All 5 .send() calls in app.py include _async_wrapper=self.ensure_sync; pattern is consistent but repetitive."
+    },
+    {
+      "id": "H6",
+      "statement": "signals.py defines 8 signals but app.py imports only 5 — the unused 3 are used by other modules, indicating signals.py is a shared registry.",
+      "source": "brief.open_questions[3]",
+      "outcome": "confirmed",
+      "evidence_note": "template_rendered and before_render_template used in templating.py, message_flashed in helpers.py — signals.py is shared registry."
+    },
+    {
+      "id": "H7",
+      "statement": "The size imbalance (690 vs 13 SLOC) is appropriate — signals.py is a pure declaration module, not a smell.",
+      "source": "brief.open_questions[4]",
+      "outcome": "confirmed",
+      "evidence_note": "signals.py is 17 lines with only signal definitions, no logic — appropriate leaf module."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "Broad except Exception wraps request_started.send in Flask.full_dispatch_request",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [[1017, 1019]],
+      "symbol": "Flask.full_dispatch_request",
+      "evidence_bullets": [
+        "Line 1017: `except Exception as e:` catches any exception from `request_started.send()`",
+        "Signal handler errors are caught as user exceptions via `self.handle_user_exception(ctx, e)`",
+        "This can mask bugs in signal handlers by treating them as user exceptions rather than framework errors"
+      ],
+      "consequence": "Signal handler exceptions are silently converted to user exceptions, making debugging signal-related issues harder and potentially hiding framework bugs.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F2",
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "title": "Bare except in Flask.wsgi_app swallows KeyboardInterrupt/SystemExit",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [[1601, 1601]],
+      "symbol": "Flask.wsgi_app",
+      "evidence_bullets": [
+        "Line 1601: bare `except:` catches all exceptions including KeyboardInterrupt and SystemExit",
+        "Located in WSGI entry point method `wsgi_app`",
+        "Catches exception, stores in `error` variable, then re-raises"
+      ],
+      "consequence": "KeyboardInterrupt (Ctrl+C) and SystemExit are caught, potentially interfering with process shutdown and cleanup in WSGI servers.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    },
+    {
+      "id": "F3",
+      "category": "repetitive-boilerplate",
+      "smell_hint": null,
+      "title": "Repetitive _async_wrapper=self.ensure_sync in all signal sends",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [[926, 926], [1013, 1013], [1042, 1044], [1449, 1449], [1477, 1477]],
+      "symbol": null,
+      "evidence_bullets": [
+        "5 signal sends all include identical `_async_wrapper=self.ensure_sync` parameter",
+        "Lines: 926 (got_request_exception.send), 1013 (request_started.send), 1042-1044 (request_finished.send), 1449 (request_tearing_down.send), 1477 (appcontext_tearing_down.send)",
+        "Boilerplate could be abstracted into a helper method"
+      ],
+      "consequence": "Repetitive code increases maintenance burden; if async wrapper pattern changes, 5 locations need updating instead of one.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    }
+  ],
+  "summary_note": "Boundary shows one-way dependency (app→signals) not mutual; main issues are exception handling around signal sends and repetitive async wrapper boilerplate."
+}

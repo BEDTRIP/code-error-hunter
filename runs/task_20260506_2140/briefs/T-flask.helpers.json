@@ -1,0 +1,33 @@
+{
+  "task_id": "T-flask.helpers",
+  "task_type": "module",
+  "module": "flask.helpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/helpers.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 200,
+      "snippet": "def url_for(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 417,
+      "snippet": "def send_file(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "flask.helpers is a utility module (219 SLOC) with high in-degree (7 imports) that provides common helper functions like url_for, send_file, and get_root_path. The brief identifies two functions with long parameter lists: url_for (8 params) and send_file (9 params), which suggests a Long Parameter List smell. As a utility module with many callers, these functions represent API surface area that could benefit from parameter object refactoring. The searcher should examine whether these long parameter lists cause maintenance issues or if they're justified by the functions' roles. Don't focus on trivial helper functions; concentrate on the high-usage API functions with design smells.",
+  "open_questions": [
+    "Should url_for's 8 parameters be grouped into a UrlForConfig object to reduce cognitive load and improve maintainability?",
+    "Should send_file's 9 parameters be refactored into a SendFileConfig object, especially since this is a public API function?",
+    "Are there default parameter values or optional arguments in these functions that could be moved to configuration objects to simplify the interface?"
+  ]
+}

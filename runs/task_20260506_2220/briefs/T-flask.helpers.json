@@ -1,0 +1,66 @@
+{
+  "task_id": "T-flask.helpers",
+  "task_type": "module",
+  "module": "flask.helpers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/helpers.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 200,
+      "snippet": "def url_for(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/helpers.py",
+      "line": 417,
+      "snippet": "def send_file(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "logger\\.\\w+\\(str\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.helpers is a utility module providing common web application helpers like URL generation, file sending, and path resolution. The deterministic seed already identified two functions with long parameter lists (url_for with 8 params, send_file with 9 params), suggesting potential for parameter object refactoring. The scout ran 6 queries covering feature envy (A5), unbounded caching (B24), logging mistakes (B21), resource leaks (B11), and exceptions in __init__ (B12), finding no hits. This indicates the module is primarily procedural helpers without deep object chains or resource management concerns, though the long parameter lists warrant review.",
+  "open_questions": [
+    "structural_observations[0] and [1] show url_for and send_file with 8+ parameters — would these benefit from parameter objects or builder patterns, or are the many parameters justified by the flexible API needs?",
+    "The module contains get_root_path which has CC=10 according to project_map.md — what specific branching makes this path resolution function complex, and does it handle all edge cases for package discovery?",
+    "Several helpers interact with current_app and request context — are there any thread-safety or context propagation issues when these utilities are called from background tasks or non-request threads?"
+  ]
+}

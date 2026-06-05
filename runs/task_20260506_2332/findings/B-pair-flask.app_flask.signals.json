@@ -1,0 +1,110 @@
+{
+  "task_id": "B-pair-flask.app_flask.signals",
+  "type": "boundary",
+  "status": "complete",
+  "interpretation": "This boundary examines the relationship between flask.app (1625 LOC core framework) and flask.signals (17 LOC signal registry). The app module imports 5 named signals from signals to emit framework events. The signals module is a simple registry creating blinker signal objects used by multiple Flask modules. The brief questioned whether the extreme size disparity (95:1) indicates over-modularization, but analysis shows signals serves as a clean abstraction layer used by 5 modules. The structural observations highlighted exception handling patterns (3 'except Exception:' and 1 bare except) which are appropriate for framework error handling, and long parameter lists in key methods.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The bare except at line 1601 in Flask.wsgi_app swallows KeyboardInterrupt/SystemExit and is a security/maintainability issue.",
+      "source": "brief.structural_observations[3]",
+      "outcome": "refuted",
+      "evidence_note": "The bare except catches BaseException (KeyboardInterrupt/SystemExit), stores error, re-raises it immediately, ensuring cleanup in finally block while propagating non-Exception exceptions - a correct pattern for WSGI applications."
+    },
+    {
+      "id": "H2",
+      "statement": "The extreme size disparity (1625 vs 17 LOC) represents over-modularization - signals should be class attributes or constants in app.py.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "refuted",
+      "evidence_note": "Signals are used by 5 modules (app, templating, helpers, ctx, flask package); moving them into app.py would create unnecessary coupling and make app.py even larger while breaking clean abstraction."
+    },
+    {
+      "id": "H3",
+      "statement": "The 3 'except Exception:' blocks in app.py are overly broad for framework error handling.",
+      "source": "brief.structural_observations[0]",
+      "outcome": "refuted",
+      "evidence_note": "All three are in framework error handling paths: request dispatch (converts exceptions to HTTP errors), response finalization during error handling (logs secondary errors), and WSGI entry point (catches all for proper handling) - appropriate for web framework."
+    },
+    {
+      "id": "H4",
+      "statement": "The long parameter lists (12, 7, 10 params) in key Flask methods could be refactored into configuration objects.",
+      "source": "brief.structural_observations[4]",
+      "outcome": "confirmed",
+      "evidence_note": "Flask.__init__ has 12 parameters, Flask.run has 7, Flask.url_for has 10 - all exceed the ≥5 threshold for Long Parameter List smell (A2), though backward compatibility constraints may justify them."
+    },
+    {
+      "id": "H5",
+      "statement": "The signals module acting as a simple registry represents Data Class smell (A4).",
+      "source": "brief.scout_observations[1]",
+      "outcome": "refuted",
+      "evidence_note": "Signals module is not a class but a module providing named constants (signal objects); A4 smell applies to classes with only data and no behavior, not to module-level registries."
+    },
+    {
+      "id": "H6",
+      "statement": "The mutual import weight of 10 (5 each direction) claimed in brief doesn't match actual dependency graph.",
+      "source": "brief.graph_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Module graph shows flask.app → flask.signals weight 5 (5 imports), but flask.signals → flask.app weight 0 (no imports); signals is a leaf module with out_degree 0, not mutually dependent with app."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "title": "Flask.__init__, Flask.run, and Flask.url_for have excessive parameters",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [[310, 322], [632, 639], [1102, 1112]],
+      "symbol": "Flask.__init__, Flask.run, Flask.url_for",
+      "evidence_bullets": [
+        "Flask.__init__ has 12 parameters (import_name, static_url_path, static_folder, static_host, host_matching, subdomain_matching, template_folder, instance_path, instance_relative_config, root_path)",
+        "Flask.run has 7 parameters (host, port, debug, load_dotenv, **options)",
+        "Flask.url_for has 10 parameters (endpoint, _anchor, _method, _scheme, _external, **values) including positional-only separator '/'",
+        "All exceed the ≥5 threshold for Long Parameter List smell (A2 from python-pitfalls.md)"
+      ],
+      "consequence": "High cognitive load for API users; difficult to remember parameter order; boolean flags can obscure behavior; maintenance burden when adding new parameters.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F2",
+      "category": "asymmetric-module-boundary",
+      "smell_hint": null,
+      "title": "Extreme size disparity (95:1) between flask.app and flask.signals modules",
+      "file": "playground/flask/src/flask/signals.py",
+      "line_ranges": [[1, 17]],
+      "symbol": null,
+      "evidence_bullets": [
+        "flask.app is 1625 LOC (690 SLOC) with 39 functions and max CC 16",
+        "flask.signals is 17 LOC (13 SLOC) with 0 functions - just a registry of 9 signal objects",
+        "95:1 size ratio in a boundary pair raises questions about module boundary appropriateness",
+        "Signals module imports blinker.Namespace but has no logic - pure constant definitions"
+      ],
+      "consequence": "Questionable module decomposition; tiny module may not justify separate file overhead; could be nested module or class attributes but would increase coupling elsewhere.",
+      "initial_severity": "low",
+      "confidence": "medium",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "graph-data-inconsistency",
+      "smell_hint": null,
+      "title": "Brief incorrectly claims mutual imports between flask.app and flask.signals",
+      "file": "playground/flask/src/flask/app.py",
+      "line_ranges": [[47, 51]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Brief states 'mutual edges total weight: 10' with 'weight_a_to_b: 5' and 'weight_b_to_a: 5'",
+        "Actual module graph shows flask.app → flask.signals weight 5 (5 import statements at lines 47-51)",
+        "flask.signals has out_degree 0 - imports no Flask modules, only blinker external dependency",
+        "No mutual dependency exists; signals is a leaf module consumed by app and others"
+      ],
+      "consequence": "Inaccurate analysis could misdirect investigation; boundary trigger based on incorrect mutual weight assumption.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H6"]
+    }
+  ],
+  "summary_note": "The flask.app ↔ flask.signals boundary is clean despite extreme size disparity; signals serves as reusable registry. Main finding is Long Parameter List smell in key Flask methods. Brief contains inaccurate mutual import claim."
+}

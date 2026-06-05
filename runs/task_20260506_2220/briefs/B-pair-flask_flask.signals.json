@@ -1,0 +1,78 @@
+{
+  "task_id": "B-pair-flask_flask.signals",
+  "task_type": "boundary",
+  "module": null,
+  "modules": [
+    "flask",
+    "flask.signals"
+  ],
+  "files": [
+    "playground/flask/src/flask/__init__.py",
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "boundary_mutual",
+      "value": 20,
+      "comparison": "mutual edges total weight",
+      "note": "Two modules import each other heavily. Either the boundary is wrong, or one of them leaks abstractions across the line."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "simple_re_export_boundary",
+      "smell_hint": "A5",
+      "file": "playground/flask/src/flask/__init__.py",
+      "line": 24,
+      "snippet": "from .signals import appcontext_popped as appcontext_popped",
+      "note": "flask root module re-exports all 9 signals from flask.signals - clean public API boundary."
+    },
+    {
+      "kind": "signal_definitions_only",
+      "smell_hint": "A4",
+      "file": "playground/flask/src/flask/signals.py",
+      "line": 8,
+      "snippet": "template_rendered = _signals.signal(\"template-rendered\")",
+      "note": "flask.signals contains only signal definitions (9 total) with no logic - pure data module."
+    },
+    {
+      "kind": "minimal_dependency",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/signals.py",
+      "line": 3,
+      "snippet": "from blinker import Namespace",
+      "note": "flask.signals has minimal external dependency (blinker only) and no internal Flask dependencies."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "\\w+\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B23",
+      "pattern": "for\\s+\\w+\\s+in\\s+(\\w+).*?\\bif\\s+\\w+\\s+in\\s+\\1",
+      "hits": 0
+    },
+    {
+      "smell_hint": "import_check",
+      "pattern": "from.*flask",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "Boundary between flask (root module) and flask.signals (signal definitions). flask.signals is a pure data module defining 9 blinker signals with no logic or internal Flask dependencies. flask re-exports all signals as public API. The graph shows mutual edges weight 20, suggesting complex indirect dependencies, but direct inspection shows clean separation: signals defines, flask re-exports. The searcher should trace the actual dependency cycle to understand why mutual weight is high despite simple relationship.",
+  "open_questions": [
+    "Graph shows mutual edges weight 20 between flask and flask.signals - what indirect dependencies create this high weight?",
+    "flask.signals depends only on blinker - is this appropriate separation or should signal definitions be closer to where they're used?",
+    "All 9 signals are re-exported by flask - does this create API bloat or is it necessary for discoverability?",
+    "With no logic in flask.signals, could signal definitions be moved inline where first used rather than separate module?"
+  ]
+}

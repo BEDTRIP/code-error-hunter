@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "run_id": "task_20260506_2332",
+  "groups": [
+    {
+      "representative_id": "I-019",
+      "merged_ids": ["I-008"],
+      "canonical_category": "eval-on-untrusted-input",
+      "reason": "Same eval(open(PYTHONSTARTUP).read()) at cli.py:1023, symbol shell_command. Categories eval-on-input and eval-on-untrusted-input describe the same defect."
+    },
+    {
+      "representative_id": "I-017",
+      "merged_ids": ["I-006"],
+      "canonical_category": "broad-exception",
+      "reason": "Both flag except Exception in app.py:1017,1045 inside Flask.full_dispatch_request and Flask.finalize_request. broad-except (I-006) is a strict subset of broad-exception (I-017) which also covers wsgi_app:1598."
+    },
+    {
+      "representative_id": "I-026",
+      "merged_ids": ["I-009"],
+      "canonical_category": "assert-for-runtime-validation",
+      "reason": "Both flag the same assert isinstance(blueprint, Blueprint) line in debughelpers.py:59, FormDataRoutingRedirect.__init__. Categories assert-for-validation and assert-for-runtime-validation are synonyms."
+    },
+    {
+      "representative_id": "I-012",
+      "merged_ids": ["I-020"],
+      "canonical_category": "linear-scan-performance",
+      "reason": "Both findings describe the linear/quadratic scan over module.__dict__ in find_best_app, cli.py:54-56. linear-scan-performance and quadratic-scan name the same algorithmic concern at the same location."
+    },
+    {
+      "representative_id": "I-002",
+      "merged_ids": ["I-003"],
+      "canonical_category": "asymmetric-module-boundary",
+      "reason": "Both report the same boundary issue between flask.app and flask.signals at app.py:47-51 (one-way import). asymmetric-module-boundary and graph-data-inconsistency describe the same observation."
+    }
+  ]
+}

@@ -1,0 +1,465 @@
+{
+  "schema_version": 2,
+  "project_root": "C:\\Users\\Andrey\\Projects\\vkr2\\playground\\flask",
+  "packages": [
+    "flask"
+  ],
+  "aggregation_depth": 3,
+  "tool_versions": {
+    "radon": "6.0.1"
+  },
+  "graph_module_count": 21,
+  "modules": {
+    "flask.app": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 1625,
+      "sloc": 690,
+      "comments": 114,
+      "blank": 300,
+      "function_count": 39,
+      "max_cc": 16,
+      "avg_cc": 4.28,
+      "high_cc_funcs": [
+        {
+          "name": "Flask.make_response",
+          "complexity": 16,
+          "rank": "C",
+          "line": 1224,
+          "file": "src/flask/app.py"
+        },
+        {
+          "name": "Flask.url_for",
+          "complexity": 13,
+          "rank": "C",
+          "line": 1102,
+          "file": "src/flask/app.py"
+        },
+        {
+          "name": "Flask.run",
+          "complexity": 12,
+          "rank": "C",
+          "line": 632,
+          "file": "src/flask/app.py"
+        },
+        {
+          "name": "Flask.__init_subclass__",
+          "complexity": 10,
+          "rank": "B",
+          "line": 254,
+          "file": "src/flask/app.py"
+        }
+      ],
+      "mi": 22.29,
+      "mi_rank": "A"
+    },
+    "flask.blueprints": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 128,
+      "sloc": 63,
+      "comments": 13,
+      "blank": 26,
+      "function_count": 5,
+      "max_cc": 3,
+      "avg_cc": 2.4,
+      "high_cc_funcs": [],
+      "mi": 81.73,
+      "mi_rank": "A"
+    },
+    "flask.cli": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 1127,
+      "sloc": 690,
+      "comments": 85,
+      "blank": 228,
+      "function_count": 39,
+      "max_cc": 18,
+      "avg_cc": 4.67,
+      "high_cc_funcs": [
+        {
+          "name": "routes_command",
+          "complexity": 18,
+          "rank": "C",
+          "line": 1061,
+          "file": "src/flask/cli.py"
+        },
+        {
+          "name": "find_app_by_string",
+          "complexity": 14,
+          "rank": "C",
+          "line": 120,
+          "file": "src/flask/cli.py"
+        },
+        {
+          "name": "load_dotenv",
+          "complexity": 13,
+          "rank": "C",
+          "line": 698,
+          "file": "src/flask/cli.py"
+        },
+        {
+          "name": "find_best_app",
+          "complexity": 12,
+          "rank": "C",
+          "line": 41,
+          "file": "src/flask/cli.py"
+        },
+        {
+          "name": "_validate_key",
+          "complexity": 10,
+          "rank": "B",
+          "line": 828,
+          "file": "src/flask/cli.py"
+        }
+      ],
+      "mi": 26.77,
+      "mi_rank": "A"
+    },
+    "flask.config": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 367,
+      "sloc": 141,
+      "comments": 6,
+      "blank": 81,
+      "function_count": 16,
+      "max_cc": 7,
+      "avg_cc": 3.06,
+      "high_cc_funcs": [],
+      "mi": 57.45,
+      "mi_rank": "A"
+    },
+    "flask.ctx": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 540,
+      "sloc": 206,
+      "comments": 13,
+      "blank": 136,
+      "function_count": 29,
+      "max_cc": 7,
+      "avg_cc": 2.03,
+      "high_cc_funcs": [],
+      "mi": 49.53,
+      "mi_rank": "A"
+    },
+    "flask.debughelpers": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 179,
+      "sloc": 129,
+      "comments": 1,
+      "blank": 33,
+      "function_count": 9,
+      "max_cc": 13,
+      "avg_cc": 4.11,
+      "high_cc_funcs": [
+        {
+          "name": "explain_template_loading_attempts",
+          "complexity": 13,
+          "rank": "C",
+          "line": 124,
+          "file": "src/flask/debughelpers.py"
+        }
+      ],
+      "mi": 56.85,
+      "mi_rank": "A"
+    },
+    "flask.globals": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 77,
+      "sloc": 56,
+      "comments": 8,
+      "blank": 19,
+      "function_count": 8,
+      "max_cc": 2,
+      "avg_cc": 1.25,
+      "high_cc_funcs": [],
+      "mi": 79.5,
+      "mi_rank": "A"
+    },
+    "flask.helpers": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 682,
+      "sloc": 219,
+      "comments": 31,
+      "blank": 148,
+      "function_count": 22,
+      "max_cc": 10,
+      "avg_cc": 2.27,
+      "high_cc_funcs": [
+        {
+          "name": "get_root_path",
+          "complexity": 10,
+          "rank": "B",
+          "line": 587,
+          "file": "src/flask/helpers.py"
+        }
+      ],
+      "mi": 46.5,
+      "mi_rank": "A"
+    },
+    "flask.logging": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 79,
+      "sloc": 34,
+      "comments": 6,
+      "blank": 24,
+      "function_count": 3,
+      "max_cc": 5,
+      "avg_cc": 3.67,
+      "high_cc_funcs": [],
+      "mi": 82.53,
+      "mi_rank": "A"
+    },
+    "flask.sessions": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 385,
+      "sloc": 158,
+      "comments": 43,
+      "blank": 75,
+      "function_count": 26,
+      "max_cc": 5,
+      "avg_cc": 1.81,
+      "high_cc_funcs": [],
+      "mi": 59.25,
+      "mi_rank": "A"
+    },
+    "flask.signals": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 17,
+      "sloc": 13,
+      "comments": 1,
+      "blank": 3,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "flask.templating": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 212,
+      "sloc": 129,
+      "comments": 3,
+      "blank": 46,
+      "function_count": 16,
+      "max_cc": 5,
+      "avg_cc": 2.31,
+      "high_cc_funcs": [],
+      "mi": 62.48,
+      "mi_rank": "A"
+    },
+    "flask.testing": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 298,
+      "sloc": 170,
+      "comments": 10,
+      "blank": 61,
+      "function_count": 15,
+      "max_cc": 9,
+      "avg_cc": 3.07,
+      "high_cc_funcs": [],
+      "mi": 60.64,
+      "mi_rank": "A"
+    },
+    "flask.typing": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 87,
+      "sloc": 64,
+      "comments": 20,
+      "blank": 10,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 79.29,
+      "mi_rank": "A"
+    },
+    "flask.views": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 191,
+      "sloc": 61,
+      "comments": 38,
+      "blank": 45,
+      "function_count": 6,
+      "max_cc": 7,
+      "avg_cc": 4.5,
+      "high_cc_funcs": [],
+      "mi": 60.69,
+      "mi_rank": "A"
+    },
+    "flask.wrappers": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 257,
+      "sloc": 92,
+      "comments": 27,
+      "blank": 63,
+      "function_count": 14,
+      "max_cc": 5,
+      "avg_cc": 2.57,
+      "high_cc_funcs": [],
+      "mi": 56.42,
+      "mi_rank": "A"
+    },
+    "flask": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 39,
+      "sloc": 39,
+      "comments": 0,
+      "blank": 0,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "flask.__main__": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 3,
+      "sloc": 2,
+      "comments": 0,
+      "blank": 1,
+      "function_count": 0,
+      "max_cc": 0,
+      "avg_cc": 0.0,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "flask.json.provider": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 215,
+      "sloc": 69,
+      "comments": 2,
+      "blank": 52,
+      "function_count": 13,
+      "max_cc": 7,
+      "avg_cc": 2.38,
+      "high_cc_funcs": [],
+      "mi": 58.28,
+      "mi_rank": "A"
+    },
+    "flask.json.tag": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 327,
+      "sloc": 154,
+      "comments": 9,
+      "blank": 91,
+      "function_count": 44,
+      "max_cc": 5,
+      "avg_cc": 1.75,
+      "high_cc_funcs": [],
+      "mi": 58.88,
+      "mi_rank": "A"
+    },
+    "flask.json": {
+      "files": 1,
+      "in_graph": true,
+      "loc": 170,
+      "sloc": 28,
+      "comments": 2,
+      "blank": 48,
+      "function_count": 5,
+      "max_cc": 2,
+      "avg_cc": 1.8,
+      "high_cc_funcs": [],
+      "mi": 100.0,
+      "mi_rank": "A"
+    },
+    "flask.sansio.app": {
+      "files": 1,
+      "in_graph": false,
+      "loc": 1013,
+      "sloc": 347,
+      "comments": 160,
+      "blank": 181,
+      "function_count": 37,
+      "max_cc": 13,
+      "avg_cc": 2.38,
+      "high_cc_funcs": [
+        {
+          "name": "App.add_url_rule",
+          "complexity": 13,
+          "rank": "C",
+          "line": 605,
+          "file": "src/flask/sansio/app.py"
+        }
+      ],
+      "mi": 32.43,
+      "mi_rank": "A"
+    },
+    "flask.sansio.blueprints": {
+      "files": 1,
+      "in_graph": false,
+      "loc": 692,
+      "sloc": 372,
+      "comments": 19,
+      "blank": 120,
+      "function_count": 32,
+      "max_cc": 23,
+      "avg_cc": 2.62,
+      "high_cc_funcs": [
+        {
+          "name": "Blueprint.register",
+          "complexity": 23,
+          "rank": "D",
+          "line": 273,
+          "file": "src/flask/sansio/blueprints.py"
+        }
+      ],
+      "mi": 45.14,
+      "mi_rank": "A"
+    },
+    "flask.sansio.scaffold": {
+      "files": 1,
+      "in_graph": false,
+      "loc": 792,
+      "sloc": 288,
+      "comments": 109,
+      "blank": 151,
+      "function_count": 32,
+      "max_cc": 10,
+      "avg_cc": 1.88,
+      "high_cc_funcs": [
+        {
+          "name": "_find_package_path",
+          "complexity": 10,
+          "rank": "B",
+          "line": 709,
+          "file": "src/flask/sansio/scaffold.py"
+        }
+      ],
+      "mi": 43.85,
+      "mi_rank": "A"
+    }
+  },
+  "totals": {
+    "files_total": 24,
+    "files_with_error": 0,
+    "loc": 9502,
+    "sloc": 4214,
+    "function_count": 410,
+    "modules_in_graph": 21,
+    "modules_outside_graph": 3,
+    "modules_with_high_cc": 3
+  }
+}

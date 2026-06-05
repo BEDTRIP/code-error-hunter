@@ -1,0 +1,46 @@
+{
+  "task_id": "T-flask.signals",
+  "task_type": "module",
+  "module": "flask.signals",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/signals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "print\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@lru_cache",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^\\s*\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\())",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A4",
+      "pattern": "^class\\s+\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `flask.signals` module defines 9 Flask-specific signals using the `blinker` library's `Namespace.signal()` factory. At 17 lines with zero functions or classes, it's a minimal configuration module that creates named signals for framework events (template_rendered, request_started, etc.). Grep patterns for hardcoded secrets, print statements, caching decorators, mutable class attributes, and data classes all returned zero hits. The module's simplicity suggests it's well‑scoped, but the reliance on string‑based signal names raises questions about discoverability and type safety.",
+  "open_questions": [
+    "Are the string‑literal signal names (e.g., \"template‑rendered\") checked for typos or collisions at runtime, or is there any validation mechanism?",
+    "Could these signals benefit from being typed (e.g., `Signal[TemplateRenderedPayload]`) to improve IDE support and catch sender/receiver mismatches?",
+    "Is there a risk of signal‑name drift if signals are renamed in the future, given that subscribers reference them by string?"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "task_id": "T-flask.blueprints",
+  "task_type": "module",
+  "module": "flask.blueprints",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/blueprints.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/blueprints.py",
+      "line": 19,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "flask.blueprints provides blueprint utilities and facade functions for Flask's modular application organization. The brief flags a constructor with 12 parameters in playground/flask/src/flask/blueprints.py:19, which is a classic long parameter list smell (Lanza/Marinescu A2). This is the most suspicious observation in the batch. The searcher should examine whether these parameters could be grouped into a configuration object, but shouldn't spend time on the simple facade functions that likely have no issues.",
+  "open_questions": [
+    "Which class's __init__ has 12 parameters, and do they represent cohesive configuration or unrelated concerns?",
+    "Could the long parameter list be refactored into a NamedTuple, dataclass, or configuration object?",
+    "Are there default values for most parameters, making the interface more usable despite the length?",
+    "Does this constructor violate any other design principles (like too many boolean flags)?"
+  ]
+}

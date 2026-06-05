@@ -1,0 +1,34 @@
+{
+  "task_id": "T-flask.testing",
+  "task_type": "module",
+  "module": "flask.testing",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/testing.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 59,
+      "snippet": "assert not (base_url or subdomain or url_scheme) or (",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/testing.py",
+      "line": 49,
+      "snippet": "def __init__(",
+      "note": "9 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "investigation_brief": "flask.testing provides testing utilities like FlaskClient, FlaskCliRunner, and EnvironBuilder for Flask application testing. The most suspicious observation is the assert statement on line 59, which validates constructor arguments but will be disabled when Python runs with -O optimization flag, potentially allowing invalid test configurations in production-like environments. The 9-parameter __init__ on line 49 is also worth examining for refactoring into a configuration object. The searcher should not spend time on test-specific helper functions unless they show obvious antipatterns.",
+  "open_questions": [
+    "What class constructor at line 49 has 9 parameters, and could these be grouped into a config object or dataclass?",
+    "Does the assert statement on line 59 guard against invalid configurations that should instead raise proper exceptions?",
+    "Are there other production assertions in this testing module that should be converted to proper validation?",
+    "Does the long parameter list cause maintainability issues in test setup code that uses this constructor?"
+  ]
+}

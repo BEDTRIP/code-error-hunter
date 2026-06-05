@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "_doc": "Post-scout rescoring weights. After planner-scout enriches each brief with scout_observations, the rescore_tasks tool walks every task and computes scout_boost = sum(smell_weights[hit.smell_hint]) saturated at max_boost. final_priority = base_priority * (1 + scout_boost) for mode=multiplicative, base_priority + scout_boost for mode=additive. Override any field; missing fields fall back to baked-in defaults inside lib/rescore.ts.",
+
+  "smell_weights": {
+    "_doc_high_security": "B14 unsafe exec, B15 hardcoded secrets, B16 weak randomness for security — RCE / secret-leakage class.",
+    "B14": 0.5,
+    "B15": 0.5,
+    "B16": 0.4,
+
+    "_doc_high_correctness": "Runtime/lifecycle bugs that bite under load.",
+    "B9":  0.3,
+    "B11": 0.3,
+    "B12": 0.3,
+    "B22": 0.3,
+
+    "_doc_frequent_bugs": "Common bug sources, recommended weight ~0.2-0.25.",
+    "B1":  0.25,
+    "B2":  0.25,
+    "B3":  0.25,
+    "B10": 0.25,
+    "B7":  0.2,
+    "B8":  0.2,
+    "B19": 0.2,
+    "B23": 0.2,
+    "B24": 0.2,
+
+    "_doc_arch_smells": "OO smells from Lanza/Marinescu — moderate weight.",
+    "A1":  0.2,
+    "A3":  0.2,
+    "A5":  0.2,
+    "A7":  0.2,
+    "A8":  0.2,
+
+    "_doc_lower_priority": "Stylistic / low-impact hints.",
+    "A2":  0.15,
+    "A4":  0.15,
+    "A6":  0.15,
+    "B4":  0.15,
+    "B5":  0.15,
+    "B21": 0.15,
+    "B6":  0.1,
+    "B13": 0.1,
+    "B17": 0.1,
+    "B18": 0.1,
+    "B20": 0.05
+  },
+
+  "default_weight": 0.1,
+  "_doc_default_weight": "Used when an observation has no smell_hint or its smell_hint is not in the table above. Keeps open-vocabulary kinds from being free.",
+
+  "max_boost": 1.0,
+  "_doc_max_boost": "Per-task ceiling on summed boost. With max_boost=1.0 in multiplicative mode, a task can at most double its base_priority. Lower this if you want centrality to dominate; raise it (e.g. 2.0) if scout findings should dwarf base ranking.",
+
+  "mode": "multiplicative",
+  "_doc_mode": "'multiplicative' multiplies base_priority by (1 + boost) — proportional bumps, hub modules still win on ties. 'additive' adds boost to base_priority — equal absolute bumps for everyone, useful when base_priority is already very small."
+}

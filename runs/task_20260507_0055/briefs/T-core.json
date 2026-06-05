@@ -1,0 +1,62 @@
+{
+  "task_id": "T-core",
+  "task_type": "module",
+  "module": "core",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "empty_package_init",
+      "smell_hint": "A4",
+      "file": "playground/ksrs_saxs_copy/core/__init__.py",
+      "line": 1,
+      "snippet": "# core package",
+      "note": "Package __init__.py contains only a comment line, no actual exports or initialization logic. This is a minimal package facade."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "print\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B5",
+      "pattern": "assert\\s+\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `core` module is the root package __init__.py containing only a single comment line (# core package). This is a minimal package facade with no actual code, exports, or initialization logic. As an empty package marker, it serves only to identify the directory as a Python package. There are no functions, classes, or executable statements to audit for smells. The searcher should focus on whether this minimal facade is intentional (common for namespace packages) or if expected package-level exports are missing.",
+  "open_questions": [
+    "Is the empty `core/__init__.py` intentional as a namespace package marker, or should it contain package-level exports from submodules?",
+    "Does the project rely on `core` being importable as a module for any runtime functionality, or is it purely a container directory?",
+    "Are there any dynamic imports or __import__() calls that expect `core` to provide specific attributes that are currently missing?"
+  ]
+}

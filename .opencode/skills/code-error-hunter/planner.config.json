@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "_doc": "Planner configuration. Override any field; missing fields fall back to baked-in defaults inside plan_tasks.ts. Keep this JSON deterministic — every value here is copied into tasks.json for reproducibility. Smell labels are NOT assigned by the planner anymore: they are formed by the searcher subagent based on per-task briefs (briefs/<task_id>.json) and the smell dictionary at patterns/python-pitfalls.md.",
+
+  "boundary_thresholds": {
+    "_doc_heavy_pair": "min sum of weights for a pair (A→B) + (B→A) to spawn a heavy_mutual_pair task",
+    "heavy_pair": 6,
+    "_doc_heavy_directed": "min single-edge weight for a heavy_directed_into_low_betweenness task",
+    "heavy_directed": 5,
+    "_doc_low_betweenness": "max betweenness of the target module for the same trigger; below this, it is considered an 'inner' module",
+    "low_betweenness": 0.05
+  },
+
+  "priority_weights": {
+    "centrality": 0.30,
+    "complexity": 0.30,
+    "size": 0.15,
+    "user_focus": 0.25,
+    "kind_bonus": {
+      "module": 1.0,
+      "boundary": 1.0
+    }
+  },
+
+  "neighbors_top_k": 5,
+  "exports_visible": 5,
+  "max_loc_for_size_score": 5000,
+  "context_soft_budget_kb": 300
+}

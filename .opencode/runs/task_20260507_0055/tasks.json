@@ -1,0 +1,1418 @@
+{
+  "schema_version": 2,
+  "run_id": "task_20260507_0055",
+  "source_artifacts": {
+    "module_graph": "module_graph.json",
+    "raw_signals": "raw_signals.json",
+    "project_map": "project_map.md"
+  },
+  "config": {
+    "schema_version": 2,
+    "boundary_thresholds": {
+      "heavy_pair": 6,
+      "heavy_directed": 5,
+      "low_betweenness": 0.05,
+      "_doc_heavy_pair": "min sum of weights for a pair (A→B) + (B→A) to spawn a heavy_mutual_pair task",
+      "_doc_heavy_directed": "min single-edge weight for a heavy_directed_into_low_betweenness task",
+      "_doc_low_betweenness": "max betweenness of the target module for the same trigger; below this, it is considered an 'inner' module"
+    },
+    "priority_weights": {
+      "centrality": 0.3,
+      "complexity": 0.3,
+      "size": 0.15,
+      "user_focus": 0.25,
+      "kind_bonus": {
+        "module": 1,
+        "boundary": 1
+      }
+    },
+    "neighbors_top_k": 5,
+    "exports_visible": 5,
+    "max_loc_for_size_score": 5000,
+    "context_soft_budget_kb": 300,
+    "_doc": "Planner configuration. Override any field; missing fields fall back to baked-in defaults inside plan_tasks.ts. Keep this JSON deterministic — every value here is copied into tasks.json for reproducibility. Smell labels are NOT assigned by the planner anymore: they are formed by the searcher subagent based on per-task briefs (briefs/<task_id>.json) and the smell dictionary at patterns/python-pitfalls.md."
+  },
+  "stats": {
+    "total_tasks": 17,
+    "module_tasks": 17,
+    "boundary_tasks": 0,
+    "skipped_modules": 0,
+    "oversize_tasks": 0
+  },
+  "tasks": [
+    {
+      "id": "T-core.orchestration.station",
+      "type": "module",
+      "primary_module": "core.orchestration.station",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/station.py"
+      ],
+      "exports": [
+        "ProcessOrchestrator",
+        "StationConfig",
+        "TangoHealthCheck",
+        "TCPHealthCheck",
+        "EPICSHealthCheck"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "TangoHealthCheck",
+            "StationConfig",
+            "Station",
+            "Service"
+          ]
+        },
+        {
+          "id": "core.orchestration.cli",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "Station",
+            "setup_logging",
+            "StationCLI",
+            "main"
+          ]
+        },
+        {
+          "id": "core.orchestration.config",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "StationConfig"
+          ]
+        },
+        {
+          "id": "core.orchestration.health_check",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "wait_for",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        },
+        {
+          "id": "core.orchestration.manager",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "wait_for",
+            "ProcessOrchestrator"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 237,
+        "sloc": 174,
+        "comments": 11,
+        "blank": 42,
+        "function_count": 13,
+        "max_cc": 18,
+        "avg_cc": 4.46,
+        "high_cc_funcs": [
+          {
+            "name": "Station.start_service",
+            "complexity": 18,
+            "rank": "C",
+            "line": 96,
+            "file": "core/orchestration/station.py"
+          }
+        ],
+        "mi": 41.43,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 2,
+        "out_degree": 3,
+        "betweenness": 0.0125,
+        "transitive_in_degree": 2,
+        "transitive_out_degree": 3,
+        "role": "hub",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+        "exports": [
+          "ProcessOrchestrator",
+          "StationConfig",
+          "TangoHealthCheck",
+          "TCPHealthCheck",
+          "EPICSHealthCheck"
+        ]
+      },
+      "priority": 0.9637,
+      "priority_breakdown": {
+        "centrality": 0.8333,
+        "complexity": 0.8532,
+        "size": 0.6425,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.6023
+      },
+      "context_budget_kb": 16,
+      "oversize": false,
+      "base_priority": 0.6023,
+      "scout_boost": 0.6,
+      "scout_observations_count": 3,
+      "scout_boost_breakdown": {
+        "A5": 1,
+        "A7": 1,
+        "A1": 1
+      },
+      "rank_changed": false,
+      "rank_before": 0,
+      "rank_after": 0
+    },
+    {
+      "id": "T-core.orchestration.manager",
+      "type": "module",
+      "primary_module": "core.orchestration.manager",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/manager.py"
+      ],
+      "exports": [
+        "wait_for",
+        "ProcessOrchestrator"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration.health_check",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "wait_for",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        },
+        {
+          "id": "core.orchestration",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "TangoHealthCheck",
+            "StationConfig",
+            "Station",
+            "Service"
+          ]
+        },
+        {
+          "id": "core.orchestration.station",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "StationConfig",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 160,
+        "sloc": 117,
+        "comments": 11,
+        "blank": 26,
+        "function_count": 7,
+        "max_cc": 11,
+        "avg_cc": 4.14,
+        "high_cc_funcs": [
+          {
+            "name": "ProcessOrchestrator.start_service",
+            "complexity": 11,
+            "rank": "C",
+            "line": 45,
+            "file": "core/orchestration/manager.py"
+          }
+        ],
+        "mi": 54.94,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 2,
+        "out_degree": 1,
+        "betweenness": 0,
+        "transitive_in_degree": 3,
+        "transitive_out_degree": 1,
+        "role": "hub",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+        "exports": [
+          "wait_for",
+          "ProcessOrchestrator"
+        ]
+      },
+      "priority": 0.5904,
+      "priority_breakdown": {
+        "centrality": 0.3333,
+        "complexity": 0.6382,
+        "size": 0.5966,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3809
+      },
+      "context_budget_kb": 12,
+      "oversize": false,
+      "base_priority": 0.3809,
+      "scout_boost": 0.55,
+      "scout_observations_count": 3,
+      "scout_boost_breakdown": {
+        "B21": 2,
+        "B10": 1
+      },
+      "rank_changed": false,
+      "rank_before": 1,
+      "rank_after": 1
+    },
+    {
+      "id": "T-core.controllers.configurable_switch",
+      "type": "module",
+      "primary_module": "core.controllers.configurable_switch",
+      "facade": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py"
+      ],
+      "exports": [
+        "ConfigurableSwitchController"
+      ],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 263,
+        "sloc": 220,
+        "comments": 2,
+        "blank": 38,
+        "function_count": 12,
+        "max_cc": 10,
+        "avg_cc": 4.67,
+        "high_cc_funcs": [
+          {
+            "name": "ConfigurableSwitchController.StateOne",
+            "complexity": 10,
+            "rank": "B",
+            "line": 180,
+            "file": "core/controllers/configurable_switch.py"
+          },
+          {
+            "name": "ConfigurableSwitchController.WriteOne",
+            "complexity": 10,
+            "rank": "B",
+            "line": 220,
+            "file": "core/controllers/configurable_switch.py"
+          }
+        ],
+        "mi": 35.65,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+        "exports": [
+          "ConfigurableSwitchController"
+        ]
+      },
+      "priority": 0.4828,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.7111,
+        "size": 0.6547,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3115
+      },
+      "context_budget_kb": 15,
+      "oversize": false,
+      "base_priority": 0.3115,
+      "scout_boost": 0.55,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "B12": 1,
+        "B10": 1
+      },
+      "rank_changed": true,
+      "rank_before": 5,
+      "rank_after": 2
+    },
+    {
+      "id": "T-core.controllers.acs_motor_controller",
+      "type": "module",
+      "primary_module": "core.controllers.acs_motor_controller",
+      "facade": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py"
+      ],
+      "exports": [
+        "ACSMotorController"
+      ],
+      "neighbors": [
+        {
+          "id": "core.device_servers.acs_logging",
+          "facade": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "log_method",
+            "log_init"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 350,
+        "sloc": 224,
+        "comments": 2,
+        "blank": 59,
+        "function_count": 15,
+        "max_cc": 15,
+        "avg_cc": 4.47,
+        "high_cc_funcs": [
+          {
+            "name": "ACSMotorController.SendToCtrl",
+            "complexity": 15,
+            "rank": "C",
+            "line": 283,
+            "file": "core/controllers/acs_motor_controller.py"
+          },
+          {
+            "name": "ACSMotorController.GetAxisPar",
+            "complexity": 12,
+            "rank": "C",
+            "line": 250,
+            "file": "core/controllers/acs_motor_controller.py"
+          },
+          {
+            "name": "ACSMotorController.StateOne",
+            "complexity": 10,
+            "rank": "B",
+            "line": 132,
+            "file": "core/controllers/acs_motor_controller.py"
+          }
+        ],
+        "mi": 46.5,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 1,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 1,
+        "role": "entry",
+        "facade": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+        "exports": [
+          "ACSMotorController"
+        ]
+      },
+      "priority": 0.3744,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.9038,
+        "size": 0.6881,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3744
+      },
+      "context_budget_kb": 19,
+      "oversize": false,
+      "base_priority": 0.3744,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 2,
+      "rank_after": 3
+    },
+    {
+      "id": "T-core.controllers.configurable_controller",
+      "type": "module",
+      "primary_module": "core.controllers.configurable_controller",
+      "facade": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py"
+      ],
+      "exports": [
+        "ConfigurableController"
+      ],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 510,
+        "sloc": 442,
+        "comments": 6,
+        "blank": 53,
+        "function_count": 18,
+        "max_cc": 16,
+        "avg_cc": 4.67,
+        "high_cc_funcs": [
+          {
+            "name": "ConfigurableController.StateOne",
+            "complexity": 16,
+            "rank": "C",
+            "line": 314,
+            "file": "core/controllers/configurable_controller.py"
+          }
+        ],
+        "mi": 28.01,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+        "exports": [
+          "ConfigurableController"
+        ]
+      },
+      "priority": 0.3532,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.8111,
+        "size": 0.7322,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3532
+      },
+      "context_budget_kb": 24,
+      "oversize": false,
+      "base_priority": 0.3532,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 3,
+      "rank_after": 4
+    },
+    {
+      "id": "T-core.orchestration.config",
+      "type": "module",
+      "primary_module": "core.orchestration.config",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/config.py"
+      ],
+      "exports": [
+        "StationConfig"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "TangoHealthCheck",
+            "StationConfig",
+            "Station",
+            "Service"
+          ]
+        },
+        {
+          "id": "core.orchestration.station",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "StationConfig",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 55,
+        "sloc": 39,
+        "comments": 0,
+        "blank": 9,
+        "function_count": 8,
+        "max_cc": 3,
+        "avg_cc": 1.75,
+        "high_cc_funcs": [],
+        "mi": 52.72,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 2,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 3,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+        "exports": [
+          "StationConfig"
+        ]
+      },
+      "priority": 0.3329,
+      "priority_breakdown": {
+        "centrality": 0.3333,
+        "complexity": 0.1958,
+        "size": 0.4726,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2296
+      },
+      "context_budget_kb": 7,
+      "oversize": false,
+      "base_priority": 0.2296,
+      "scout_boost": 0.45,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "A4": 1,
+        "B11": 1
+      },
+      "rank_changed": true,
+      "rank_before": 6,
+      "rank_after": 5
+    },
+    {
+      "id": "T-core.orchestration.health_check",
+      "type": "module",
+      "primary_module": "core.orchestration.health_check",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/health_check.py"
+      ],
+      "exports": [
+        "wait_for",
+        "TangoHealthCheck",
+        "TCPHealthCheck",
+        "EPICSHealthCheck"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration.manager",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "wait_for",
+            "ProcessOrchestrator"
+          ]
+        },
+        {
+          "id": "core.orchestration",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "TangoHealthCheck",
+            "StationConfig",
+            "Station",
+            "Service"
+          ]
+        },
+        {
+          "id": "core.orchestration.station",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ProcessOrchestrator",
+            "StationConfig",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 139,
+        "sloc": 106,
+        "comments": 4,
+        "blank": 19,
+        "function_count": 13,
+        "max_cc": 5,
+        "avg_cc": 2.08,
+        "high_cc_funcs": [],
+        "mi": 53.61,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 3,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 4,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+        "exports": [
+          "wait_for",
+          "TangoHealthCheck",
+          "TCPHealthCheck",
+          "EPICSHealthCheck"
+        ]
+      },
+      "priority": 0.3188,
+      "priority_breakdown": {
+        "centrality": 0.5,
+        "complexity": 0.2725,
+        "size": 0.5802,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3188
+      },
+      "context_budget_kb": 11,
+      "oversize": false,
+      "base_priority": 0.3188,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 4,
+      "rank_after": 6
+    },
+    {
+      "id": "T-core.device_servers.acs_logging",
+      "type": "module",
+      "primary_module": "core.device_servers.acs_logging",
+      "facade": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py"
+      ],
+      "exports": [
+        "log_method",
+        "log_init"
+      ],
+      "neighbors": [
+        {
+          "id": "core.controllers.acs_motor_controller",
+          "facade": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ACSMotorController"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 134,
+        "sloc": 70,
+        "comments": 21,
+        "blank": 26,
+        "function_count": 2,
+        "max_cc": 2,
+        "avg_cc": 1.5,
+        "high_cc_funcs": [],
+        "mi": 75.16,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 1,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+        "exports": [
+          "log_method",
+          "log_init"
+        ]
+      },
+      "priority": 0.3003,
+      "priority_breakdown": {
+        "centrality": 0.1667,
+        "complexity": 0.1519,
+        "size": 0.5759,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.182
+      },
+      "context_budget_kb": 10,
+      "oversize": false,
+      "base_priority": 0.182,
+      "scout_boost": 0.65,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "B15": 1,
+        "B21": 1
+      },
+      "rank_changed": false,
+      "rank_before": 7,
+      "rank_after": 7
+    },
+    {
+      "id": "T-core.orchestration.emulator_dashboard",
+      "type": "module",
+      "primary_module": "core.orchestration.emulator_dashboard",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py"
+      ],
+      "exports": [
+        "main"
+      ],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 68,
+        "sloc": 39,
+        "comments": 4,
+        "blank": 14,
+        "function_count": 1,
+        "max_cc": 3,
+        "avg_cc": 3,
+        "high_cc_funcs": [],
+        "mi": 85.11,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+        "exports": [
+          "main"
+        ]
+      },
+      "priority": 0.2597,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.2761,
+        "size": 0.4971,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1574
+      },
+      "context_budget_kb": 7,
+      "oversize": false,
+      "base_priority": 0.1574,
+      "scout_boost": 0.65,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "B21": 1,
+        "B15": 1
+      },
+      "rank_changed": true,
+      "rank_before": 9,
+      "rank_after": 8
+    },
+    {
+      "id": "T-core.orchestration.cli",
+      "type": "module",
+      "primary_module": "core.orchestration.cli",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/cli.py"
+      ],
+      "exports": [
+        "Station",
+        "setup_logging",
+        "StationCLI",
+        "main"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration.station",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "ProcessOrchestrator",
+            "StationConfig",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 64,
+        "sloc": 50,
+        "comments": 0,
+        "blank": 14,
+        "function_count": 7,
+        "max_cc": 7,
+        "avg_cc": 2,
+        "high_cc_funcs": [],
+        "mi": 50.75,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 1,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 4,
+        "role": "entry",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+        "exports": [
+          "Station",
+          "setup_logging",
+          "StationCLI",
+          "main"
+        ]
+      },
+      "priority": 0.2215,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.3229,
+        "size": 0.4901,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1704
+      },
+      "context_budget_kb": 7,
+      "oversize": false,
+      "base_priority": 0.1704,
+      "scout_boost": 0.3,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "B21": 2
+      },
+      "rank_changed": true,
+      "rank_before": 8,
+      "rank_after": 9
+    },
+    {
+      "id": "T-core.device_servers.acs_motor_mock",
+      "type": "module",
+      "primary_module": "core.device_servers.acs_motor_mock",
+      "facade": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py"
+      ],
+      "exports": [
+        "ACSController",
+        "ACSMotor"
+      ],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 437,
+        "sloc": 272,
+        "comments": 31,
+        "blank": 83,
+        "function_count": 42,
+        "max_cc": 3,
+        "avg_cc": 1.21,
+        "high_cc_funcs": [],
+        "mi": 44.96,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+        "exports": [
+          "ACSController",
+          "ACSMotor"
+        ]
+      },
+      "priority": 0.2176,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.1611,
+        "size": 0.7141,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1554
+      },
+      "context_budget_kb": 21,
+      "oversize": false,
+      "base_priority": 0.1554,
+      "scout_boost": 0.4,
+      "scout_observations_count": 2,
+      "scout_boost_breakdown": {
+        "A3": 1,
+        "A7": 1
+      },
+      "rank_changed": false,
+      "rank_before": 10,
+      "rank_after": 10
+    },
+    {
+      "id": "T-core.macros.saxs_motion",
+      "type": "module",
+      "primary_module": "core.macros.saxs_motion",
+      "facade": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/macros/saxs_motion.py"
+      ],
+      "exports": [
+        "home"
+      ],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 47,
+        "sloc": 23,
+        "comments": 6,
+        "blank": 12,
+        "function_count": 2,
+        "max_cc": 2,
+        "avg_cc": 1.5,
+        "high_cc_funcs": [],
+        "mi": 88.39,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+        "exports": [
+          "home"
+        ]
+      },
+      "priority": 0.1138,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.1519,
+        "size": 0.4545,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1138
+      },
+      "context_budget_kb": 6,
+      "oversize": false,
+      "base_priority": 0.1138,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 11,
+      "rank_after": 11
+    },
+    {
+      "id": "T-core.controllers",
+      "type": "module",
+      "primary_module": "core.controllers",
+      "facade": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/controllers/__init__.py"
+      ],
+      "exports": [],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 12,
+        "sloc": 8,
+        "comments": 2,
+        "blank": 2,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+        "exports": []
+      },
+      "priority": 0.0452,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0.3011,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.0452
+      },
+      "context_budget_kb": 4,
+      "oversize": false,
+      "base_priority": 0.0452,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 12,
+      "rank_after": 12
+    },
+    {
+      "id": "T-core.device_servers",
+      "type": "module",
+      "primary_module": "core.device_servers",
+      "facade": "playground/ksrs_saxs_copy/core/device_servers/__init__.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/device_servers/__init__.py"
+      ],
+      "exports": [],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 11,
+        "sloc": 7,
+        "comments": 2,
+        "blank": 2,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/device_servers/__init__.py",
+        "exports": []
+      },
+      "priority": 0.0438,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0.2918,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.0438
+      },
+      "context_budget_kb": 4,
+      "oversize": false,
+      "base_priority": 0.0438,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 13,
+      "rank_after": 13
+    },
+    {
+      "id": "T-core.orchestration",
+      "type": "module",
+      "primary_module": "core.orchestration",
+      "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/orchestration/__init__.py"
+      ],
+      "exports": [
+        "ProcessOrchestrator",
+        "TangoHealthCheck",
+        "StationConfig",
+        "Station",
+        "Service"
+      ],
+      "neighbors": [
+        {
+          "id": "core.orchestration.config",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "StationConfig"
+          ]
+        },
+        {
+          "id": "core.orchestration.health_check",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "wait_for",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        },
+        {
+          "id": "core.orchestration.manager",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "wait_for",
+            "ProcessOrchestrator"
+          ]
+        },
+        {
+          "id": "core.orchestration.station",
+          "facade": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "ProcessOrchestrator",
+            "StationConfig",
+            "TangoHealthCheck",
+            "TCPHealthCheck",
+            "EPICSHealthCheck"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 7,
+        "sloc": 5,
+        "comments": 0,
+        "blank": 2,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 4,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 4,
+        "role": "entry",
+        "facade": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+        "exports": [
+          "ProcessOrchestrator",
+          "TangoHealthCheck",
+          "StationConfig",
+          "Station",
+          "Service"
+        ]
+      },
+      "priority": 0.0421,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0.2441,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.0366
+      },
+      "context_budget_kb": 6,
+      "oversize": false,
+      "base_priority": 0.0366,
+      "scout_boost": 0.15,
+      "scout_observations_count": 1,
+      "scout_boost_breakdown": {
+        "B21": 1
+      },
+      "rank_changed": false,
+      "rank_before": 14,
+      "rank_after": 14
+    },
+    {
+      "id": "T-core",
+      "type": "module",
+      "primary_module": "core",
+      "facade": "playground/ksrs_saxs_copy/core/__init__.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/__init__.py"
+      ],
+      "exports": [],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 1,
+        "sloc": 0,
+        "comments": 1,
+        "blank": 0,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/__init__.py",
+        "exports": []
+      },
+      "priority": 0.014,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0.0814,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.0122
+      },
+      "context_budget_kb": 4,
+      "oversize": false,
+      "base_priority": 0.0122,
+      "scout_boost": 0.15,
+      "scout_observations_count": 1,
+      "scout_boost_breakdown": {
+        "A4": 1
+      },
+      "rank_changed": false,
+      "rank_before": 15,
+      "rank_after": 15
+    },
+    {
+      "id": "T-core.macros",
+      "type": "module",
+      "primary_module": "core.macros",
+      "facade": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "files_to_read": [
+        "playground/ksrs_saxs_copy/core/macros/__init__.py"
+      ],
+      "exports": [],
+      "neighbors": [],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 0,
+        "sloc": 0,
+        "comments": 0,
+        "blank": 0,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 0,
+        "role": "isolated",
+        "facade": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+        "exports": []
+      },
+      "priority": 0,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0
+      },
+      "context_budget_kb": 4,
+      "oversize": false,
+      "base_priority": 0,
+      "scout_boost": 0.15,
+      "scout_observations_count": 1,
+      "scout_boost_breakdown": {
+        "A4": 1
+      },
+      "rank_changed": false,
+      "rank_before": 16,
+      "rank_after": 16
+    }
+  ],
+  "rescore": {
+    "schema_version": 1,
+    "run_id": "task_20260507_0055",
+    "config": {
+      "schema_version": 1,
+      "smell_weights": {
+        "B14": 0.5,
+        "B15": 0.5,
+        "B16": 0.4,
+        "B9": 0.3,
+        "B11": 0.3,
+        "B12": 0.3,
+        "B22": 0.3,
+        "B1": 0.25,
+        "B2": 0.25,
+        "B3": 0.25,
+        "B10": 0.25,
+        "B7": 0.2,
+        "B8": 0.2,
+        "B19": 0.2,
+        "B23": 0.2,
+        "B24": 0.2,
+        "A1": 0.2,
+        "A3": 0.2,
+        "A5": 0.2,
+        "A7": 0.2,
+        "A8": 0.2,
+        "A2": 0.15,
+        "A4": 0.15,
+        "A6": 0.15,
+        "B4": 0.15,
+        "B5": 0.15,
+        "B21": 0.15,
+        "B6": 0.1,
+        "B13": 0.1,
+        "B17": 0.1,
+        "B18": 0.1,
+        "B20": 0.05
+      },
+      "default_weight": 0.1,
+      "max_boost": 1,
+      "mode": "multiplicative",
+      "_doc": "Post-scout rescoring weights. After planner-scout enriches each brief with scout_observations, the rescore_tasks tool walks every task and computes scout_boost = sum(smell_weights[hit.smell_hint]) saturated at max_boost. final_priority = base_priority * (1 + scout_boost) for mode=multiplicative, base_priority + scout_boost for mode=additive. Override any field; missing fields fall back to baked-in defaults inside lib/rescore.ts.",
+      "_doc_default_weight": "Used when an observation has no smell_hint or its smell_hint is not in the table above. Keeps open-vocabulary kinds from being free.",
+      "_doc_max_boost": "Per-task ceiling on summed boost. With max_boost=1.0 in multiplicative mode, a task can at most double its base_priority. Lower this if you want centrality to dominate; raise it (e.g. 2.0) if scout findings should dwarf base ranking.",
+      "_doc_mode": "'multiplicative' multiplies base_priority by (1 + boost) — proportional bumps, hub modules still win on ties. 'additive' adds boost to base_priority — equal absolute bumps for everyone, useful when base_priority is already very small."
+    },
+    "stats": {
+      "rescored_tasks": 17,
+      "skipped_no_brief": 0,
+      "boost_saturated": 0,
+      "rank_changes": 7,
+      "moved_into_top10": [],
+      "moved_out_of_top10": []
+    }
+  }
+}

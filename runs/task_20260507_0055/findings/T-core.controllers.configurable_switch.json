@@ -1,0 +1,137 @@
+{
+  "task_id": "T-core.controllers.configurable_switch",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This module implements a configurable Sardana I/O controller for switches/shutters with hardware abstraction via Tango devices. It provides flexible configuration for device patterns, attribute names, and value mappings. The brief flagged 6 broad/bare exception handlers (B4), a __init__ exception pattern (B12), and potential mutable class attributes (B10). As a hardware controller, error handling robustness is critical. The module is isolated in the graph, suggesting it may be a plugin loaded dynamically by the Sardana framework.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The bare 'except:' at line 161 swallows KeyboardInterrupt/SystemExit and should be narrowed.",
+      "source": "brief.structural_observations[1]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 161 in AddDevice catches any exception from string formatting 'pattern % axis' and falls back to using pattern as-is, which could swallow KeyboardInterrupt."
+    },
+    {
+      "id": "H2",
+      "statement": "The 5 'except Exception as e:' handlers are overly broad for a hardware controller and should catch more specific exceptions.",
+      "source": "brief.structural_observations[0,2,3,4,5]",
+      "outcome": "confirmed",
+      "evidence_note": "Handlers at lines 121, 170, 198, 216, 246 catch Exception but should catch specific hardware exceptions like tango.DevFailed, KeyError, AttributeError."
+    },
+    {
+      "id": "H3",
+      "statement": "The __init__ exception handler catches Exception and re-raises, which may need resource cleanup.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "refuted",
+      "evidence_note": "__init__ only initializes empty dicts and parses config values; no external resources need cleanup before re-raising."
+    },
+    {
+      "id": "H4",
+      "statement": "Class-level dictionaries ctrl_properties and axis_attributes are mutable class attributes that could be shared across instances if modified.",
+      "source": "brief.scout_observations[1]",
+      "outcome": "refuted",
+      "evidence_note": "Both dictionaries are only read (via self.ctrl_properties/self.axis_attributes), never modified; they appear to be read-only configuration templates."
+    },
+    {
+      "id": "H5",
+      "statement": "StateOne and WriteOne methods with CC=10 are Long Methods that handle too many responsibilities.",
+      "source": "task.signals.high_cc_funcs",
+      "outcome": "confirmed",
+      "evidence_note": "StateOne (22 lines, CC=10) and WriteOne (30 lines, CC=10) handle device lookup, configuration resolution, value mapping, and error handling - multiple concerns."
+    },
+    {
+      "id": "H6",
+      "statement": "The isolated module status suggests this controller may be unused or imported dynamically, indicating architectural issues.",
+      "source": "brief.graph_observations[0]",
+      "outcome": "inconclusive",
+      "evidence_note": "Isolation could be normal for Sardana plugin architecture, but cannot verify loading mechanism without broader context."
+    },
+    {
+      "id": "H7",
+      "statement": "Fallback logic when Sardana is not installed creates dummy classes that might cause runtime errors.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 193, 195, 197, 200 reference State.On/Off/Fault without HAS_SARDANA check in same expression, causing AttributeError if Sardana not installed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "title": "ConfigurableSwitchController.AddDevice uses bare except: that swallows KeyboardInterrupt",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [[161, 161]],
+      "symbol": "ConfigurableSwitchController.AddDevice",
+      "evidence_bullets": [
+        "Line 161: 'except:' catches any exception from string formatting 'pattern % axis'",
+        "Bare except swallows KeyboardInterrupt and SystemExit (B4)",
+        "Should catch specific exceptions like ValueError, TypeError for string formatting"
+      ],
+      "consequence": "If user presses Ctrl+C during device addition, the interrupt will be swallowed and the code will continue with fallback logic instead of terminating.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "ConfigurableSwitchController has 5 overly broad 'except Exception' handlers for hardware operations",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [[121, 123], [170, 172], [198, 200], [216, 218], [246, 248]],
+      "symbol": "ConfigurableSwitchController.__init__, .AddDevice, .StateOne, .ReadOne, .WriteOne",
+      "evidence_bullets": [
+        "Lines 121-123: __init__ catches Exception and re-raises after logging",
+        "Lines 170-172: AddDevice catches Exception and re-raises",
+        "Lines 198-200: StateOne catches Exception and returns fault state",
+        "Lines 216-218: ReadOne catches Exception and returns 0.0",
+        "Lines 246-248: WriteOne catches Exception and re-raises",
+        "Hardware controllers should catch specific exceptions like tango.DevFailed, KeyError, AttributeError"
+      ],
+      "consequence": "Unrelated exceptions (KeyboardInterrupt, MemoryError, etc.) will be caught and handled as hardware errors, masking real bugs and preventing proper termination.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "ConfigurableSwitchController.StateOne and WriteOne are Long Methods with high cyclomatic complexity (CC=10)",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [[180, 201], [220, 249]],
+      "symbol": "ConfigurableSwitchController.StateOne, ConfigurableSwitchController.WriteOne",
+      "evidence_bullets": [
+        "StateOne: 22 lines, CC=10 (from signals.high_cc_funcs)",
+        "WriteOne: 30 lines, CC=10 (from signals.high_cc_funcs)",
+        "Both methods handle multiple concerns: device lookup, configuration resolution, value mapping, error handling",
+        "Average CC for module is 4.67, these are >2x average"
+      ],
+      "consequence": "High complexity makes methods hard to test and maintain; errors in state mapping or configuration resolution are more likely and harder to debug.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    },
+    {
+      "id": "F4",
+      "category": "conditional-import-fallback",
+      "smell_hint": null,
+      "title": "Sardana fallback logic causes AttributeError when referencing State without HAS_SARDANA check",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [[193, 193], [195, 195], [197, 197], [200, 200]],
+      "symbol": "ConfigurableSwitchController.StateOne",
+      "evidence_bullets": [
+        "Lines 193, 195, 197, 200 reference State.On, State.Off, State.Fault",
+        "When Sardana not installed, State = object (line 13)",
+        "object.On/Off/Fault causes AttributeError at runtime",
+        "Conditional 'if HAS_SARDANA' check exists but not applied to these expressions"
+      ],
+      "consequence": "If Sardana is not installed (development/test mode), StateOne will raise AttributeError instead of returning proper state, breaking the controller.",
+      "initial_severity": "high",
+      "confidence": "high",
+      "hypothesis_ids": ["H7"]
+    }
+  ],
+  "summary_note": "Found 4 issues: bare except, broad exception handlers, long methods with high complexity, and conditional import fallback bug. Hardware controller needs more robust error handling."
+}

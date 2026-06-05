@@ -1,0 +1,56 @@
+{
+  "task_id": "T-flask.wrappers",
+  "task_type": "module",
+  "module": "flask.wrappers",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/wrappers.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\()",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.wrappers is a hub module containing Flask's Request and Response wrapper classes that extend Werkzeug's base classes. As a thin wrapper layer, it adds Flask-specific attributes like url_rule and view_args but delegates most functionality to the parent Werkzeug classes. The scout found no suspicious patterns in 7 grep queries covering exception safety (B12), feature envy (A5), mutable class attributes (B10), asymmetric dunders (B19), unbounded caching (B24), hardcoded secrets (B15), or logging mistakes (B21). This suggests the module is relatively clean and focused on its wrapper role.",
+  "open_questions": [
+    "The Request class has _max_content_length, _max_form_memory_size, _max_form_parts instance attributes that shadow parent properties — does this override pattern introduce any subtle bugs in request lifecycle management?",
+    "The json_module attribute is set to the flask.json module — is this coupling to Flask's JSON implementation necessary or could it be made configurable for different serialization needs?",
+    "Request.max_content_length property checks 'if not current_app' — what edge cases exist when this runs outside an application context, and how does it interact with Werkzeug's default behavior?"
+  ]
+}

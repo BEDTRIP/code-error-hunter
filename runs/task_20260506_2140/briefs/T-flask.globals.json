@@ -1,0 +1,33 @@
+{
+  "task_id": "T-flask.globals",
+  "task_type": "module",
+  "module": "flask.globals",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/globals.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "high_in_degree",
+      "value": 12,
+      "comparison": "> p95 (~9)",
+      "note": "Many modules import from this one. Changes have wide blast radius — watch for Large Class / God Object."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.2419,
+      "comparison": "> p90 (~0.1289)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [],
+  "investigation_brief": "flask.globals provides thread-local storage for Flask's request and application context using the global pattern (g, request, session, current_app). According to project_map, it's the central hub of the dependency graph with the highest betweenness centrality (0.2419) and in-degree (12 imports). The module has no metric or structural observations, suggesting it's small (56 SLOC) and syntactically clean. However, its architectural position as a dependency hub makes it critical to examine for God Object patterns and shared mutable state risks. The searcher should focus on understanding how this global state is managed and whether it creates tight coupling across the framework. Don't look for code smells in the implementation itself; instead examine its role as a coordination point.",
+  "open_questions": [
+    "Does flask.globals act as a God Object by centralizing too much thread-local state (g, request, session, current_app) that should be distributed?",
+    "Given its high in-degree (12 imports) and betweenness centrality (0.2419), what specific dependencies create this hub position, and are they all necessary?",
+    "Are there any race condition risks in the thread-local storage implementation when used in concurrent environments?",
+    "Does the global pattern in flask.globals create tight coupling that makes testing and mocking difficult for dependent modules?",
+    "Is the module's small size (56 SLOC) appropriate for its central architectural role, or should it delegate responsibilities to other modules?"
+  ]
+}

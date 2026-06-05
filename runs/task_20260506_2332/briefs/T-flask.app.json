@@ -1,0 +1,178 @@
+{
+  "task_id": "T-flask.app",
+  "task_type": "module",
+  "module": "flask.app",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/app.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1625,
+      "comparison": "> p90 (~682)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 16,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 4,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 16,
+      "comparison": "Flask.make_response @ src/flask/app.py:1224",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [
+    {
+      "kind": "high_out_degree",
+      "value": 11,
+      "comparison": "> p90 (~7)",
+      "note": "Module reaches into many other modules. Worth checking Dispersed Coupling / Feature Envy."
+    },
+    {
+      "kind": "high_betweenness",
+      "value": 0.2318,
+      "comparison": "> p90 (~0.1289)",
+      "note": "Module sits on many shortest paths — central in the dependency flow."
+    }
+  ],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1017,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1045,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1598,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "bare_except",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1601,
+      "snippet": "except:",
+      "note": "Bare except — swallows KeyboardInterrupt/SystemExit. See B4."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 310,
+      "snippet": "def __init__(",
+      "note": "12 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 632,
+      "snippet": "def run(",
+      "note": "7 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 1102,
+      "snippet": "def url_for(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "large_class_candidate",
+      "smell_hint": "A3",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 109,
+      "snippet": "class Flask(App):",
+      "note": "Flask class spans 1625 lines with 39 methods — exceeds typical class size thresholds. Consider decomposition into mixins or helper classes."
+    },
+    {
+      "kind": "resource_leak_candidate",
+      "smell_hint": "B11",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 443,
+      "snippet": "return open(path, mode)  # pyright: ignore",
+      "note": "open_resource() returns raw file handle without with statement — caller must close, risk of leak if exception occurs before close()."
+    },
+    {
+      "kind": "resource_leak_candidate",
+      "smell_hint": "B11",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 465,
+      "snippet": "return open(path, mode)",
+      "note": "open_instance_resource() similarly returns raw file handle — same resource leak risk pattern as open_resource()."
+    },
+    {
+      "kind": "typed_api_interface",
+      "smell_hint": "B7/B8",
+      "file": "playground/flask/src/flask/app.py",
+      "line": 73,
+      "snippet": "def _make_timedelta(value: timedelta | int | None) -> timedelta | None:",
+      "note": "25 functions with return type annotations — verify consistency between declared types and actual returns, especially for union types."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A3",
+      "pattern": "^class\\\\s+\\\\w+",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "\\\\.\\\\w+\\\\.\\\\w+\\\\.\\\\w+",
+      "hits": 3
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\\\s\\\\S]*?\\\\n\\\\s+\\\\w+\\\\s*=\\\\s*(\\\\[\\\\]|\\\\{\\\\}|set\\\\(\\\\))",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\\\([\\\\s\\\\S]*?\\\\braise\\\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\\\(\\\\)",
+      "hits": 4
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\\\bprint\\\\(\\\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B7/B8",
+      "pattern": "def \\\\w+\\\\(.*\\\\)\\\\s*->\\\\s*(\\\\w+)",
+      "hits": 25
+    }
+  ],
+  "investigation_brief": "flask.app is the central hub of the Flask framework, implementing the main Flask class with 1625 LOC and high complexity (max CC=16). The module exhibits hub characteristics with high out-degree (11 imports) and betweenness centrality. Scout identified the Flask class as a Large Class candidate (A3) spanning the entire file with 39 methods. Two resource methods — open_resource() and open_instance_resource() — return raw file handles without with statements (B11 risk), placing cleanup responsibility on callers. The module has extensive type annotations (25 typed functions) requiring verification of return type consistency. While no mutable class attributes (B10) or exceptions in __init__ (B12) were found, the existing broad exception catches (B4) and long signatures (A2) from the seed warrant attention.",
+  "open_questions": [
+    "scout_observations[0] flags Flask as a Large Class (1625 lines, 39 methods) — should it be decomposed into mixins (e.g., RoutingMixin, TemplateMixin, ConfigMixin) or is this monolithic structure acceptable for a framework hub?",
+    "scout_observations[1-2] show open_resource() and open_instance_resource() returning raw file handles — do callers consistently use context managers or try/finally to close these, especially in error paths?",
+    "scout_observations[3] notes 25 functions with return type annotations — are there any type inconsistencies, particularly for union returns like `timedelta | int | None` -> `timedelta | None`?",
+    "Given the module's high out-degree (11 imports), are there Feature Envy patterns where methods belong in imported modules rather than in Flask itself?"
+  ]
+}

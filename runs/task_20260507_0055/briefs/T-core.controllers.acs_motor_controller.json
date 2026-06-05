@@ -1,0 +1,62 @@
+{
+  "task_id": "T-core.controllers.acs_motor_controller",
+  "task_type": "module",
+  "module": "core.controllers.acs_motor_controller",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_max_cc",
+      "value": 15,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 3,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 15,
+      "comparison": "ACSMotorController.SendToCtrl @ core/controllers/acs_motor_controller.py:283",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line": 146,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line": 152,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line": 188,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line": 332,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    }
+  ],
+  "investigation_brief": null,
+  "open_questions": []
+}

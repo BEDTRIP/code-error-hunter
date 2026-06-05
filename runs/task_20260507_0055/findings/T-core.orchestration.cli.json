@@ -1,0 +1,136 @@
+{
+  "task_id": "T-core.orchestration.cli",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This module implements a CLI interface for station orchestration using argparse with start, stop, and status commands. It depends on core.orchestration.station.Station class. The brief flagged print statements (B21) as potential logging inconsistencies. The code sets up logging but uses print() for user feedback. The CLI lacks error handling for station startup failures and uses a fragile default config path relative to CWD. Focus is on CLI-specific issues: user feedback vs logging, error handling, and config path robustness.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "The print statements at lines 25 and 56 (B21) should use the configured logger instead of print() for consistency with the logging setup.",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Module defines logger at line 8 and configures logging in setup_logging(), but uses print() for user feedback messages at lines 25 and 56."
+    },
+    {
+      "id": "H2",
+      "statement": "The CLI lacks proper error handling for station startup failures - if cl.start() raises an exception, the CLI crashes without informative error messages or proper exit codes.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "main() calls cl.start() inside try block that only catches KeyboardInterrupt; Station.start() can raise ValueError, FileNotFoundError, or other exceptions from subprocess calls."
+    },
+    {
+      "id": "H3",
+      "statement": "The default config path 'core/orchestration/station_config.yml' is fragile - it's relative to CWD, not to the script location.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Default config path at line 34 is relative string; if CLI run from outside project root, StationConfig will raise FileNotFoundError."
+    },
+    {
+      "id": "H4",
+      "statement": "The while True: time.sleep(1) loop in main() for the start command is a simplistic keep-alive that blocks the thread.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 53-54 implement infinite sleep loop; KeyboardInterrupt triggers shutdown message. Acceptable for simple CLI but could use signal handlers."
+    },
+    {
+      "id": "H5",
+      "statement": "The CLI doesn't validate the config file exists before passing it to Station.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "No validation of config path argument; StationConfig.reload() raises FileNotFoundError if file missing."
+    },
+    {
+      "id": "H6",
+      "statement": "The StationCLI class is thin - it just delegates to Station, potentially a Data Class (A4) or Feature Envy (A5).",
+      "source": "self",
+      "outcome": "inconclusive",
+      "evidence_note": "StationCLI has 3 methods: start() delegates, stop() adds print then delegates, status() delegates. Thin but has minor logic."
+    },
+    {
+      "id": "H7",
+      "statement": "The CLI uses atexit registration in Station.__init__ but doesn't expose a way to disable it.",
+      "source": "self",
+      "outcome": "refuted",
+      "evidence_note": "atexit.register is in Station class (line 33), not CLI module; out of scope for CLI-specific findings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "title": "CLI uses print statements instead of configured logger",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [[25, 25], [56, 56]],
+      "symbol": "StationCLI.stop, main",
+      "evidence_bullets": [
+        "Module configures logging via setup_logging() and defines logger = logging.getLogger(__name__)",
+        "StationCLI.stop() uses print('Stopping station...') at line 25",
+        "main() uses print('\\nShutting down station...') at line 56 on KeyboardInterrupt",
+        "These are user feedback messages but inconsistency with logging setup"
+      ],
+      "consequence": "Inconsistent logging approach: some messages go to stdout via print, others to logger. Makes log aggregation and filtering harder, loses timestamps and structured format from logging config.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "missing-error-handling",
+      "smell_hint": null,
+      "title": "CLI lacks error handling for station startup failures",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [[50, 57]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "main() calls cl.start() at line 52 inside try block",
+        "try block only catches KeyboardInterrupt at line 55",
+        "Station.start() can raise ValueError (service not found), FileNotFoundError (config missing), subprocess errors",
+        "No handling for these exceptions - CLI crashes with traceback"
+      ],
+      "consequence": "User gets Python traceback instead of informative error message. Exit code is non-zero (Python default) but message is developer-oriented. CLI should catch exceptions and print user-friendly errors with appropriate exit codes.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "fragile-config-path",
+      "smell_hint": null,
+      "title": "Default config path is fragile relative to CWD",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [[34, 35], [48, 48]],
+      "symbol": "main, StationCLI.__init__",
+      "evidence_bullets": [
+        "Default config path is 'core/orchestration/station_config.yml' at line 34",
+        "Path is relative to current working directory, not script location",
+        "StationConfig.resolve() makes it absolute but still depends on CWD",
+        "No validation that config file exists before passing to Station"
+      ],
+      "consequence": "CLI fails with FileNotFoundError if run from wrong directory. User must specify --config or cd to correct location. Better default: find config relative to script or project root, or require explicit path.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3", "H5"]
+    },
+    {
+      "id": "F4",
+      "category": "simplistic-keep-alive",
+      "smell_hint": null,
+      "title": "Simplistic infinite sleep loop for start command",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [[53, 57]],
+      "symbol": "main",
+      "evidence_bullets": [
+        "start command uses while True: time.sleep(1) at lines 53-54",
+        "Only KeyboardInterrupt breaks the loop",
+        "No handling for other signals (SIGTERM, SIGHUP)",
+        "Blocks main thread indefinitely"
+      ],
+      "consequence": "CLI cannot respond to termination signals other than Ctrl+C. In containerized environments (Docker, Kubernetes), SIGTERM won't trigger graceful shutdown. Service manager may force-kill after timeout.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    }
+  ],
+  "summary_note": "CLI module has basic functionality but lacks robustness: print vs logging inconsistency, missing error handling, fragile config paths, and simplistic keep-alive. Issues are medium-low severity but affect user experience and operational reliability."
+}

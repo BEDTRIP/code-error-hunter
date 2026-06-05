@@ -1,0 +1,46 @@
+{
+  "task_id": "T-flask.ctx",
+  "task_type": "module",
+  "module": "flask.ctx",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/ctx.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [],
+  "scout_queries": [
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "\\bprint\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "logger\\.\\w+\\(str\\(",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.ctx is a hub module managing Flask's request and application context system, providing AppContext and RequestContext classes that handle lifecycle and thread-local state. According to the project map, it has 29 functions with max CC=7, suggesting moderate complexity. The scout ran 5 queries covering feature envy (A5), exceptions in __init__ (B12), unbounded caching (B24), and logging mistakes (B21), finding no hits. This indicates the context management code avoids deep attribute chains and focuses on state propagation without obvious resource or logging issues, though the hub role suggests it's central to Flask's architecture.",
+  "open_questions": [
+    "As a hub module with high betweenness in the dependency graph, what specific coupling patterns make flask.ctx a bottleneck, and are there opportunities to reduce its fan-in/fan-out?",
+    "The context system uses thread-local storage — are there any subtle race conditions or context leakage issues when using green threads, async frameworks, or process pools?",
+    "The module implements copy_current_request_context and after_this_request decorators — do these context copying mechanisms handle all edge cases for deferred execution and callback ordering?"
+  ]
+}

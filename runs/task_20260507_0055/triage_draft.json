@@ -1,0 +1,3044 @@
+{
+  "schema_version": 2,
+  "run_id": "task_20260507_0055",
+  "source_artifacts": {
+    "module_graph": "module_graph.json",
+    "tasks": "tasks.json",
+    "findings_dir": "findings/"
+  },
+  "config": {
+    "schema_version": 2,
+    "dedup": {
+      "line_window": 5,
+      "fuzzy_threshold": 0.7,
+      "fuzzy_weights": {
+        "category": 0.4,
+        "file": 0.3,
+        "lines": 0.3
+      },
+      "_doc": "Single dedup strategy for every category. Two findings in the same file with the same category, the same symbol, and line ranges that round into the same line_window are exact duplicates. Fuzzy dedup runs after that, pair-wise within the same category, using line-overlap Jaccard."
+    },
+    "severity_escalation": {
+      "blast_thresholds": {
+        "low_to_medium": 0.7,
+        "medium_to_high": 0.85,
+        "high_to_critical": 0.95
+      },
+      "_doc": "The searcher provides initial_severity per finding. Triage may bump it AT MOST ONE LEVEL per finding, regardless of blast — even at blast=1.0 a `low` finding only becomes `medium`. Critical never escalates. Thresholds are intentionally tight so that escalation only fires for the truly hot modules: low→medium needs blast >= 0.7, medium→high needs blast >= 0.85, high→critical needs blast >= 0.95. This respects the searcher's own assessment instead of overriding it."
+    },
+    "cross_module_clusters": {
+      "min_modules": 3,
+      "_doc": "Auto-cluster: any open-vocabulary category that appears in >= min_modules distinct modules surfaces as one architectural finding A-NN. No category whitelist — the searcher's vocabulary drives clustering."
+    },
+    "scoring": {
+      "severity_weights": {
+        "critical": 1,
+        "high": 0.8,
+        "medium": 0.5,
+        "low": 0.25
+      },
+      "confidence_weights": {
+        "high": 1,
+        "medium": 0.7,
+        "low": 0.4
+      },
+      "weights": {
+        "severity": 0.7,
+        "blast": 0.1,
+        "confidence": 0.2
+      },
+      "arch_bonus": 1.5,
+      "blast_source": "betweenness",
+      "_doc": "final_score = arch_bonus * (severity * w_severity + blast * w_blast + confidence * w_confidence). Weights add to 1. severity dominates because triage already escalates it via blast; blast contributes a small tie-break bonus.",
+      "_doc_blast_source": "Field name on metrics[m] in module_graph.json. Default is `betweenness` because it captures structural centrality (how many shortest paths cross this module) rather than popularity (`transitive_in_degree`). The latter overrates leaf data classes that everyone imports but whose bugs surface immediately at boot. Both fields are normalized to [0, 1] by dividing through the per-graph maximum. Fallback is `in_degree` if the chosen field is missing on a node."
+    },
+    "report": {
+      "top_n_executive_summary": 5,
+      "top_n_per_category": 10,
+      "include_heatmap": true,
+      "include_coverage_gaps": true,
+      "_doc": "How the triage LLM subagent shapes report.md. It does not recompute scores, only renders prose; these limits are advisory."
+    },
+    "_doc": "Triage configuration. Drives the deterministic triage_findings tool. Override any field; missing fields fall back to baked-in defaults inside triage_findings.ts. Every value here is copied into triage_draft.json for reproducibility. The searcher emits open-vocabulary categories and an initial_severity per finding; triage applies blast escalation, dedup, and cross-module clustering — it does NOT assign severity from a pattern lookup table anymore."
+  },
+  "stats": {
+    "total_input": 68,
+    "after_exact_dedup": 67,
+    "after_fuzzy_dedup": 67,
+    "architectural_clusters": 4,
+    "rejected": 0,
+    "launched_tasks": 17,
+    "by_category": {
+      "long-method": 5,
+      "feature-envy": 1,
+      "intensive-coupling": 1,
+      "bare-except": 3,
+      "platform-specific-bug": 1,
+      "inconsistent-parameter-mapping": 1,
+      "conditional-import-fallback": 1,
+      "global-state-modification": 1,
+      "inconsistent-state": 1,
+      "race-condition": 1,
+      "signal-handling-gap": 1,
+      "broad-except": 4,
+      "hardcoded-parameter-defaults": 1,
+      "broad-except-handling": 1,
+      "type-conversion-pitfall": 1,
+      "unnecessary-sys-path-manipulation": 1,
+      "hardcoded-log-path": 1,
+      "log-truncation-no-rotation": 1,
+      "large-class": 1,
+      "singleton-assumption": 1,
+      "parameter-mismatch": 1,
+      "hardcoded-movement-value": 1,
+      "blocking-wait-no-timeout": 1,
+      "missing-error-handling": 1,
+      "fragile-config-path": 1,
+      "data-class": 1,
+      "insecure-default": 1,
+      "incomplete-error-handling": 1,
+      "missing-validation": 1,
+      "hardcoded-configuration": 1,
+      "logging-mistakes": 4,
+      "inconsistent-logging-practices": 1,
+      "broad-exception": 1,
+      "long-parameter-list": 1,
+      "error-handling-gap": 1,
+      "unsafe-position-definition": 1,
+      "missing-all-export": 1,
+      "missing-module-docstring": 1,
+      "inconsistent-package-patterns": 1,
+      "runtime-configuration-immutable": 1,
+      "repetitive-methods": 1,
+      "inconsistent-package-facades": 1,
+      "scout-misclassification": 1,
+      "empty-package-init": 1,
+      "unused-module": 1,
+      "known-bug-no-workaround": 1,
+      "simplistic-keep-alive": 1,
+      "dead-code": 2,
+      "inefficient-imports": 1,
+      "exception-history-loss": 1,
+      "unused-facade": 1,
+      "configured-but-unused-logging": 1,
+      "code-smell": 1,
+      "inconsistent-formatting": 1
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 10,
+      "medium": 36,
+      "low": 21
+    },
+    "by_module_heatmap": {
+      "core.orchestration.station": 6,
+      "core.controllers.acs_motor_controller": 5,
+      "core.controllers.configurable_switch": 4,
+      "core.orchestration.health_check": 5,
+      "core.orchestration.manager": 8,
+      "core.controllers.configurable_controller": 4,
+      "core.controllers": 4,
+      "core.device_servers.acs_logging": 3,
+      "core.device_servers.acs_motor_mock": 3,
+      "core.macros": 4,
+      "core.macros.saxs_motion": 4,
+      "core.orchestration.cli": 4,
+      "core.orchestration.config": 4,
+      "core.orchestration.emulator_dashboard": 3,
+      "core.orchestration": 4,
+      "core": 2
+    }
+  },
+  "individual": [
+    {
+      "id": "I-063",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Station.start_service is overly complex (CC=18, 76 lines)",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          96,
+          171
+        ]
+      ],
+      "symbol": "Station.start_service",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "Cyclomatic complexity 18 (radon rank C)",
+        "76 lines implementing 6 distinct responsibilities: config lookup, env setup, registration/sardana special cases, health check creation, path resolution, orchestrator invocation",
+        "Method handles both service registration (lines 115-127) and regular service startup (lines 129-171)"
+      ],
+      "consequence": "High maintenance cost: changes to any service startup aspect require modifying this large method, increasing risk of regression. Hard to test individual responsibilities.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-064",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "feature-envy",
+      "smell_hint": "A5",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Station exhibits Feature Envy towards StationConfig",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          40,
+          40
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          98,
+          100
+        ],
+        [
+          103,
+          103
+        ],
+        [
+          108,
+          108
+        ],
+        [
+          203,
+          203
+        ]
+      ],
+      "symbol": "Station",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "6+ self.config.attribute accesses throughout class",
+        "Station coordinates configuration data (services lookup, env preparation, tango_host access) that might belong in StationConfig or a service factory",
+        "start_service method heavily manipulates config data rather than delegating to StationConfig"
+      ],
+      "consequence": "Tight coupling between Station and StationConfig implementation; changes to config structure require changes in Station. Violates single responsibility principle.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-065",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "intensive-coupling",
+      "smell_hint": "A7",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Station tightly coupled to tango_fixtures._db_launcher private implementation",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          59,
+          59
+        ]
+      ],
+      "symbol": "Station.cleanup",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "Line 59: 'tango_fixtures._db_launcher' accessed in cleanup patterns list",
+        "Leading underscore indicates private/internal implementation detail",
+        "Station depends on unstable API that could change without notice"
+      ],
+      "consequence": "If tango_fixtures module changes its internal implementation, Station.cleanup will break silently or fail to clean up properly.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-066",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Broad except Exception in cleanup swallows important exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          84,
+          85
+        ]
+      ],
+      "symbol": "Station.cleanup",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "Line 84: except Exception as e: catches all exceptions during subprocess.run",
+        "Could swallow KeyboardInterrupt, SystemExit, or other important signals",
+        "Only logs at debug level, potentially hiding failures"
+      ],
+      "consequence": "Important exceptions like KeyboardInterrupt may be swallowed during cleanup, preventing proper shutdown. Debug-level logging may hide real errors in production.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-067",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F5"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "platform-specific-bug",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "high",
+      "severity_escalated": true,
+      "title": "Platform-specific cleanup logic incorrectly implemented",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          77,
+          83
+        ]
+      ],
+      "symbol": "Station.cleanup",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "Lines 77-83 check sys.platform == 'win32' but both branches execute same pkill command",
+        "On Windows without Unix tools (pkill), command fails silently (check=False)",
+        "Comment suggests awareness of issue but implementation doesn't address it"
+      ],
+      "consequence": "Cleanup fails silently on Windows systems without Unix-like environment (WSL, Cygwin, Git Bash), leaving stale processes running.",
+      "blast": 1,
+      "final_score": 0.86,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-004",
+      "source_finding_ids": [
+        "T-core.controllers.acs_motor_controller::F4"
+      ],
+      "task_ids": [
+        "T-core.controllers.acs_motor_controller"
+      ],
+      "category": "inconsistent-parameter-mapping",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "high",
+      "severity": "high",
+      "severity_escalated": false,
+      "title": "ACSMotorController.SetAxisPar maps deceleration to acceleration attribute",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [
+        [
+          237,
+          241
+        ]
+      ],
+      "symbol": "ACSMotorController.SetAxisPar",
+      "module": "core.controllers.acs_motor_controller",
+      "evidence_bullets": [
+        "Lines 237-240: 'deceleration' parameter sets dp.acc attribute",
+        "Same attribute as 'acceleration' parameter (lines 233-236)",
+        "Log message says 'mapped to ACC' but provides no explanation",
+        "Hardware may not support separate deceleration or this may be a bug"
+      ],
+      "consequence": "Setting deceleration actually modifies acceleration, potentially causing unsafe motor behavior; users expecting independent control of acceleration/deceleration will get wrong behavior.",
+      "blast": 0,
+      "final_score": 0.76,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-013",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_switch::F4"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_switch"
+      ],
+      "category": "conditional-import-fallback",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "high",
+      "severity": "high",
+      "severity_escalated": false,
+      "title": "Sardana fallback logic causes AttributeError when referencing State without HAS_SARDANA check",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [
+        [
+          193,
+          193
+        ],
+        [
+          195,
+          195
+        ],
+        [
+          197,
+          197
+        ],
+        [
+          200,
+          200
+        ]
+      ],
+      "symbol": "ConfigurableSwitchController.StateOne",
+      "module": "core.controllers.configurable_switch",
+      "evidence_bullets": [
+        "Lines 193, 195, 197, 200 reference State.On, State.Off, State.Fault",
+        "When Sardana not installed, State = object (line 13)",
+        "object.On/Off/Fault causes AttributeError at runtime",
+        "Conditional 'if HAS_SARDANA' check exists but not applied to these expressions"
+      ],
+      "consequence": "If Sardana is not installed (development/test mode), StateOne will raise AttributeError instead of returning proper state, breaking the controller.",
+      "blast": 0,
+      "final_score": 0.76,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H7"
+      ]
+    },
+    {
+      "id": "I-049",
+      "source_finding_ids": [
+        "T-core.orchestration.health_check::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration.health_check"
+      ],
+      "category": "global-state-modification",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "high",
+      "severity": "high",
+      "severity_escalated": false,
+      "title": "EPICSHealthCheck modifies global environment variables unsafely",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [
+        [
+          108,
+          109
+        ]
+      ],
+      "symbol": "EPICSHealthCheck.__call__",
+      "module": "core.orchestration.health_check",
+      "evidence_bullets": [
+        "Lines 108-109: os.environ['EPICS_CA_ADDR_LIST'] = self.host",
+        "Lines 108-109: os.environ['EPICS_CA_AUTO_ADDR_LIST'] = 'NO'",
+        "Modifies process-global state without restoring original values",
+        "Not thread-safe: concurrent health checks will race"
+      ],
+      "consequence": "Race conditions if multiple EPICSHealthCheck instances run concurrently. Affects other code using EPICS environment variables. Last caller's host wins globally.",
+      "blast": 0,
+      "final_score": 0.76,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-059",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F5"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "inconsistent-state",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "high",
+      "severity": "high",
+      "severity_escalated": false,
+      "title": "ProcessOrchestrator.start_service adds service to running_services before ensure() completes",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          106,
+          109
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.start_service",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "Line 108: self.running_services.append(name) occurs inside try block",
+        "Line 107: self.xprocess.ensure(name, Starter) may raise exception",
+        "If ensure() fails, exception caught at line 116, error printed, exception re-raised",
+        "Service remains in running_services list but is not actually running"
+      ],
+      "consequence": "running_services list becomes inconsistent with actual running processes, causing stop_all() to attempt stopping non-existent services and get_status() to return incorrect information.",
+      "blast": 0,
+      "final_score": 0.76,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H8"
+      ]
+    },
+    {
+      "id": "I-058",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "race-condition",
+      "smell_hint": null,
+      "confidence": "medium",
+      "severity_initial": "high",
+      "severity": "high",
+      "severity_escalated": false,
+      "title": "ProcessOrchestrator.running_services list has potential race conditions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          32,
+          32
+        ],
+        [
+          108,
+          108
+        ],
+        [
+          136,
+          139
+        ],
+        [
+          148,
+          149
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.running_services",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "running_services: List[str] initialized in __init__ (line 32)",
+        "Modified in start_service (append), stop_service (remove), stop_all (clear)",
+        "No locking mechanisms for concurrent access",
+        "List operations are not atomic in Python"
+      ],
+      "consequence": "If multiple threads start/stop services concurrently, the running_services list can become corrupted (duplicate entries, missing entries) leading to incorrect status reporting or failed cleanup.",
+      "blast": 0,
+      "final_score": 0.7,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-068",
+      "source_finding_ids": [
+        "T-core.orchestration.station::F6"
+      ],
+      "task_ids": [
+        "T-core.orchestration.station"
+      ],
+      "category": "signal-handling-gap",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "medium",
+      "severity_escalated": true,
+      "title": "Main loop only handles KeyboardInterrupt, missing other signals",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/station.py",
+      "line_ranges": [
+        [
+          231,
+          235
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration.station",
+      "evidence_bullets": [
+        "Lines 231-235: while True: time.sleep(1) with only except KeyboardInterrupt",
+        "SIGTERM, SIGHUP, and other termination signals not handled",
+        "atexit.register(self.stop) provides some cleanup but may not run on all termination paths"
+      ],
+      "consequence": "Process may not clean up properly when terminated by system signals (e.g., systemd stop, docker stop), potentially leaving orphaned subprocesses.",
+      "blast": 1,
+      "final_score": 0.65,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-001",
+      "source_finding_ids": [
+        "T-core.controllers.acs_motor_controller::F1"
+      ],
+      "task_ids": [
+        "T-core.controllers.acs_motor_controller"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ACSMotorController.SendToCtrl is a Long Method with multiple responsibilities",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [
+        [
+          283,
+          346
+        ]
+      ],
+      "symbol": "ACSMotorController.SendToCtrl",
+      "module": "core.controllers.acs_motor_controller",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 15 (radon rank C)",
+        "Parses command strings, validates axis numbers, checks axis existence",
+        "Handles 4 command types (status, enable, disable, home) with different logic",
+        "For 'status' command, builds multi-line report checking 8+ optional device attributes",
+        "Has nested try-except block for status gathering"
+      ],
+      "consequence": "Hard to maintain and test; changes to one command type risk breaking others; debugging is difficult due to intertwined logic.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-002",
+      "source_finding_ids": [
+        "T-core.controllers.acs_motor_controller::F2"
+      ],
+      "task_ids": [
+        "T-core.controllers.acs_motor_controller"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ACSMotorController.GetAxisPar is a Long Method with many parameter branches",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [
+        [
+          250,
+          281
+        ]
+      ],
+      "symbol": "ACSMotorController.GetAxisPar",
+      "module": "core.controllers.acs_motor_controller",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 12 (radon rank C)",
+        "8+ branches for different parameter names (velocity, acceleration, deceleration, base_rate, backlash, step_per_unit, offset)",
+        "Velocity, acceleration, deceleration all map to dp.acc attribute",
+        "Returns hardcoded defaults (0.0, 1.0) for unsupported parameters",
+        "Falls back to superclass with try-except wrapper"
+      ],
+      "consequence": "Adding new parameters requires modifying this large method; hard to understand which parameters are actually supported; inconsistent mapping (3 parameters map to same attribute).",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-003",
+      "source_finding_ids": [
+        "T-core.controllers.acs_motor_controller::F3"
+      ],
+      "task_ids": [
+        "T-core.controllers.acs_motor_controller"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Overly broad exception handling in ACSMotorController methods",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [
+        [
+          146,
+          146
+        ],
+        [
+          152,
+          152
+        ],
+        [
+          188,
+          188
+        ],
+        [
+          332,
+          332
+        ]
+      ],
+      "symbol": null,
+      "module": "core.controllers.acs_motor_controller",
+      "evidence_bullets": [
+        "Line 146: 'except Exception as e:' when checking dp.faultFlagRL attribute",
+        "Line 152: 'except Exception as e:' when checking dp.faultFlagLL attribute",
+        "Line 188: 'except Exception as e:' in StopOne when setting position to stop motor",
+        "Line 332: 'except Exception as e:' in SendToCtrl when gathering device status",
+        "Catches all exceptions including KeyboardInterrupt, SystemExit, and unrelated bugs"
+      ],
+      "consequence": "Important errors (hardware communication failures, configuration issues) may be swallowed; debugging is harder without specific exception types; may mask serious problems in production.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-005",
+      "source_finding_ids": [
+        "T-core.controllers.acs_motor_controller::F5"
+      ],
+      "task_ids": [
+        "T-core.controllers.acs_motor_controller"
+      ],
+      "category": "hardcoded-parameter-defaults",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ACSMotorController.GetAxisPar returns hardcoded defaults for unsupported parameters",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [
+        [
+          267,
+          275
+        ]
+      ],
+      "symbol": "ACSMotorController.GetAxisPar",
+      "module": "core.controllers.acs_motor_controller",
+      "evidence_bullets": [
+        "Returns 0.0 for 'base_rate' (line 267)",
+        "Returns 0.0 for 'backlash' (line 269)",
+        "Returns 1.0 for 'step_per_unit' (line 271)",
+        "Returns 0.0 for 'offset' (line 273)",
+        "No warning or error that these parameters aren't supported by ACS hardware"
+      ],
+      "consequence": "Configuration errors may go undetected; Sardana may rely on correct values for these parameters for motion planning; users may think parameters are set correctly when they're actually using defaults.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-006",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_controller::F1"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_controller"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ConfigurableController.StateOne is a Long Method with multiple responsibilities",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [
+        [
+          314,
+          363
+        ]
+      ],
+      "symbol": "ConfigurableController.StateOne",
+      "module": "core.controllers.configurable_controller",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 16 (radon rank C)",
+        "Handles device state reading, limit switch checking, state mapping, and error handling",
+        "50 lines with nested try-except blocks and multiple conditional branches"
+      ],
+      "consequence": "Hard to maintain and test; changes to state logic may inadvertently affect limit checking or error handling. High complexity increases bug risk in critical motor control path.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-007",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_controller::F2"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_controller"
+      ],
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Bare except in AddDevice swallows all exceptions including KeyboardInterrupt",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [
+        [
+          294,
+          295
+        ]
+      ],
+      "symbol": "ConfigurableController.AddDevice",
+      "module": "core.controllers.configurable_controller",
+      "evidence_bullets": [
+        "Line 294: 'except:' (no exception type specified)",
+        "Catches all exceptions when formatting device name pattern with axis number",
+        "Swallows KeyboardInterrupt, SystemExit, and other critical exceptions"
+      ],
+      "consequence": "Critical interrupts (Ctrl+C) may be ignored; debugging harder as exception types are lost; should catch specific formatting exceptions like TypeError, ValueError.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2",
+        "H4"
+      ]
+    },
+    {
+      "id": "I-008",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_controller::F3"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_controller"
+      ],
+      "category": "broad-except-handling",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Overly broad Exception catching in motor control methods",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [
+        [
+          329,
+          330
+        ],
+        [
+          339,
+          340
+        ],
+        [
+          409,
+          410
+        ],
+        [
+          428,
+          429
+        ]
+      ],
+      "symbol": "ConfigurableController.StateOne, StopOne, AbortOne",
+      "module": "core.controllers.configurable_controller",
+      "evidence_bullets": [
+        "Lines 329-330: except Exception in limit check (debug log only)",
+        "Lines 339-340: except Exception in limit check (debug log only)",
+        "Lines 409-410: except Exception in StopOne (logs error, doesn't re-raise)",
+        "Lines 428-429: except Exception in AbortOne (logs error, doesn't re-raise)"
+      ],
+      "consequence": "Swallows exceptions that should propagate (StopOne, AbortOne failures hidden from caller); debug logging with Exception may hide real errors; makes system less debatable when hardware communication fails.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-009",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_controller::F4"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_controller"
+      ],
+      "category": "type-conversion-pitfall",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "_parse_value method has fragile string-to-type conversion",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_controller.py",
+      "line_ranges": [
+        [
+          255,
+          268
+        ]
+      ],
+      "symbol": "ConfigurableController._parse_value",
+      "module": "core.controllers.configurable_controller",
+      "evidence_bullets": [
+        "Tries to convert '1/true/on' → 1, '0/false/off' → 0",
+        "Attempts float then int conversion for numeric strings",
+        "Returns original value on any conversion failure"
+      ],
+      "consequence": "Invalid strings (e.g., '1.2.3', '') pass through unchanged, may cause type errors later when Tango expects specific numeric/boolean types; silent failures make debugging hardware communication issues difficult.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-010",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_switch::F1"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_switch"
+      ],
+      "category": "bare-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ConfigurableSwitchController.AddDevice uses bare except: that swallows KeyboardInterrupt",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [
+        [
+          161,
+          161
+        ]
+      ],
+      "symbol": "ConfigurableSwitchController.AddDevice",
+      "module": "core.controllers.configurable_switch",
+      "evidence_bullets": [
+        "Line 161: 'except:' catches any exception from string formatting 'pattern % axis'",
+        "Bare except swallows KeyboardInterrupt and SystemExit (B4)",
+        "Should catch specific exceptions like ValueError, TypeError for string formatting"
+      ],
+      "consequence": "If user presses Ctrl+C during device addition, the interrupt will be swallowed and the code will continue with fallback logic instead of terminating.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-011",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_switch::F2"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_switch"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ConfigurableSwitchController has 5 overly broad 'except Exception' handlers for hardware operations",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [
+        [
+          121,
+          123
+        ],
+        [
+          170,
+          172
+        ],
+        [
+          198,
+          200
+        ],
+        [
+          216,
+          218
+        ],
+        [
+          246,
+          248
+        ]
+      ],
+      "symbol": "ConfigurableSwitchController.__init__, .AddDevice, .StateOne, .ReadOne, .WriteOne",
+      "module": "core.controllers.configurable_switch",
+      "evidence_bullets": [
+        "Lines 121-123: __init__ catches Exception and re-raises after logging",
+        "Lines 170-172: AddDevice catches Exception and re-raises",
+        "Lines 198-200: StateOne catches Exception and returns fault state",
+        "Lines 216-218: ReadOne catches Exception and returns 0.0",
+        "Lines 246-248: WriteOne catches Exception and re-raises",
+        "Hardware controllers should catch specific exceptions like tango.DevFailed, KeyError, AttributeError"
+      ],
+      "consequence": "Unrelated exceptions (KeyboardInterrupt, MemoryError, etc.) will be caught and handled as hardware errors, masking real bugs and preventing proper termination.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-012",
+      "source_finding_ids": [
+        "T-core.controllers.configurable_switch::F3"
+      ],
+      "task_ids": [
+        "T-core.controllers.configurable_switch"
+      ],
+      "category": "long-method",
+      "smell_hint": "A1",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ConfigurableSwitchController.StateOne and WriteOne are Long Methods with high cyclomatic complexity (CC=10)",
+      "file": "playground/ksrs_saxs_copy/core/controllers/configurable_switch.py",
+      "line_ranges": [
+        [
+          180,
+          201
+        ],
+        [
+          220,
+          249
+        ]
+      ],
+      "symbol": "ConfigurableSwitchController.StateOne, ConfigurableSwitchController.WriteOne",
+      "module": "core.controllers.configurable_switch",
+      "evidence_bullets": [
+        "StateOne: 22 lines, CC=10 (from signals.high_cc_funcs)",
+        "WriteOne: 30 lines, CC=10 (from signals.high_cc_funcs)",
+        "Both methods handle multiple concerns: device lookup, configuration resolution, value mapping, error handling",
+        "Average CC for module is 4.67, these are >2x average"
+      ],
+      "consequence": "High complexity makes methods hard to test and maintain; errors in state mapping or configuration resolution are more likely and harder to debug.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-014",
+      "source_finding_ids": [
+        "T-core.controllers::F1"
+      ],
+      "task_ids": [
+        "T-core.controllers"
+      ],
+      "category": "unnecessary-sys-path-manipulation",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "core.controllers.__init__.py unnecessarily modifies sys.path at position 0",
+      "file": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+      "line_ranges": [
+        [
+          5,
+          7
+        ]
+      ],
+      "symbol": null,
+      "module": "core.controllers",
+      "evidence_bullets": [
+        "Lines 5-7: '_package_dir = os.path.dirname(os.path.abspath(__file__)); if _package_dir not in sys.path: sys.path.insert(0, _package_dir)'",
+        "Python already searches package directories automatically; inserting at position 0 could shadow standard library modules",
+        "Same pattern found in core.device_servers.__init__.py, suggesting copy-paste boilerplate"
+      ],
+      "consequence": "If a standard library or installed package has the same name as a submodule (e.g., 'config', 'logging'), this could cause import conflicts. Modifying sys.path at import time also creates side effects that could interfere with other imports.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H4"
+      ]
+    },
+    {
+      "id": "I-018",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_logging::F1"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_logging"
+      ],
+      "category": "hardcoded-log-path",
+      "smell_hint": "B15",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Hardcoded log file path in current working directory",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line_ranges": [
+        [
+          25,
+          25
+        ]
+      ],
+      "symbol": null,
+      "module": "core.device_servers.acs_logging",
+      "evidence_bullets": [
+        "Line 25: 'LOG_FILE = os.path.join(os.getcwd(), \"acs_debug.log\")'",
+        "No environment variable or parameter to configure log path",
+        "Writes to current working directory which could be anywhere (permission issues, unexpected locations)"
+      ],
+      "consequence": "In production, the log may write to unexpected directories causing permission errors, or clutter system directories; also makes it impossible to configure log location for different deployment environments.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-019",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_logging::F2"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_logging"
+      ],
+      "category": "log-truncation-no-rotation",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "FileHandler uses mode='w' which truncates logs on each run, no rotation",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line_ranges": [
+        [
+          37,
+          37
+        ]
+      ],
+      "symbol": null,
+      "module": "core.device_servers.acs_logging",
+      "evidence_bullets": [
+        "Line 37: 'file_handler = logging.FileHandler(LOG_FILE, mode='w')'",
+        "Mode 'w' truncates the log file each time the application starts",
+        "No RotatingFileHandler or TimedRotatingFileHandler for log rotation",
+        "No size limits configured for log files"
+      ],
+      "consequence": "Debugging history is lost on each application restart; in long-running applications, log files can grow unbounded and consume disk space.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4",
+        "H5"
+      ]
+    },
+    {
+      "id": "I-021",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_motor_mock::F1"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_motor_mock"
+      ],
+      "category": "large-class",
+      "smell_hint": "A3",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ACSMotor class has 35+ methods exceeding Large Class threshold",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "line_ranges": [
+        [
+          99,
+          429
+        ]
+      ],
+      "symbol": "ACSMotor",
+      "module": "core.device_servers.acs_motor_mock",
+      "evidence_bullets": [
+        "Class contains ~35 methods (exceeds 20-method threshold from python-pitfalls.md A3)",
+        "Methods are mostly trivial attribute getters/setters for position, MST flags, MFLAGS, and fault flags",
+        "Module has high_function_count (42) metric observation"
+      ],
+      "consequence": "Large classes are harder to understand, test, and maintain; changes to motor state representation require modifying many methods; the class tries to do too much (managing position, flags, faults, commands).",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H6"
+      ]
+    },
+    {
+      "id": "I-023",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_motor_mock::F3"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_motor_mock"
+      ],
+      "category": "singleton-assumption",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ACSController singleton pattern assumes single instance",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "line_ranges": [
+        [
+          35,
+          36
+        ],
+        [
+          62,
+          63
+        ],
+        [
+          67,
+          68
+        ],
+        [
+          149,
+          151
+        ]
+      ],
+      "symbol": "ACSController._instance",
+      "module": "core.device_servers.acs_motor_mock",
+      "evidence_bullets": [
+        "Class variable _instance set in init_device (line 62) and cleared in delete_device (line 67)",
+        "ACSMotor.init_device checks 'if ACSController._instance:' (line 149) to register motor",
+        "If multiple ACSController instances exist, last one wins and earlier motors may not register correctly"
+      ],
+      "consequence": "In multi-controller test scenarios, motors may register with wrong controller or not register at all; behavior depends on initialization order.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-027",
+      "source_finding_ids": [
+        "T-core.macros::F2",
+        "T-core.macros.saxs_motion::F1"
+      ],
+      "task_ids": [
+        "T-core.macros",
+        "T-core.macros.saxs_motion"
+      ],
+      "category": "parameter-mismatch",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "home macro param_def/rerun parameter mismatch in saxs_motion.py",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          27,
+          31
+        ]
+      ],
+      "symbol": "home.run",
+      "module": "core.macros",
+      "evidence_bullets": [
+        "param_def defines parameters: ['moveable', Type.Moveable, None, 'moveable to home'], ['reference', Type.Float, None, 'reference position']",
+        "run method signature: def run(self, moveable, pos):",
+        "Parameter 'reference' in param_def vs 'pos' in run method creates inconsistency",
+        "Sardana macro system may pass wrong parameter values at runtime"
+      ],
+      "consequence": "Runtime TypeError or incorrect parameter binding when macro is executed; 'reference' value from param_def may be passed to 'pos' parameter or vice versa, causing logical errors in motor control.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [
+        {
+          "task_id": "T-core.macros.saxs_motion",
+          "finding_id": "T-core.macros.saxs_motion::F1",
+          "confidence": "high"
+        }
+      ],
+      "hypothesis_ids": [
+        "H3",
+        "H1"
+      ]
+    },
+    {
+      "id": "I-031",
+      "source_finding_ids": [
+        "T-core.macros.saxs_motion::F2"
+      ],
+      "task_ids": [
+        "T-core.macros.saxs_motion"
+      ],
+      "category": "hardcoded-movement-value",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Hardcoded -1000 movement value without validation or explanation",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          34,
+          34
+        ]
+      ],
+      "symbol": "home.run",
+      "module": "core.macros.saxs_motion",
+      "evidence_bullets": [
+        "Line 34: motion.startMove([-1000]) with no range checking",
+        "No comments explain why -1000 is chosen",
+        "No validation that -1000 is within motor's safe operating range"
+      ],
+      "consequence": "If motor has different limits (e.g., 0-100 range), this could cause hardware damage, motion errors, or unexpected behavior. The hardcoded value makes the macro less reusable for different motors.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-033",
+      "source_finding_ids": [
+        "T-core.macros.saxs_motion::F4"
+      ],
+      "task_ids": [
+        "T-core.macros.saxs_motion"
+      ],
+      "category": "blocking-wait-no-timeout",
+      "smell_hint": "B11",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "motion.waitMove calls with no timeout or error handling",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          40,
+          40
+        ],
+        [
+          46,
+          46
+        ]
+      ],
+      "symbol": "home.run",
+      "module": "core.macros.saxs_motion",
+      "evidence_bullets": [
+        "Lines 40 and 46: motion.waitMove(id=_id) with no timeout parameter",
+        "No try-except around waitMove calls",
+        "If motion hangs or fails, waitMove could block indefinitely"
+      ],
+      "consequence": "Macro could hang indefinitely if motor communication fails or motion doesn't complete. This could require manual intervention to kill the macro process, potentially leaving hardware in undefined state.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-036",
+      "source_finding_ids": [
+        "T-core.orchestration.cli::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.cli"
+      ],
+      "category": "missing-error-handling",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "CLI lacks error handling for station startup failures",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [
+        [
+          50,
+          57
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration.cli",
+      "evidence_bullets": [
+        "main() calls cl.start() at line 52 inside try block",
+        "try block only catches KeyboardInterrupt at line 55",
+        "Station.start() can raise ValueError (service not found), FileNotFoundError (config missing), subprocess errors",
+        "No handling for these exceptions - CLI crashes with traceback"
+      ],
+      "consequence": "User gets Python traceback instead of informative error message. Exit code is non-zero (Python default) but message is developer-oriented. CLI should catch exceptions and print user-friendly errors with appropriate exit codes.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-037",
+      "source_finding_ids": [
+        "T-core.orchestration.cli::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.cli"
+      ],
+      "category": "fragile-config-path",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Default config path is fragile relative to CWD",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [
+        [
+          34,
+          35
+        ],
+        [
+          48,
+          48
+        ]
+      ],
+      "symbol": "main, StationCLI.__init__",
+      "module": "core.orchestration.cli",
+      "evidence_bullets": [
+        "Default config path is 'core/orchestration/station_config.yml' at line 34",
+        "Path is relative to current working directory, not script location",
+        "StationConfig.resolve() makes it absolute but still depends on CWD",
+        "No validation that config file exists before passing to Station"
+      ],
+      "consequence": "CLI fails with FileNotFoundError if run from wrong directory. User must specify --config or cd to correct location. Better default: find config relative to script or project root, or require explicit path.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3",
+        "H5"
+      ]
+    },
+    {
+      "id": "I-039",
+      "source_finding_ids": [
+        "T-core.orchestration.config::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.config"
+      ],
+      "category": "data-class",
+      "smell_hint": "A4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "StationConfig is a hand-rolled data container instead of a dataclass",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [
+        [
+          6,
+          55
+        ]
+      ],
+      "symbol": "StationConfig",
+      "module": "core.orchestration.config",
+      "evidence_bullets": [
+        "Class has 7 methods: __init__, reload, 3 property getters (tango_host, python_paths, services), get_service_config, get_env",
+        "Methods are simple data accessors: properties return self.data values with defaults",
+        "No complex state coordination or business logic beyond loading and exposing data",
+        "Uses plain class instead of @dataclass or NamedTuple which would reduce boilerplate"
+      ],
+      "consequence": "Increased boilerplate and maintenance cost; dataclass would provide automatic __init__, __repr__, __eq__ and reduce code by ~50%. Changes to fields require manual updates to multiple methods.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-040",
+      "source_finding_ids": [
+        "T-core.orchestration.config::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.config"
+      ],
+      "category": "insecure-default",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Hardcoded default TANGO_HOST assumes local development environment",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [
+        [
+          22,
+          24
+        ]
+      ],
+      "symbol": "StationConfig.tango_host",
+      "module": "core.orchestration.config",
+      "evidence_bullets": [
+        "Default value '127.0.0.1:10000' (localhost) hardcoded at line 24",
+        "No validation or warning that this should be overridden in production",
+        "Property provides default via self.data.get('tango_host', '127.0.0.1:10000')",
+        "Documentation doesn't mention production requirements"
+      ],
+      "consequence": "In production deployments where TANGO services run on different hosts, services may fail to connect or connect to wrong host if config file omits tango_host. Silent failure mode difficult to debug.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-041",
+      "source_finding_ids": [
+        "T-core.orchestration.config::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.config"
+      ],
+      "category": "incomplete-error-handling",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "reload() method doesn't handle YAML parsing errors",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [
+        [
+          13,
+          20
+        ]
+      ],
+      "symbol": "StationConfig.reload",
+      "module": "core.orchestration.config",
+      "evidence_bullets": [
+        "Method only catches FileNotFoundError (line 16)",
+        "yaml.safe_load(f) at line 19 can raise yaml.YAMLError and subclasses (ScannerError, ParserError, ConstructorError)",
+        "Malformed YAML config file will cause unhandled exception",
+        "No graceful fallback or informative error message for parsing failures"
+      ],
+      "consequence": "Malformed YAML configuration files cause application crashes instead of graceful error reporting. Operators get generic Python tracebacks instead of actionable 'config syntax error' messages.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-042",
+      "source_finding_ids": [
+        "T-core.orchestration.config::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration.config"
+      ],
+      "category": "missing-validation",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "No validation of config structure or path existence",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/config.py",
+      "line_ranges": [
+        [
+          47,
+          55
+        ],
+        [
+          26,
+          33
+        ]
+      ],
+      "symbol": "StationConfig.get_env, StationConfig.python_paths",
+      "module": "core.orchestration.config",
+      "evidence_bullets": [
+        "get_env() constructs PYTHONPATH from python_paths but doesn't validate paths exist (lines 47-55)",
+        "python_paths property returns list without checking path validity (lines 26-33)",
+        "No schema validation of YAML structure (required keys, types)",
+        "get_service_config assumes services list contains dicts with 'name' key"
+      ],
+      "consequence": "Non-existent paths in PYTHONPATH cause import errors at runtime. Malformed config structure (wrong types, missing required keys) causes late failures deep in service startup rather than early validation errors.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5",
+        "H6"
+      ]
+    },
+    {
+      "id": "I-044",
+      "source_finding_ids": [
+        "T-core.orchestration.emulator_dashboard::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.emulator_dashboard"
+      ],
+      "category": "hardcoded-configuration",
+      "smell_hint": "B15",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "emulator_dashboard has hardcoded URLs and ports",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [
+        [
+          33,
+          34
+        ],
+        [
+          43,
+          45
+        ],
+        [
+          40,
+          47
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration.emulator_dashboard",
+      "evidence_bullets": [
+        "URLs 'http://localhost:8081', 'http://localhost:8082', 'http://localhost:8083' hardcoded in remotes list (lines 43-45)",
+        "Same URLs repeated in print statements (lines 33-34)",
+        "Portal host='localhost', port=9000 hardcoded in WebServer constructor (lines 40-41)",
+        "No command-line arguments or environment variables for configuration"
+      ],
+      "consequence": "Script cannot be deployed to different environments (staging, production) without code modification; cannot run emulators on different hosts or ports without editing source.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2",
+        "H6"
+      ]
+    },
+    {
+      "id": "I-046",
+      "source_finding_ids": [
+        "T-core.orchestration.health_check::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.health_check"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "wait_for swallows KeyboardInterrupt and all exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [
+        [
+          22,
+          22
+        ]
+      ],
+      "symbol": "wait_for",
+      "module": "core.orchestration.health_check",
+      "evidence_bullets": [
+        "Line 22: except Exception as e: catches all exceptions including KeyboardInterrupt",
+        "The function runs in a while loop (line 18) with time.sleep (line 24)",
+        "KeyboardInterrupt would be caught, preventing Ctrl+C from interrupting the wait"
+      ],
+      "consequence": "Users cannot interrupt long-running health checks with Ctrl+C; the wait will continue until timeout. Also hides the type of exceptions that occur during checking.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-047",
+      "source_finding_ids": [
+        "T-core.orchestration.health_check::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.health_check"
+      ],
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "TangoHealthCheck and EPICSHealthCheck swallow all exceptions",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [
+        [
+          44,
+          44
+        ],
+        [
+          125,
+          125
+        ]
+      ],
+      "symbol": "TangoHealthCheck.__call__, EPICSHealthCheck.__call__",
+      "module": "core.orchestration.health_check",
+      "evidence_bullets": [
+        "Line 44: except Exception: in TangoHealthCheck.__call__",
+        "Line 125: except Exception: in EPICSHealthCheck.__call__",
+        "Both return False for any exception, hiding error details",
+        "TCPHealthCheck (line 70) correctly catches specific exceptions: (ConnectionRefusedError, socket.timeout, OSError)"
+      ],
+      "consequence": "Debugging health check failures is difficult because all exception details are lost. Import errors, network configuration issues, and other problems appear as generic 'health check failed'.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-051",
+      "source_finding_ids": [
+        "T-core.orchestration::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration"
+      ],
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "38 print statements instead of proper logging in orchestration submodules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration",
+      "line_ranges": [
+        [
+          40,
+          40
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          55,
+          55
+        ],
+        [
+          91,
+          91
+        ],
+        [
+          116,
+          116
+        ],
+        [
+          123,
+          123
+        ],
+        [
+          179,
+          179
+        ],
+        [
+          192,
+          192
+        ],
+        [
+          200,
+          202
+        ],
+        [
+          207,
+          207
+        ],
+        [
+          234,
+          234
+        ]
+      ],
+      "symbol": null,
+      "module": "core.orchestration",
+      "evidence_bullets": [
+        "Scout grep found 38 print statements across station.py, manager.py, cli.py, and emulator_dashboard.py",
+        "station.py line 40: print(f\"--- Starting station using {self.config.config_path} ---\") - startup banner should be logger.info",
+        "manager.py line 56: print(f\"DEBUG: Starting service: {name}\") - debug output should be logger.debug",
+        "manager.py line 118: print(f\"\\nERROR: Service '{name}' failed to start or failed health check.\") - error should be logger.error",
+        "Files have logger = logging.getLogger(__name__) defined but use print inconsistently"
+      ],
+      "consequence": "Print statements bypass logging configuration, making it impossible to control output levels, redirect to files, or filter messages in production. Debug/error messages won't be captured in logs, hindering troubleshooting.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H4",
+        "H7"
+      ]
+    },
+    {
+      "id": "I-052",
+      "source_finding_ids": [
+        "T-core.orchestration::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration"
+      ],
+      "category": "inconsistent-logging-practices",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Inconsistent logging strategy across orchestration submodules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration",
+      "line_ranges": [
+        [
+          1,
+          7
+        ],
+        [
+          15,
+          15
+        ]
+      ],
+      "symbol": null,
+      "module": "core.orchestration",
+      "evidence_bullets": [
+        "station.py: imports logging, defines logger, but uses 12 print statements alongside 1 logger.debug call",
+        "manager.py: imports logging, defines logger, uses 4 logger calls (info/warning) but 8 print statements",
+        "health_check.py: imports logging, defines logger, uses 5 logger calls properly",
+        "cli.py: imports logging, defines logger and setup_logging(), but uses 2 print statements",
+        "emulator_dashboard.py: imports and configures logging but uses 13 print statements, 0 logger calls"
+      ],
+      "consequence": "Inconsistent logging makes the codebase harder to maintain and debug. Different modules behave differently, requiring developers to remember which module uses which output method. Log aggregation and filtering becomes unreliable.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-055",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ProcessOrchestrator uses print() instead of proper logging",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          30,
+          30
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          118,
+          118
+        ],
+        [
+          121,
+          121
+        ],
+        [
+          126,
+          126
+        ],
+        [
+          128,
+          128
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.__init__, ProcessOrchestrator.start_service",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "7 print() statements found in production orchestration code",
+        "Line 30: print('rootdir =',rootdir) - debug info should be logger.debug",
+        "Lines 56, 83: DEBUG-prefixed prints should be logger.debug",
+        "Lines 118, 121, 126, 128: error reporting should use logger.error"
+      ],
+      "consequence": "Debug info and errors go to stdout instead of log files, making production monitoring difficult and potentially missing critical failures in automated environments.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-056",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F2"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "broad-exception",
+      "smell_hint": "B4",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Overly broad except Exception catches in ProcessOrchestrator methods",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          116,
+          116
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          159,
+          159
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.cleanup_stale_pids, ProcessOrchestrator.start_service, ProcessOrchestrator.stop_service, ProcessOrchestrator.get_status",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "5 except Exception catches swallow all exceptions including KeyboardInterrupt, SystemExit",
+        "Line 42: file removal should catch OSError (FileNotFoundError, PermissionError)",
+        "Lines 116, 159: xprocess operations should catch specific xprocess exceptions",
+        "Line 127: file reading should catch OSError",
+        "Line 145: process termination should catch specific process exceptions"
+      ],
+      "consequence": "Critical errors like KeyboardInterrupt (user abort) or SystemExit (shutdown) could be swallowed, preventing proper cleanup. Debugging is harder when exception types are not distinguished.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-057",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "confidence": "high",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "ProcessOrchestrator.start_service has 7 parameters (Long Parameter List)",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          45,
+          54
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.start_service",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "Method signature: start_service(self, name, cmd, ready_pattern, env, timeout, health_check)",
+        "7 parameters exceeds recommended 5-parameter threshold",
+        "Parameters form logical service configuration group: name, command, readiness pattern, environment, timeout, health check"
+      ],
+      "consequence": "Method calls become hard to read and maintain; parameter order mistakes are likely; adding new configuration options requires signature changes affecting all callers.",
+      "blast": 0,
+      "final_score": 0.55,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-028",
+      "source_finding_ids": [
+        "T-core.macros::F3"
+      ],
+      "task_ids": [
+        "T-core.macros"
+      ],
+      "category": "error-handling-gap",
+      "smell_hint": "B12",
+      "confidence": "medium",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "Potential error handling gap in home macro motion operations",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          34,
+          46
+        ]
+      ],
+      "symbol": "home.run",
+      "module": "core.macros",
+      "evidence_bullets": [
+        "motion.startMove([-1000]) assigns _id variable",
+        "try-finally block uses _id in motion.waitMove(id=_id)",
+        "If startMove fails or returns None/Invalid, waitMove may fail with invalid ID",
+        "finally block executes even after exceptions in try block"
+      ],
+      "consequence": "Unhandled exceptions or invalid state if motion operations fail; finally block may attempt to wait on invalid motion ID causing cascading failures in motor control sequence.",
+      "blast": 0,
+      "final_score": 0.49,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-032",
+      "source_finding_ids": [
+        "T-core.macros.saxs_motion::F3"
+      ],
+      "task_ids": [
+        "T-core.macros.saxs_motion"
+      ],
+      "category": "unsafe-position-definition",
+      "smell_hint": null,
+      "confidence": "medium",
+      "severity_initial": "medium",
+      "severity": "medium",
+      "severity_escalated": false,
+      "title": "moveable.definePosition called without motion success validation",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          44,
+          44
+        ]
+      ],
+      "symbol": "home.run",
+      "module": "core.macros.saxs_motion",
+      "evidence_bullets": [
+        "Line 44: moveable.definePosition(pos) called after motion.waitMove",
+        "No check that motion actually succeeded before defining position",
+        "No documentation about definePosition method's safety during/after motion"
+      ],
+      "consequence": "If motion failed or was aborted, defining position based on target rather than actual position could cause incorrect position tracking. This could lead to subsequent movements based on wrong reference.",
+      "blast": 0,
+      "final_score": 0.49,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-015",
+      "source_finding_ids": [
+        "T-core.controllers::F2"
+      ],
+      "task_ids": [
+        "T-core.controllers"
+      ],
+      "category": "missing-all-export",
+      "smell_hint": "B18",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "core.controllers.__init__.py lacks __all__ export list",
+      "file": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          12
+        ]
+      ],
+      "symbol": null,
+      "module": "core.controllers",
+      "evidence_bullets": [
+        "No __all__ list defined in the module",
+        "Module imports sys, os, _package_dir variable, and three submodules",
+        "If 'from core.controllers import *' is used, all these would pollute namespace"
+      ],
+      "consequence": "Wildcard imports would expose internal implementation details (sys, os, _package_dir) and could lead to name conflicts. Inconsistent with core.orchestration.__init__.py which has proper __all__ list.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-016",
+      "source_finding_ids": [
+        "T-core.controllers::F3"
+      ],
+      "task_ids": [
+        "T-core.controllers"
+      ],
+      "category": "missing-module-docstring",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "core.controllers package lacks documentation",
+      "file": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          12
+        ]
+      ],
+      "symbol": null,
+      "module": "core.controllers",
+      "evidence_bullets": [
+        "No module-level docstring explaining package purpose",
+        "No documentation of available submodules or their functionality",
+        "Only comment lines explain sys.path manipulation and imports"
+      ],
+      "consequence": "New developers cannot understand the purpose of the controllers package or what submodules are available without reading source code. Reduces maintainability.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-017",
+      "source_finding_ids": [
+        "T-core.controllers::F4"
+      ],
+      "task_ids": [
+        "T-core.controllers"
+      ],
+      "category": "inconsistent-package-patterns",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Inconsistent __init__.py patterns across core subpackages",
+      "file": "playground/ksrs_saxs_copy/core/controllers/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          12
+        ]
+      ],
+      "symbol": null,
+      "module": "core.controllers",
+      "evidence_bullets": [
+        "core.controllers and core.device_servers use sys.path.insert(0, ...) pattern",
+        "core.orchestration uses relative imports with __all__ list",
+        "core.macros is empty file, core has just a comment",
+        "Inconsistent patterns suggest lack of coding standards for package initialization"
+      ],
+      "consequence": "Inconsistent patterns make codebase harder to understand and maintain. Developers must learn multiple conventions. Some patterns (sys.path manipulation) are riskier than others.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H2",
+        "H4"
+      ]
+    },
+    {
+      "id": "I-020",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_logging::F3"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_logging"
+      ],
+      "category": "runtime-configuration-immutable",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "DEBUG_ENABLED flag set at import time, cannot be changed at runtime",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_logging.py",
+      "line_ranges": [
+        [
+          28,
+          28
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "symbol": null,
+      "module": "core.device_servers.acs_logging",
+      "evidence_bullets": [
+        "Line 28: 'DEBUG_ENABLED = os.environ.get('ACS_DEBUG', '').lower() in ('1', 'true', 'yes', 'on')'",
+        "Line 32: 'ACS_LOGGER.setLevel(logging.DEBUG if DEBUG_ENABLED else logging.CRITICAL)'",
+        "Both set at module import time, not runtime",
+        "No function provided to toggle debugging dynamically"
+      ],
+      "consequence": "Cannot enable/disable debugging at runtime without restarting the application or re-importing the module; limits debugging flexibility in production.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-022",
+      "source_finding_ids": [
+        "T-core.device_servers.acs_motor_mock::F2"
+      ],
+      "task_ids": [
+        "T-core.device_servers.acs_motor_mock"
+      ],
+      "category": "repetitive-methods",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Repetitive flag attribute methods could be generated or simplified",
+      "file": "playground/ksrs_saxs_copy/core/device_servers/acs_motor_mock.py",
+      "line_ranges": [
+        [
+          236,
+          270
+        ],
+        [
+          273,
+          326
+        ],
+        [
+          329,
+          377
+        ]
+      ],
+      "symbol": "ACSMotor.mstFlagEnabled, mFlagsDummy, faultFlagRL, etc.",
+      "module": "core.device_servers.acs_motor_mock",
+      "evidence_bullets": [
+        "MST flag methods (lines 236-270): 5 identical patterns 'return self._xxx'",
+        "MFLAGS methods (lines 273-326): 6 getters with 'bool(self._mflags & (1 << N))' pattern",
+        "Fault flag methods (lines 329-377): 8 getters with 'bool(self._fault & (1 << N))' pattern"
+      ],
+      "consequence": "Code duplication increases maintenance burden; adding new flags requires manual method creation; bugs in pattern (e.g., bit shift errors) must be fixed in multiple places.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-024",
+      "source_finding_ids": [
+        "T-core::F1"
+      ],
+      "task_ids": [
+        "T-core"
+      ],
+      "category": "inconsistent-package-facades",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Inconsistent __init__.py patterns across core subpackages",
+      "file": "playground/ksrs_saxs_copy/core/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symbol": null,
+      "module": "core",
+      "evidence_bullets": [
+        "`core/__init__.py` contains only a comment line (# core package)",
+        "`core.orchestration/__init__.py` properly re-exports symbols with `__all__`",
+        "`core.controllers/__init__.py` and `core.device_servers/__init__.py` modify sys.path (unusual pattern)",
+        "`core.macros/__init__.py` is completely empty (0 lines)",
+        "No consistent pattern for package facades across the project"
+      ],
+      "consequence": "Developers may be confused about how to import from different parts of the codebase, and maintenance becomes harder due to inconsistent patterns. The sys.path modification in controllers and device_servers could cause import resolution issues in certain environments.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-025",
+      "source_finding_ids": [
+        "T-core::F2"
+      ],
+      "task_ids": [
+        "T-core"
+      ],
+      "category": "scout-misclassification",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Scout incorrectly mapped empty __init__.py to A4 (Data Class) smell",
+      "file": "playground/ksrs_saxs_copy/core/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symbol": null,
+      "module": "core",
+      "evidence_bullets": [
+        "Brief scout_observations[0] has smell_hint: 'A4' for 'empty_package_init'",
+        "Smell dictionary A4 is 'Data Class: A class that holds only fields with getter/setter access and no behavior'",
+        "An empty __init__.py is not a class at all - it's a package marker file",
+        "This is a tooling classification error, not a code smell"
+      ],
+      "consequence": "False positives in automated analysis reduce trust in the tool and waste reviewer time investigating non-issues.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-026",
+      "source_finding_ids": [
+        "T-core.macros::F1"
+      ],
+      "task_ids": [
+        "T-core.macros"
+      ],
+      "category": "empty-package-init",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "core.macros/__init__.py is completely empty (0 bytes)",
+      "file": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symbol": null,
+      "module": "core.macros",
+      "evidence_bullets": [
+        "File is 0 bytes with no content",
+        "Package contains functional submodule core.macros.saxs_motion with 'home' macro",
+        "No exports from submodule are re-exported at package level",
+        "Forces users to import from submodule directly: 'from core.macros.saxs_motion import home' instead of 'from core.macros import home'"
+      ],
+      "consequence": "Poor API ergonomics and discoverability; users must know internal module structure. If package grows with more macros, each requires explicit submodule imports rather than clean package-level imports.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1",
+        "H5"
+      ]
+    },
+    {
+      "id": "I-029",
+      "source_finding_ids": [
+        "T-core.macros::F4"
+      ],
+      "task_ids": [
+        "T-core.macros"
+      ],
+      "category": "unused-module",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "core.macros package appears unused (isolated, no imports)",
+      "file": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symbol": null,
+      "module": "core.macros",
+      "evidence_bullets": [
+        "Module role is 'isolated' in dependency graph",
+        "No imports of core.macros or core.macros.saxs_motion found in codebase",
+        "Empty __init__.py suggests package may be vestigial or not integrated",
+        "Functional saxs_motion.py submodule exists but appears unused"
+      ],
+      "consequence": "Dead code that increases maintenance burden without providing value; if macros are needed for beamline operations, they're not properly integrated into the system.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2"
+      ]
+    },
+    {
+      "id": "I-034",
+      "source_finding_ids": [
+        "T-core.macros.saxs_motion::F5"
+      ],
+      "task_ids": [
+        "T-core.macros.saxs_motion"
+      ],
+      "category": "known-bug-no-workaround",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "References external Sardana bug #9 about Ctrl-C abort without implementing workaround",
+      "file": "playground/ksrs_saxs_copy/core/macros/saxs_motion.py",
+      "line_ranges": [
+        [
+          42,
+          42
+        ]
+      ],
+      "symbol": null,
+      "module": "core.macros.saxs_motion",
+      "evidence_bullets": [
+        "Line 42 comment: 'this line will not be printed in case of abort (Ctrl-C) due to https://sourceforge.net/p/sardana/tickets/9/'",
+        "No workaround implemented for the known bug",
+        "Final position logging line 43 may not execute on abort"
+      ],
+      "consequence": "Users pressing Ctrl-C to abort macro may not see final position information, making debugging harder. The macro doesn't handle the framework limitation gracefully.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-035",
+      "source_finding_ids": [
+        "T-core.orchestration.cli::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.cli"
+      ],
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "CLI uses print statements instead of configured logger",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [
+        [
+          25,
+          25
+        ],
+        [
+          56,
+          56
+        ]
+      ],
+      "symbol": "StationCLI.stop, main",
+      "module": "core.orchestration.cli",
+      "evidence_bullets": [
+        "Module configures logging via setup_logging() and defines logger = logging.getLogger(__name__)",
+        "StationCLI.stop() uses print('Stopping station...') at line 25",
+        "main() uses print('\\nShutting down station...') at line 56 on KeyboardInterrupt",
+        "These are user feedback messages but inconsistency with logging setup"
+      ],
+      "consequence": "Inconsistent logging approach: some messages go to stdout via print, others to logger. Makes log aggregation and filtering harder, loses timestamps and structured format from logging config.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-038",
+      "source_finding_ids": [
+        "T-core.orchestration.cli::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration.cli"
+      ],
+      "category": "simplistic-keep-alive",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Simplistic infinite sleep loop for start command",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/cli.py",
+      "line_ranges": [
+        [
+          53,
+          57
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration.cli",
+      "evidence_bullets": [
+        "start command uses while True: time.sleep(1) at lines 53-54",
+        "Only KeyboardInterrupt breaks the loop",
+        "No handling for other signals (SIGTERM, SIGHUP)",
+        "Blocks main thread indefinitely"
+      ],
+      "consequence": "CLI cannot respond to termination signals other than Ctrl+C. In containerized environments (Docker, Kubernetes), SIGTERM won't trigger graceful shutdown. Service manager may force-kill after timeout.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H4"
+      ]
+    },
+    {
+      "id": "I-043",
+      "source_finding_ids": [
+        "T-core.orchestration.emulator_dashboard::F1"
+      ],
+      "task_ids": [
+        "T-core.orchestration.emulator_dashboard"
+      ],
+      "category": "logging-mistakes",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "emulator_dashboard uses print() instead of logging",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [
+        [
+          28,
+          35
+        ],
+        [
+          49,
+          56
+        ],
+        [
+          62,
+          64
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration.emulator_dashboard",
+      "evidence_bullets": [
+        "12 print() calls throughout the 68-line file for user feedback",
+        "Line 24 configures logging with basicConfig() but no logger is ever used",
+        "Console UI built entirely with print statements instead of proper logging framework"
+      ],
+      "consequence": "Production deployment would lose log aggregation, filtering, and rotation capabilities; debug output mixed with user messages; cannot adjust verbosity per component.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H1"
+      ]
+    },
+    {
+      "id": "I-045",
+      "source_finding_ids": [
+        "T-core.orchestration.emulator_dashboard::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.emulator_dashboard"
+      ],
+      "category": "dead-code",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Unused logging configuration in emulator_dashboard",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [
+        [
+          24,
+          24
+        ]
+      ],
+      "symbol": null,
+      "module": "core.orchestration.emulator_dashboard",
+      "evidence_bullets": [
+        "Line 24: logging.basicConfig(level=logging.INFO) configures logging",
+        "No logging.info(), logging.debug(), or logger calls anywhere in file",
+        "All output uses print() statements instead"
+      ],
+      "consequence": "Unnecessary import and configuration adds cognitive load; if logging is needed later, the current setup may be inappropriate (basicConfig affects root logger globally).",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3"
+      ]
+    },
+    {
+      "id": "I-048",
+      "source_finding_ids": [
+        "T-core.orchestration.health_check::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration.health_check"
+      ],
+      "category": "inefficient-imports",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Repeated imports inside health check methods",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [
+        [
+          66,
+          66
+        ],
+        [
+          99,
+          105
+        ],
+        [
+          113,
+          113
+        ]
+      ],
+      "symbol": "TCPHealthCheck.__call__, EPICSHealthCheck.__call__",
+      "module": "core.orchestration.health_check",
+      "evidence_bullets": [
+        "Line 66: import socket inside TCPHealthCheck.__call__",
+        "Lines 99-100: import os, import socket inside EPICSHealthCheck.__call__",
+        "Lines 102-105: conditional from caproto import inside EPICSHealthCheck.__call__",
+        "Line 113: from caproto.sync.client import read inside try block"
+      ],
+      "consequence": "Imports are executed every time health check runs (potentially many times in wait_for loop). Wastes CPU cycles and increases overhead for frequent health checks.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H3",
+        "H4"
+      ]
+    },
+    {
+      "id": "I-050",
+      "source_finding_ids": [
+        "T-core.orchestration.health_check::F5"
+      ],
+      "task_ids": [
+        "T-core.orchestration.health_check"
+      ],
+      "category": "exception-history-loss",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "wait_for loses exception history, only reports last error",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/health_check.py",
+      "line_ranges": [
+        [
+          16,
+          23
+        ],
+        [
+          26,
+          29
+        ]
+      ],
+      "symbol": "wait_for",
+      "module": "core.orchestration.health_check",
+      "evidence_bullets": [
+        "Line 16: last_exc = None initialized once",
+        "Line 23: last_exc = e overwrites on each exception",
+        "Lines 27-28: Only last exception included in timeout error message",
+        "If check fails multiple times with different errors, only final error reported"
+      ],
+      "consequence": "Debugging intermittent failures is harder because root cause (first exception) may be different from final exception. Lost exception history makes troubleshooting timeout failures more difficult.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H6"
+      ]
+    },
+    {
+      "id": "I-053",
+      "source_finding_ids": [
+        "T-core.orchestration::F3"
+      ],
+      "task_ids": [
+        "T-core.orchestration"
+      ],
+      "category": "unused-facade",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Orchestration facade not used by external modules",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/__init__.py",
+      "line_ranges": [
+        [
+          1,
+          6
+        ]
+      ],
+      "symbol": null,
+      "module": "core.orchestration",
+      "evidence_bullets": [
+        "Module graph shows core.orchestration has in-degree 0 (no external modules import from it)",
+        "core.orchestration.cli imports from core.orchestration.station directly, not through facade",
+        "Facade exports 5 symbols but isn't used as intended entry point",
+        "High out-degree (4) reflects facade importing submodules, not external usage"
+      ],
+      "consequence": "The facade adds indirection without providing value. External modules import submodules directly, making the facade redundant. If facade is meant to be public API, it should be used consistently; otherwise it creates confusion about the proper way to import orchestration components.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H2",
+        "H6"
+      ]
+    },
+    {
+      "id": "I-054",
+      "source_finding_ids": [
+        "T-core.orchestration::F4"
+      ],
+      "task_ids": [
+        "T-core.orchestration"
+      ],
+      "category": "configured-but-unused-logging",
+      "smell_hint": "B21",
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "emulator_dashboard.py configures logging but uses only print statements",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/emulator_dashboard.py",
+      "line_ranges": [
+        [
+          19,
+          24
+        ],
+        [
+          28,
+          64
+        ]
+      ],
+      "symbol": "main",
+      "module": "core.orchestration",
+      "evidence_bullets": [
+        "Line 24: logging.basicConfig(level=logging.INFO) configures logging",
+        "Lines 28-64: 13 print() statements for all output (banner, status, instructions)",
+        "No logger defined or used in the file",
+        "All output bypasses configured logging system"
+      ],
+      "consequence": "Logging configuration is wasted effort; output cannot be controlled via log levels or redirected. In production, print statements may interfere with log aggregation and monitoring systems that expect structured logging.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-060",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F6"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "dead-code",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Empty finally: pass block in ProcessOrchestrator.start_service",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          130,
+          131
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.start_service",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "Line 130-131: finally: pass",
+        "Empty finally block serves no purpose",
+        "Should contain cleanup or be removed"
+      ],
+      "consequence": "Dead code adds cognitive load and may confuse maintainers who expect cleanup logic here; could be a placeholder for forgotten cleanup.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H9"
+      ]
+    },
+    {
+      "id": "I-061",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F7"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "code-smell",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "MockConfig class inside ProcessOrchestrator.__init__ is a workaround",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          25,
+          27
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.__init__",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "Lines 25-27: class MockConfig defined inside __init__ method",
+        "Exists only to provide __dict__ with rootdir attribute to xprocess",
+        "Could use types.SimpleNamespace or dict instead"
+      ],
+      "consequence": "Creates unnecessary class definition overhead; obscures intent; harder to understand than using standard library solutions.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H5"
+      ]
+    },
+    {
+      "id": "I-062",
+      "source_finding_ids": [
+        "T-core.orchestration.manager::F8"
+      ],
+      "task_ids": [
+        "T-core.orchestration.manager"
+      ],
+      "category": "inconsistent-formatting",
+      "smell_hint": null,
+      "confidence": "high",
+      "severity_initial": "low",
+      "severity": "low",
+      "severity_escalated": false,
+      "title": "Inconsistent docstring formatting in ProcessOrchestrator.get_status",
+      "file": "playground/ksrs_saxs_copy/core/orchestration/manager.py",
+      "line_ranges": [
+        [
+          151,
+          154
+        ]
+      ],
+      "symbol": "ProcessOrchestrator.get_status",
+      "module": "core.orchestration.manager",
+      "evidence_bullets": [
+        "Line 152: blank line before docstring",
+        "Other methods have docstring immediately after def line",
+        "Inconsistent style reduces readability"
+      ],
+      "consequence": "Inconsistent code style makes the codebase harder to read and maintain; violates PEP 8 recommendations for consistent formatting.",
+      "blast": 0,
+      "final_score": 0.375,
+      "also_reported_by": [],
+      "hypothesis_ids": [
+        "H10"
+      ]
+    }
+  ],
+  "architectural": [
+    {
+      "id": "A-001",
+      "category": "bare-except",
+      "scope": [
+        "core.controllers.configurable_controller",
+        "core.controllers.configurable_switch",
+        "core.orchestration.station"
+      ],
+      "constituents": [
+        "I-007",
+        "I-010",
+        "I-066"
+      ],
+      "count": 3,
+      "severity": "high",
+      "blast": 0.3333,
+      "final_score": 1.19,
+      "summary": "3 occurrences across 3 modules: core.controllers.configurable_controller, core.controllers.configurable_switch, core.orchestration.station"
+    },
+    {
+      "id": "A-004",
+      "category": "long-method",
+      "scope": [
+        "core.controllers.acs_motor_controller",
+        "core.controllers.configurable_controller",
+        "core.controllers.configurable_switch",
+        "core.orchestration.station"
+      ],
+      "constituents": [
+        "I-001",
+        "I-002",
+        "I-006",
+        "I-012",
+        "I-063"
+      ],
+      "count": 5,
+      "severity": "high",
+      "blast": 0.2,
+      "final_score": 1.17,
+      "summary": "5 occurrences across 4 modules: core.controllers.acs_motor_controller, core.controllers.configurable_controller, core.controllers.configurable_switch, core.orchestration.station"
+    },
+    {
+      "id": "A-002",
+      "category": "broad-except",
+      "scope": [
+        "core.controllers.acs_motor_controller",
+        "core.controllers.configurable_switch",
+        "core.orchestration.health_check"
+      ],
+      "constituents": [
+        "I-003",
+        "I-011",
+        "I-046",
+        "I-047"
+      ],
+      "count": 4,
+      "severity": "medium",
+      "blast": 0,
+      "final_score": 0.825,
+      "summary": "4 occurrences across 3 modules: core.controllers.acs_motor_controller, core.controllers.configurable_switch, core.orchestration.health_check"
+    },
+    {
+      "id": "A-003",
+      "category": "logging-mistakes",
+      "scope": [
+        "core.orchestration",
+        "core.orchestration.cli",
+        "core.orchestration.emulator_dashboard",
+        "core.orchestration.manager"
+      ],
+      "constituents": [
+        "I-035",
+        "I-043",
+        "I-051",
+        "I-055"
+      ],
+      "count": 4,
+      "severity": "medium",
+      "blast": 0,
+      "final_score": 0.825,
+      "summary": "4 occurrences across 4 modules: core.orchestration, core.orchestration.cli, core.orchestration.emulator_dashboard, core.orchestration.manager"
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "task_id": "T-core.device_servers",
+      "reason": "missing-file"
+    }
+  ],
+  "out_of_scope_by_cap": []
+}

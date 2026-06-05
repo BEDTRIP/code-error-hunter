@@ -1,0 +1,92 @@
+{
+  "task_id": "T-flask.ctx",
+  "task_type": "module",
+  "module": "flask.ctx",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/ctx.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/ctx.py",
+      "line": 147,
+      "snippet": "ctx._after_request_functions.append(f)",
+      "note": "Direct manipulation of private _after_request_functions list - tight coupling between request context methods."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/ctx.py",
+      "line": 320,
+      "snippet": "self._request: Request | None = request",
+      "note": "Private _request attribute stores request object - core context state management in Flask."
+    },
+    {
+      "kind": "intensive_coupling_candidate",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/ctx.py",
+      "line": 326,
+      "snippet": "self.url_adapter = app.create_url_adapter(self._request)",
+      "note": "Uses private _request attribute for URL adapter creation - internal state access within context initialization."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 38
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0,
+      "multiline": true
+    },
+    {
+      "smell_hint": "B16",
+      "pattern": "random\\.(random|choice|randint|randrange|uniform)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B17",
+      "pattern": "==\\s*-?\\d+\\.\\d+|-?\\d+\\.\\d+\\s*==",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.ctx implements Flask's application and request context management system. Scout found extensive intensive coupling (A7) with 38 private attribute accesses, reflecting the module's role as internal state manager. The AppContext and RequestContext classes heavily use private attributes (_request, _session, _flashes, _after_request_functions, _cv_token) for thread-local storage. No hardcoded secrets, async issues, or caching concerns were detected. This module is inherently coupled to Flask's internal architecture.",
+  "open_questions": [
+    "With 38 private attribute accesses, is the context module too tightly coupled to its own internal state? Could some of this be encapsulated behind methods?",
+    "The _AppCtxGlobals class implements namespace object pattern with __getattr__/__setattr__ - are there any thread-safety concerns with concurrent access to g object?",
+    "RequestContext.push() and .pop() methods manage _push_count and _cv_token - is there adequate error handling for context stack imbalance scenarios?"
+  ]
+}

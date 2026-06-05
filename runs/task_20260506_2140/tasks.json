@@ -1,0 +1,2573 @@
+{
+  "schema_version": 2,
+  "run_id": "task_20260506_2140",
+  "source_artifacts": {
+    "module_graph": "module_graph.json",
+    "raw_signals": "raw_signals.json",
+    "project_map": "project_map.md"
+  },
+  "config": {
+    "schema_version": 2,
+    "_doc": "Planner configuration. Override any field; missing fields fall back to baked-in defaults inside plan_tasks.ts. Keep this JSON deterministic — every value here is copied into tasks.json for reproducibility. Smell labels are NOT assigned by the planner anymore: they are formed by the searcher subagent based on per-task briefs (briefs/<task_id>.json) and the smell dictionary at patterns/python-pitfalls.md.",
+    "boundary_thresholds": {
+      "_doc_heavy_pair": "min sum of weights for a pair (A→B) + (B→A) to spawn a heavy_mutual_pair task",
+      "heavy_pair": 6,
+      "_doc_heavy_directed": "min single-edge weight for a heavy_directed_into_low_betweenness task",
+      "heavy_directed": 5,
+      "_doc_low_betweenness": "max betweenness of the target module for the same trigger; below this, it is considered an 'inner' module",
+      "low_betweenness": 0.05
+    },
+    "priority_weights": {
+      "centrality": 0.3,
+      "complexity": 0.3,
+      "size": 0.15,
+      "user_focus": 0.25,
+      "kind_bonus": {
+        "module": 1,
+        "boundary": 1
+      }
+    },
+    "neighbors_top_k": 5,
+    "exports_visible": 5,
+    "max_loc_for_size_score": 5000,
+    "context_soft_budget_kb": 300
+  },
+  "stats": {
+    "total_tasks": 24,
+    "module_tasks": 21,
+    "boundary_tasks": 3,
+    "skipped_modules": 0,
+    "oversize_tasks": 1
+  },
+  "tasks": [
+    {
+      "id": "B-scc1",
+      "type": "boundary",
+      "modules": [
+        "flask",
+        "flask.app",
+        "flask.blueprints",
+        "flask.cli",
+        "flask.ctx",
+        "flask.debughelpers",
+        "flask.globals",
+        "flask.helpers",
+        "flask.json",
+        "flask.json.tag",
+        "flask.sessions",
+        "flask.templating",
+        "flask.testing",
+        "flask.wrappers"
+      ],
+      "files_to_read": [
+        "playground/flask/src/flask/__init__.py",
+        "playground/flask/src/flask/app.py",
+        "playground/flask/src/flask/blueprints.py",
+        "playground/flask/src/flask/cli.py",
+        "playground/flask/src/flask/ctx.py",
+        "playground/flask/src/flask/debughelpers.py",
+        "playground/flask/src/flask/globals.py",
+        "playground/flask/src/flask/helpers.py",
+        "playground/flask/src/flask/json/__init__.py",
+        "playground/flask/src/flask/json/tag.py",
+        "playground/flask/src/flask/sessions.py",
+        "playground/flask/src/flask/templating.py",
+        "playground/flask/src/flask/testing.py",
+        "playground/flask/src/flask/wrappers.py"
+      ],
+      "trigger": "scc",
+      "trigger_evidence": {
+        "scc_index": 0,
+        "scc_size": 14
+      },
+      "priority": 0.7401,
+      "priority_breakdown": {
+        "centrality": 1,
+        "complexity": 1,
+        "size": 0.8681,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.7401
+      },
+      "context_budget_kb": 246,
+      "oversize": true,
+      "base_priority": 0.7401,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 0,
+      "rank_after": 0
+    },
+    {
+      "id": "T-flask.app",
+      "type": "module",
+      "primary_module": "flask.app",
+      "facade": "playground/flask/src/flask/app.py",
+      "files_to_read": [
+        "playground/flask/src/flask/app.py"
+      ],
+      "exports": [
+        "cli",
+        "ft",
+        "AppContext",
+        "app_ctx",
+        "g"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 6,
+          "edge_direction": "both",
+          "exports": []
+        },
+        {
+          "id": "flask.testing",
+          "facade": "playground/flask/src/flask/testing.py",
+          "edge_weight": 6,
+          "edge_direction": "both",
+          "exports": [
+            "ScriptInfo",
+            "SessionMixin",
+            "EnvironBuilder",
+            "FlaskClient",
+            "FlaskCliRunner"
+          ]
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 5,
+          "edge_direction": "out",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask.signals",
+          "facade": "playground/flask/src/flask/signals.py",
+          "edge_weight": 5,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.sessions",
+          "facade": "playground/flask/src/flask/sessions.py",
+          "edge_weight": 3,
+          "edge_direction": "both",
+          "exports": [
+            "TaggedJSONSerializer",
+            "SessionMixin",
+            "SecureCookieSession",
+            "NullSession",
+            "SessionInterface"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 1625,
+        "sloc": 690,
+        "comments": 114,
+        "blank": 300,
+        "function_count": 39,
+        "max_cc": 16,
+        "avg_cc": 4.28,
+        "high_cc_funcs": [
+          {
+            "name": "Flask.make_response",
+            "complexity": 16,
+            "rank": "C",
+            "line": 1224,
+            "file": "src/flask/app.py"
+          },
+          {
+            "name": "Flask.url_for",
+            "complexity": 13,
+            "rank": "C",
+            "line": 1102,
+            "file": "src/flask/app.py"
+          },
+          {
+            "name": "Flask.run",
+            "complexity": 12,
+            "rank": "C",
+            "line": 632,
+            "file": "src/flask/app.py"
+          },
+          {
+            "name": "Flask.__init_subclass__",
+            "complexity": 10,
+            "rank": "B",
+            "line": 254,
+            "file": "src/flask/app.py"
+          }
+        ],
+        "mi": 22.29,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 6,
+        "out_degree": 11,
+        "betweenness": 0.2318,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "hub",
+        "facade": "playground/flask/src/flask/app.py",
+        "exports": [
+          "cli",
+          "ft",
+          "AppContext",
+          "app_ctx",
+          "g"
+        ]
+      },
+      "priority": 0.6128,
+      "priority_breakdown": {
+        "centrality": 0.7291,
+        "complexity": 0.8794,
+        "size": 0.8681,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.6128
+      },
+      "context_budget_kb": 72,
+      "oversize": false,
+      "base_priority": 0.6128,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 1,
+      "rank_after": 1
+    },
+    {
+      "id": "B-pair-flask.app_flask.signals",
+      "type": "boundary",
+      "modules": [
+        "flask.app",
+        "flask.signals"
+      ],
+      "files_to_read": [
+        "playground/flask/src/flask/app.py",
+        "playground/flask/src/flask/signals.py"
+      ],
+      "trigger": "heavy_mutual_pair",
+      "trigger_evidence": {
+        "weight_a_to_b": 5,
+        "weight_b_to_a": 5,
+        "weight_total": 10
+      },
+      "priority": 0.5852,
+      "priority_breakdown": {
+        "centrality": 0.7291,
+        "complexity": 0.8794,
+        "size": 0.8681,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.5852
+      },
+      "context_budget_kb": 70,
+      "oversize": false,
+      "base_priority": 0.5852,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 2,
+      "rank_after": 2
+    },
+    {
+      "id": "T-flask.cli",
+      "type": "module",
+      "primary_module": "flask.cli",
+      "facade": "playground/flask/src/flask/cli.py",
+      "files_to_read": [
+        "playground/flask/src/flask/cli.py"
+      ],
+      "exports": [
+        "current_app",
+        "get_debug_flag",
+        "get_load_dotenv",
+        "NoAppException",
+        "find_best_app"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask.blueprints",
+          "facade": "playground/flask/src/flask/blueprints.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "AppGroup",
+            "current_app",
+            "send_from_directory",
+            "SansioBlueprint",
+            "BlueprintSetupState"
+          ]
+        },
+        {
+          "id": "flask.testing",
+          "facade": "playground/flask/src/flask/testing.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ScriptInfo",
+            "SessionMixin",
+            "EnvironBuilder",
+            "FlaskClient",
+            "FlaskCliRunner"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 1127,
+        "sloc": 690,
+        "comments": 85,
+        "blank": 228,
+        "function_count": 39,
+        "max_cc": 18,
+        "avg_cc": 4.67,
+        "high_cc_funcs": [
+          {
+            "name": "routes_command",
+            "complexity": 18,
+            "rank": "C",
+            "line": 1061,
+            "file": "src/flask/cli.py"
+          },
+          {
+            "name": "find_app_by_string",
+            "complexity": 14,
+            "rank": "C",
+            "line": 120,
+            "file": "src/flask/cli.py"
+          },
+          {
+            "name": "load_dotenv",
+            "complexity": 13,
+            "rank": "C",
+            "line": 698,
+            "file": "src/flask/cli.py"
+          },
+          {
+            "name": "find_best_app",
+            "complexity": 12,
+            "rank": "C",
+            "line": 41,
+            "file": "src/flask/cli.py"
+          },
+          {
+            "name": "_validate_key",
+            "complexity": 10,
+            "rank": "B",
+            "line": 828,
+            "file": "src/flask/cli.py"
+          }
+        ],
+        "mi": 26.77,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 4,
+        "out_degree": 4,
+        "betweenness": 0.1289,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "hub",
+        "facade": "playground/flask/src/flask/cli.py",
+        "exports": [
+          "current_app",
+          "get_debug_flag",
+          "get_load_dotenv",
+          "NoAppException",
+          "find_best_app"
+        ]
+      },
+      "priority": 0.5537,
+      "priority_breakdown": {
+        "centrality": 0.4331,
+        "complexity": 1,
+        "size": 0.8252,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.5537
+      },
+      "context_budget_kb": 52,
+      "oversize": false,
+      "base_priority": 0.5537,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 3,
+      "rank_after": 3
+    },
+    {
+      "id": "T-flask.config",
+      "type": "module",
+      "primary_module": "flask.config",
+      "facade": "playground/flask/src/flask/config.py",
+      "files_to_read": [
+        "playground/flask/src/flask/config.py"
+      ],
+      "exports": [
+        "ConfigAttribute",
+        "Config"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 367,
+        "sloc": 141,
+        "comments": 6,
+        "blank": 81,
+        "function_count": 16,
+        "max_cc": 7,
+        "avg_cc": 3.06,
+        "high_cc_funcs": [],
+        "mi": 57.45,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 17,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/flask/src/flask/config.py",
+        "exports": [
+          "ConfigAttribute",
+          "Config"
+        ]
+      },
+      "priority": 0.4678,
+      "priority_breakdown": {
+        "centrality": 0.0417,
+        "complexity": 0.391,
+        "size": 0.6937,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2339
+      },
+      "context_budget_kb": 19,
+      "oversize": false,
+      "base_priority": 0.2339,
+      "scout_boost": 1,
+      "scout_observations_count": 3,
+      "scout_boost_breakdown": {
+        "B15": 2,
+        "B16": 1
+      },
+      "rank_changed": true,
+      "rank_before": 12,
+      "rank_after": 4
+    },
+    {
+      "id": "T-flask.globals",
+      "type": "module",
+      "primary_module": "flask.globals",
+      "facade": "playground/flask/src/flask/globals.py",
+      "files_to_read": [
+        "playground/flask/src/flask/globals.py"
+      ],
+      "exports": [],
+      "neighbors": [
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 6,
+          "edge_direction": "both",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 5,
+          "edge_direction": "in",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 4,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 3,
+          "edge_direction": "both",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 77,
+        "sloc": 56,
+        "comments": 8,
+        "blank": 19,
+        "function_count": 8,
+        "max_cc": 2,
+        "avg_cc": 1.25,
+        "high_cc_funcs": [],
+        "mi": 79.5,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 12,
+        "out_degree": 4,
+        "betweenness": 0.2419,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "hub",
+        "facade": "playground/flask/src/flask/globals.py",
+        "exports": []
+      },
+      "priority": 0.4175,
+      "priority_breakdown": {
+        "centrality": 1,
+        "complexity": 0.1359,
+        "size": 0.5115,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.4175
+      },
+      "context_budget_kb": 10,
+      "oversize": false,
+      "base_priority": 0.4175,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 4,
+      "rank_after": 5
+    },
+    {
+      "id": "T-flask.wrappers",
+      "type": "module",
+      "primary_module": "flask.wrappers",
+      "facade": "playground/flask/src/flask/wrappers.py",
+      "files_to_read": [
+        "playground/flask/src/flask/wrappers.py"
+      ],
+      "exports": [
+        "json",
+        "current_app",
+        "Request",
+        "Response"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.debughelpers",
+          "facade": "playground/flask/src/flask/debughelpers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "Blueprint",
+            "App",
+            "UnexpectedUnicodeError",
+            "DebugFilesKeyError",
+            "FormDataRoutingRedirect"
+          ]
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": []
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 257,
+        "sloc": 92,
+        "comments": 27,
+        "blank": 63,
+        "function_count": 14,
+        "max_cc": 5,
+        "avg_cc": 2.57,
+        "high_cc_funcs": [],
+        "mi": 56.42,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 9,
+        "out_degree": 4,
+        "betweenness": 0.0993,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "hub",
+        "facade": "playground/flask/src/flask/wrappers.py",
+        "exports": [
+          "json",
+          "current_app",
+          "Request",
+          "Response"
+        ]
+      },
+      "priority": 0.3631,
+      "priority_breakdown": {
+        "centrality": 0.5803,
+        "complexity": 0.304,
+        "size": 0.652,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3631
+      },
+      "context_budget_kb": 17,
+      "oversize": false,
+      "base_priority": 0.3631,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 5,
+      "rank_after": 6
+    },
+    {
+      "id": "T-flask.debughelpers",
+      "type": "module",
+      "primary_module": "flask.debughelpers",
+      "facade": "playground/flask/src/flask/debughelpers.py",
+      "files_to_read": [
+        "playground/flask/src/flask/debughelpers.py"
+      ],
+      "exports": [
+        "Blueprint",
+        "App",
+        "UnexpectedUnicodeError",
+        "DebugFilesKeyError",
+        "FormDataRoutingRedirect"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.templating",
+          "facade": "playground/flask/src/flask/templating.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "AppContext",
+            "app_ctx",
+            "stream_with_context",
+            "before_render_template",
+            "template_rendered"
+          ]
+        },
+        {
+          "id": "flask.blueprints",
+          "facade": "playground/flask/src/flask/blueprints.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "AppGroup",
+            "current_app",
+            "send_from_directory",
+            "SansioBlueprint",
+            "BlueprintSetupState"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": []
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 179,
+        "sloc": 129,
+        "comments": 1,
+        "blank": 33,
+        "function_count": 9,
+        "max_cc": 13,
+        "avg_cc": 4.11,
+        "high_cc_funcs": [
+          {
+            "name": "explain_template_loading_attempts",
+            "complexity": 13,
+            "rank": "C",
+            "line": 124,
+            "file": "src/flask/debughelpers.py"
+          }
+        ],
+        "mi": 56.85,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 3,
+        "out_degree": 3,
+        "betweenness": 0.0388,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/debughelpers.py",
+        "exports": [
+          "Blueprint",
+          "App",
+          "UnexpectedUnicodeError",
+          "DebugFilesKeyError",
+          "FormDataRoutingRedirect"
+        ]
+      },
+      "priority": 0.3526,
+      "priority_breakdown": {
+        "centrality": 0.2052,
+        "complexity": 0.6651,
+        "size": 0.6097,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3526
+      },
+      "context_budget_kb": 14,
+      "oversize": false,
+      "base_priority": 0.3526,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 6,
+      "rank_after": 7
+    },
+    {
+      "id": "T-flask.helpers",
+      "type": "module",
+      "primary_module": "flask.helpers",
+      "facade": "playground/flask/src/flask/helpers.py",
+      "files_to_read": [
+        "playground/flask/src/flask/helpers.py"
+      ],
+      "exports": [
+        "app_ctx",
+        "current_app",
+        "request",
+        "session",
+        "message_flashed"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 10,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 5,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 5,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        },
+        {
+          "id": "flask.cli",
+          "facade": "playground/flask/src/flask/cli.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "current_app",
+            "get_debug_flag",
+            "get_load_dotenv",
+            "NoAppException",
+            "find_best_app"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 682,
+        "sloc": 219,
+        "comments": 31,
+        "blank": 148,
+        "function_count": 22,
+        "max_cc": 10,
+        "avg_cc": 2.27,
+        "high_cc_funcs": [
+          {
+            "name": "get_root_path",
+            "complexity": 10,
+            "rank": "B",
+            "line": 587,
+            "file": "src/flask/helpers.py"
+          }
+        ],
+        "mi": 46.5,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 7,
+        "out_degree": 3,
+        "betweenness": 0.0134,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "utility",
+        "facade": "playground/flask/src/flask/helpers.py",
+        "exports": [
+          "app_ctx",
+          "current_app",
+          "request",
+          "session",
+          "message_flashed"
+        ]
+      },
+      "priority": 0.3498,
+      "priority_breakdown": {
+        "centrality": 0.3194,
+        "complexity": 0.4636,
+        "size": 0.7663,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.3498
+      },
+      "context_budget_kb": 34,
+      "oversize": false,
+      "base_priority": 0.3498,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 7,
+      "rank_after": 8
+    },
+    {
+      "id": "T-flask.ctx",
+      "type": "module",
+      "primary_module": "flask.ctx",
+      "facade": "playground/flask/src/flask/ctx.py",
+      "files_to_read": [
+        "playground/flask/src/flask/ctx.py"
+      ],
+      "exports": [
+        "ft",
+        "appcontext_popped",
+        "appcontext_pushed",
+        "after_this_request",
+        "copy_current_request_context"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 4,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 3,
+          "edge_direction": "both",
+          "exports": []
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.signals",
+          "facade": "playground/flask/src/flask/signals.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 540,
+        "sloc": 206,
+        "comments": 13,
+        "blank": 136,
+        "function_count": 29,
+        "max_cc": 7,
+        "avg_cc": 2.03,
+        "high_cc_funcs": [],
+        "mi": 49.53,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 4,
+        "out_degree": 7,
+        "betweenness": 0.0346,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "hub",
+        "facade": "playground/flask/src/flask/ctx.py",
+        "exports": [
+          "ft",
+          "appcontext_popped",
+          "appcontext_pushed",
+          "after_this_request",
+          "copy_current_request_context"
+        ]
+      },
+      "priority": 0.2797,
+      "priority_breakdown": {
+        "centrality": 0.2382,
+        "complexity": 0.3249,
+        "size": 0.7389,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2797
+      },
+      "context_budget_kb": 28,
+      "oversize": false,
+      "base_priority": 0.2797,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 8,
+      "rank_after": 9
+    },
+    {
+      "id": "T-flask.sessions",
+      "type": "module",
+      "primary_module": "flask.sessions",
+      "facade": "playground/flask/src/flask/sessions.py",
+      "files_to_read": [
+        "playground/flask/src/flask/sessions.py"
+      ],
+      "exports": [
+        "TaggedJSONSerializer",
+        "SessionMixin",
+        "SecureCookieSession",
+        "NullSession",
+        "SessionInterface"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 3,
+          "edge_direction": "both",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.testing",
+          "facade": "playground/flask/src/flask/testing.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ScriptInfo",
+            "SessionMixin",
+            "EnvironBuilder",
+            "FlaskClient",
+            "FlaskCliRunner"
+          ]
+        },
+        {
+          "id": "flask.json.tag",
+          "facade": "playground/flask/src/flask/json/tag.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "dumps",
+            "loads",
+            "JSONTag",
+            "TagDict",
+            "PassDict"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 385,
+        "sloc": 158,
+        "comments": 43,
+        "blank": 75,
+        "function_count": 26,
+        "max_cc": 5,
+        "avg_cc": 1.81,
+        "high_cc_funcs": [],
+        "mi": 59.25,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 4,
+        "out_degree": 3,
+        "betweenness": 0.0434,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "utility",
+        "facade": "playground/flask/src/flask/sessions.py",
+        "exports": [
+          "TaggedJSONSerializer",
+          "SessionMixin",
+          "SecureCookieSession",
+          "NullSession",
+          "SessionInterface"
+        ]
+      },
+      "priority": 0.2584,
+      "priority_breakdown": {
+        "centrality": 0.2564,
+        "complexity": 0.2552,
+        "size": 0.6993,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2584
+      },
+      "context_budget_kb": 22,
+      "oversize": false,
+      "base_priority": 0.2584,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 9,
+      "rank_after": 10
+    },
+    {
+      "id": "T-flask.testing",
+      "type": "module",
+      "primary_module": "flask.testing",
+      "facade": "playground/flask/src/flask/testing.py",
+      "files_to_read": [
+        "playground/flask/src/flask/testing.py"
+      ],
+      "exports": [
+        "ScriptInfo",
+        "SessionMixin",
+        "EnvironBuilder",
+        "FlaskClient",
+        "FlaskCliRunner"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 6,
+          "edge_direction": "both",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.cli",
+          "facade": "playground/flask/src/flask/cli.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "current_app",
+            "get_debug_flag",
+            "get_load_dotenv",
+            "NoAppException",
+            "find_best_app"
+          ]
+        },
+        {
+          "id": "flask.sessions",
+          "facade": "playground/flask/src/flask/sessions.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "TaggedJSONSerializer",
+            "SessionMixin",
+            "SecureCookieSession",
+            "NullSession",
+            "SessionInterface"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 298,
+        "sloc": 170,
+        "comments": 10,
+        "blank": 61,
+        "function_count": 15,
+        "max_cc": 9,
+        "avg_cc": 3.07,
+        "high_cc_funcs": [],
+        "mi": 60.64,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 3,
+        "betweenness": 0,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/testing.py",
+        "exports": [
+          "ScriptInfo",
+          "SessionMixin",
+          "EnvironBuilder",
+          "FlaskClient",
+          "FlaskCliRunner"
+        ]
+      },
+      "priority": 0.2471,
+      "priority_breakdown": {
+        "centrality": 0.0417,
+        "complexity": 0.4472,
+        "size": 0.6693,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2471
+      },
+      "context_budget_kb": 17,
+      "oversize": false,
+      "base_priority": 0.2471,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 10,
+      "rank_after": 11
+    },
+    {
+      "id": "T-flask.views",
+      "type": "module",
+      "primary_module": "flask.views",
+      "facade": "playground/flask/src/flask/views.py",
+      "files_to_read": [
+        "playground/flask/src/flask/views.py"
+      ],
+      "exports": [
+        "ft",
+        "current_app",
+        "request",
+        "View",
+        "MethodView"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.typing",
+          "facade": "playground/flask/src/flask/typing.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": []
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 191,
+        "sloc": 61,
+        "comments": 38,
+        "blank": 45,
+        "function_count": 6,
+        "max_cc": 7,
+        "avg_cc": 4.5,
+        "high_cc_funcs": [],
+        "mi": 60.69,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 2,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 18,
+        "role": "entry",
+        "facade": "playground/flask/src/flask/views.py",
+        "exports": [
+          "ft",
+          "current_app",
+          "request",
+          "View",
+          "MethodView"
+        ]
+      },
+      "priority": 0.2376,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.4835,
+        "size": 0.6173,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2376
+      },
+      "context_budget_kb": 13,
+      "oversize": false,
+      "base_priority": 0.2376,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": true,
+      "rank_before": 11,
+      "rank_after": 12
+    },
+    {
+      "id": "T-flask.json",
+      "type": "module",
+      "primary_module": "flask.json",
+      "facade": "playground/flask/src/flask/json/__init__.py",
+      "files_to_read": [
+        "playground/flask/src/flask/json/__init__.py"
+      ],
+      "exports": [
+        "current_app",
+        "dumps",
+        "dump",
+        "loads",
+        "load"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.json.tag",
+          "facade": "playground/flask/src/flask/json/tag.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "dumps",
+            "loads",
+            "JSONTag",
+            "TagDict",
+            "PassDict"
+          ]
+        },
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 2,
+          "edge_direction": "both",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.json.provider",
+          "facade": "playground/flask/src/flask/json/provider.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "JSONProvider",
+            "DefaultJSONProvider"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 170,
+        "sloc": 28,
+        "comments": 2,
+        "blank": 48,
+        "function_count": 5,
+        "max_cc": 2,
+        "avg_cc": 1.8,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 3,
+        "out_degree": 3,
+        "betweenness": 0.0816,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/json/__init__.py",
+        "exports": [
+          "current_app",
+          "dumps",
+          "dump",
+          "loads",
+          "load"
+        ]
+      },
+      "priority": 0.23,
+      "priority_breakdown": {
+        "centrality": 0.2937,
+        "complexity": 0.1712,
+        "size": 0.6037,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.23
+      },
+      "context_budget_kb": 13,
+      "oversize": false,
+      "base_priority": 0.23,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 13,
+      "rank_after": 13
+    },
+    {
+      "id": "B-pair-flask_flask.signals",
+      "type": "boundary",
+      "modules": [
+        "flask",
+        "flask.signals"
+      ],
+      "files_to_read": [
+        "playground/flask/src/flask/__init__.py",
+        "playground/flask/src/flask/signals.py"
+      ],
+      "trigger": "heavy_mutual_pair",
+      "trigger_evidence": {
+        "weight_a_to_b": 10,
+        "weight_b_to_a": 10,
+        "weight_total": 20
+      },
+      "priority": 0.2127,
+      "priority_breakdown": {
+        "centrality": 0.3507,
+        "complexity": 0,
+        "size": 0.4331,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2127
+      },
+      "context_budget_kb": 6,
+      "oversize": false,
+      "base_priority": 0.2127,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 14,
+      "rank_after": 14
+    },
+    {
+      "id": "T-flask.json.provider",
+      "type": "module",
+      "primary_module": "flask.json.provider",
+      "facade": "playground/flask/src/flask/json/provider.py",
+      "files_to_read": [
+        "playground/flask/src/flask/json/provider.py"
+      ],
+      "exports": [
+        "JSONProvider",
+        "DefaultJSONProvider"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.json",
+          "facade": "playground/flask/src/flask/json/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "current_app",
+            "dumps",
+            "dump",
+            "loads",
+            "load"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 215,
+        "sloc": 69,
+        "comments": 2,
+        "blank": 52,
+        "function_count": 13,
+        "max_cc": 7,
+        "avg_cc": 2.38,
+        "high_cc_funcs": [],
+        "mi": 58.28,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 17,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/flask/src/flask/json/provider.py",
+        "exports": [
+          "JSONProvider",
+          "DefaultJSONProvider"
+        ]
+      },
+      "priority": 0.2114,
+      "priority_breakdown": {
+        "centrality": 0.0417,
+        "complexity": 0.3473,
+        "size": 0.6311,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2114
+      },
+      "context_budget_kb": 13,
+      "oversize": false,
+      "base_priority": 0.2114,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 15,
+      "rank_after": 15
+    },
+    {
+      "id": "T-flask.templating",
+      "type": "module",
+      "primary_module": "flask.templating",
+      "facade": "playground/flask/src/flask/templating.py",
+      "files_to_read": [
+        "playground/flask/src/flask/templating.py"
+      ],
+      "exports": [
+        "AppContext",
+        "app_ctx",
+        "stream_with_context",
+        "before_render_template",
+        "template_rendered"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 4,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.signals",
+          "facade": "playground/flask/src/flask/signals.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.debughelpers",
+          "facade": "playground/flask/src/flask/debughelpers.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "Blueprint",
+            "App",
+            "UnexpectedUnicodeError",
+            "DebugFilesKeyError",
+            "FormDataRoutingRedirect"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 212,
+        "sloc": 129,
+        "comments": 3,
+        "blank": 46,
+        "function_count": 16,
+        "max_cc": 5,
+        "avg_cc": 2.31,
+        "high_cc_funcs": [],
+        "mi": 62.48,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 2,
+        "out_degree": 5,
+        "betweenness": 0.0009,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/templating.py",
+        "exports": [
+          "AppContext",
+          "app_ctx",
+          "stream_with_context",
+          "before_render_template",
+          "template_rendered"
+        ]
+      },
+      "priority": 0.2062,
+      "priority_breakdown": {
+        "centrality": 0.0852,
+        "complexity": 0.2873,
+        "size": 0.6295,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.2062
+      },
+      "context_budget_kb": 15,
+      "oversize": false,
+      "base_priority": 0.2062,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 16,
+      "rank_after": 16
+    },
+    {
+      "id": "T-flask.blueprints",
+      "type": "module",
+      "primary_module": "flask.blueprints",
+      "facade": "playground/flask/src/flask/blueprints.py",
+      "files_to_read": [
+        "playground/flask/src/flask/blueprints.py"
+      ],
+      "exports": [
+        "AppGroup",
+        "current_app",
+        "send_from_directory",
+        "SansioBlueprint",
+        "BlueprintSetupState"
+      ],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.cli",
+          "facade": "playground/flask/src/flask/cli.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "current_app",
+            "get_debug_flag",
+            "get_load_dotenv",
+            "NoAppException",
+            "find_best_app"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask.wrappers",
+          "facade": "playground/flask/src/flask/wrappers.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "json",
+            "current_app",
+            "Request",
+            "Response"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 128,
+        "sloc": 63,
+        "comments": 13,
+        "blank": 26,
+        "function_count": 5,
+        "max_cc": 3,
+        "avg_cc": 2.4,
+        "high_cc_funcs": [],
+        "mi": 81.73,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 2,
+        "out_degree": 4,
+        "betweenness": 0.0178,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/blueprints.py",
+        "exports": [
+          "AppGroup",
+          "current_app",
+          "send_from_directory",
+          "SansioBlueprint",
+          "BlueprintSetupState"
+        ]
+      },
+      "priority": 0.1929,
+      "priority_breakdown": {
+        "centrality": 0.1201,
+        "complexity": 0.2375,
+        "size": 0.5706,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1929
+      },
+      "context_budget_kb": 12,
+      "oversize": false,
+      "base_priority": 0.1929,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 17,
+      "rank_after": 17
+    },
+    {
+      "id": "T-flask.json.tag",
+      "type": "module",
+      "primary_module": "flask.json.tag",
+      "facade": "playground/flask/src/flask/json/tag.py",
+      "files_to_read": [
+        "playground/flask/src/flask/json/tag.py"
+      ],
+      "exports": [
+        "dumps",
+        "loads",
+        "JSONTag",
+        "TagDict",
+        "PassDict"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.json",
+          "facade": "playground/flask/src/flask/json/__init__.py",
+          "edge_weight": 2,
+          "edge_direction": "out",
+          "exports": [
+            "current_app",
+            "dumps",
+            "dump",
+            "loads",
+            "load"
+          ]
+        },
+        {
+          "id": "flask.sessions",
+          "facade": "playground/flask/src/flask/sessions.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "TaggedJSONSerializer",
+            "SessionMixin",
+            "SecureCookieSession",
+            "NullSession",
+            "SessionInterface"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 327,
+        "sloc": 154,
+        "comments": 9,
+        "blank": 91,
+        "function_count": 44,
+        "max_cc": 5,
+        "avg_cc": 1.75,
+        "high_cc_funcs": [],
+        "mi": 58.88,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 1,
+        "betweenness": 0.0039,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/json/tag.py",
+        "exports": [
+          "dumps",
+          "loads",
+          "JSONTag",
+          "TagDict",
+          "PassDict"
+        ]
+      },
+      "priority": 0.1923,
+      "priority_breakdown": {
+        "centrality": 0.0497,
+        "complexity": 0.2513,
+        "size": 0.6802,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1923
+      },
+      "context_budget_kb": 18,
+      "oversize": false,
+      "base_priority": 0.1923,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 18,
+      "rank_after": 18
+    },
+    {
+      "id": "T-flask.logging",
+      "type": "module",
+      "primary_module": "flask.logging",
+      "facade": "playground/flask/src/flask/logging.py",
+      "files_to_read": [
+        "playground/flask/src/flask/logging.py"
+      ],
+      "exports": [
+        "request",
+        "wsgi_errors_stream",
+        "has_level_handler",
+        "create_logger"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": []
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 79,
+        "sloc": 34,
+        "comments": 6,
+        "blank": 24,
+        "function_count": 3,
+        "max_cc": 5,
+        "avg_cc": 3.67,
+        "high_cc_funcs": [],
+        "mi": 82.53,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 1,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 18,
+        "role": "entry",
+        "facade": "playground/flask/src/flask/logging.py",
+        "exports": [
+          "request",
+          "wsgi_errors_stream",
+          "has_level_handler",
+          "create_logger"
+        ]
+      },
+      "priority": 0.1896,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0.3746,
+        "size": 0.5145,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1896
+      },
+      "context_budget_kb": 8,
+      "oversize": false,
+      "base_priority": 0.1896,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 19,
+      "rank_after": 19
+    },
+    {
+      "id": "T-flask",
+      "type": "module",
+      "primary_module": "flask",
+      "facade": "playground/flask/src/flask/__init__.py",
+      "files_to_read": [
+        "playground/flask/src/flask/__init__.py"
+      ],
+      "exports": [
+        "json",
+        "Flask",
+        "Blueprint",
+        "Config",
+        "after_this_request"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 10,
+          "edge_direction": "out",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        },
+        {
+          "id": "flask.signals",
+          "facade": "playground/flask/src/flask/signals.py",
+          "edge_weight": 10,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 4,
+          "edge_direction": "out",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.globals",
+          "facade": "playground/flask/src/flask/globals.py",
+          "edge_weight": 4,
+          "edge_direction": "out",
+          "exports": []
+        },
+        {
+          "id": "flask.templating",
+          "facade": "playground/flask/src/flask/templating.py",
+          "edge_weight": 4,
+          "edge_direction": "out",
+          "exports": [
+            "AppContext",
+            "app_ctx",
+            "stream_with_context",
+            "before_render_template",
+            "template_rendered"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 39,
+        "sloc": 39,
+        "comments": 0,
+        "blank": 0,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 1,
+        "out_degree": 10,
+        "betweenness": 0.0689,
+        "transitive_in_degree": 16,
+        "transitive_out_degree": 17,
+        "role": "regular",
+        "facade": "playground/flask/src/flask/__init__.py",
+        "exports": [
+          "json",
+          "Flask",
+          "Blueprint",
+          "Config",
+          "after_this_request"
+        ]
+      },
+      "priority": 0.1202,
+      "priority_breakdown": {
+        "centrality": 0.1841,
+        "complexity": 0,
+        "size": 0.4331,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1202
+      },
+      "context_budget_kb": 8,
+      "oversize": false,
+      "base_priority": 0.1202,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 20,
+      "rank_after": 20
+    },
+    {
+      "id": "T-flask.typing",
+      "type": "module",
+      "primary_module": "flask.typing",
+      "facade": "playground/flask/src/flask/typing.py",
+      "files_to_read": [
+        "playground/flask/src/flask/typing.py"
+      ],
+      "exports": [],
+      "neighbors": [
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.views",
+          "facade": "playground/flask/src/flask/views.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "ft",
+            "current_app",
+            "request",
+            "View",
+            "MethodView"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 87,
+        "sloc": 64,
+        "comments": 20,
+        "blank": 10,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 79.29,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 3,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 17,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/flask/src/flask/typing.py",
+        "exports": []
+      },
+      "priority": 0.1164,
+      "priority_breakdown": {
+        "centrality": 0.125,
+        "complexity": 0,
+        "size": 0.5257,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1164
+      },
+      "context_budget_kb": 9,
+      "oversize": false,
+      "base_priority": 0.1164,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 21,
+      "rank_after": 21
+    },
+    {
+      "id": "T-flask.signals",
+      "type": "module",
+      "primary_module": "flask.signals",
+      "facade": "playground/flask/src/flask/signals.py",
+      "files_to_read": [
+        "playground/flask/src/flask/signals.py"
+      ],
+      "exports": [],
+      "neighbors": [
+        {
+          "id": "flask",
+          "facade": "playground/flask/src/flask/__init__.py",
+          "edge_weight": 10,
+          "edge_direction": "in",
+          "exports": [
+            "json",
+            "Flask",
+            "Blueprint",
+            "Config",
+            "after_this_request"
+          ]
+        },
+        {
+          "id": "flask.app",
+          "facade": "playground/flask/src/flask/app.py",
+          "edge_weight": 5,
+          "edge_direction": "in",
+          "exports": [
+            "cli",
+            "ft",
+            "AppContext",
+            "app_ctx",
+            "g"
+          ]
+        },
+        {
+          "id": "flask.ctx",
+          "facade": "playground/flask/src/flask/ctx.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "ft",
+            "appcontext_popped",
+            "appcontext_pushed",
+            "after_this_request",
+            "copy_current_request_context"
+          ]
+        },
+        {
+          "id": "flask.templating",
+          "facade": "playground/flask/src/flask/templating.py",
+          "edge_weight": 2,
+          "edge_direction": "in",
+          "exports": [
+            "AppContext",
+            "app_ctx",
+            "stream_with_context",
+            "before_render_template",
+            "template_rendered"
+          ]
+        },
+        {
+          "id": "flask.helpers",
+          "facade": "playground/flask/src/flask/helpers.py",
+          "edge_weight": 1,
+          "edge_direction": "in",
+          "exports": [
+            "app_ctx",
+            "current_app",
+            "request",
+            "session",
+            "message_flashed"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 17,
+        "sloc": 13,
+        "comments": 1,
+        "blank": 3,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 5,
+        "out_degree": 0,
+        "betweenness": 0,
+        "transitive_in_degree": 17,
+        "transitive_out_degree": 0,
+        "role": "leaf",
+        "facade": "playground/flask/src/flask/signals.py",
+        "exports": []
+      },
+      "priority": 0.1134,
+      "priority_breakdown": {
+        "centrality": 0.2083,
+        "complexity": 0,
+        "size": 0.3394,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.1134
+      },
+      "context_budget_kb": 7,
+      "oversize": false,
+      "base_priority": 0.1134,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 22,
+      "rank_after": 22
+    },
+    {
+      "id": "T-flask.__main__",
+      "type": "module",
+      "primary_module": "flask.__main__",
+      "facade": "playground/flask/src/flask/__main__.py",
+      "files_to_read": [
+        "playground/flask/src/flask/__main__.py"
+      ],
+      "exports": [
+        "main"
+      ],
+      "neighbors": [
+        {
+          "id": "flask.cli",
+          "facade": "playground/flask/src/flask/cli.py",
+          "edge_weight": 1,
+          "edge_direction": "out",
+          "exports": [
+            "current_app",
+            "get_debug_flag",
+            "get_load_dotenv",
+            "NoAppException",
+            "find_best_app"
+          ]
+        }
+      ],
+      "signals": {
+        "files": 1,
+        "in_graph": true,
+        "loc": 3,
+        "sloc": 2,
+        "comments": 0,
+        "blank": 1,
+        "function_count": 0,
+        "max_cc": 0,
+        "avg_cc": 0,
+        "high_cc_funcs": [],
+        "mi": 100,
+        "mi_rank": "A"
+      },
+      "metrics": {
+        "in_degree": 0,
+        "out_degree": 1,
+        "betweenness": 0,
+        "transitive_in_degree": 0,
+        "transitive_out_degree": 18,
+        "role": "entry",
+        "facade": "playground/flask/src/flask/__main__.py",
+        "exports": [
+          "main"
+        ]
+      },
+      "priority": 0.0244,
+      "priority_breakdown": {
+        "centrality": 0,
+        "complexity": 0,
+        "size": 0.1628,
+        "user_focus": 0,
+        "kind_bonus": 1,
+        "raw": 0.0244
+      },
+      "context_budget_kb": 5,
+      "oversize": false,
+      "base_priority": 0.0244,
+      "scout_boost": 0,
+      "scout_observations_count": 0,
+      "scout_boost_breakdown": {},
+      "rank_changed": false,
+      "rank_before": 23,
+      "rank_after": 23
+    }
+  ],
+  "rescore": {
+    "schema_version": 1,
+    "run_id": "task_20260506_2140",
+    "config": {
+      "schema_version": 1,
+      "smell_weights": {
+        "B14": 0.5,
+        "B15": 0.5,
+        "B16": 0.4,
+        "B9": 0.3,
+        "B11": 0.3,
+        "B12": 0.3,
+        "B22": 0.3,
+        "B1": 0.25,
+        "B2": 0.25,
+        "B3": 0.25,
+        "B10": 0.25,
+        "B7": 0.2,
+        "B8": 0.2,
+        "B19": 0.2,
+        "B23": 0.2,
+        "B24": 0.2,
+        "A1": 0.2,
+        "A3": 0.2,
+        "A5": 0.2,
+        "A7": 0.2,
+        "A8": 0.2,
+        "A2": 0.15,
+        "A4": 0.15,
+        "A6": 0.15,
+        "B4": 0.15,
+        "B5": 0.15,
+        "B21": 0.15,
+        "B6": 0.1,
+        "B13": 0.1,
+        "B17": 0.1,
+        "B18": 0.1,
+        "B20": 0.05
+      },
+      "default_weight": 0.1,
+      "max_boost": 1,
+      "mode": "multiplicative",
+      "_doc": "Post-scout rescoring weights. After planner-scout enriches each brief with scout_observations, the rescore_tasks tool walks every task and computes scout_boost = sum(smell_weights[hit.smell_hint]) saturated at max_boost. final_priority = base_priority * (1 + scout_boost) for mode=multiplicative, base_priority + scout_boost for mode=additive. Override any field; missing fields fall back to baked-in defaults inside lib/rescore.ts.",
+      "_doc_default_weight": "Used when an observation has no smell_hint or its smell_hint is not in the table above. Keeps open-vocabulary kinds from being free.",
+      "_doc_max_boost": "Per-task ceiling on summed boost. With max_boost=1.0 in multiplicative mode, a task can at most double its base_priority. Lower this if you want centrality to dominate; raise it (e.g. 2.0) if scout findings should dwarf base ranking.",
+      "_doc_mode": "'multiplicative' multiplies base_priority by (1 + boost) — proportional bumps, hub modules still win on ties. 'additive' adds boost to base_priority — equal absolute bumps for everyone, useful when base_priority is already very small."
+    },
+    "stats": {
+      "rescored_tasks": 24,
+      "skipped_no_brief": 0,
+      "boost_saturated": 1,
+      "rank_changes": 9,
+      "moved_into_top10": [
+        "T-flask.config"
+      ],
+      "moved_out_of_top10": [
+        "T-flask.sessions"
+      ]
+    }
+  }
+}

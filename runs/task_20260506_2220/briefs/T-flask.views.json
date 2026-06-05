@@ -1,0 +1,85 @@
+{
+  "task_id": "T-flask.views",
+  "task_type": "module",
+  "module": "flask.views",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/views.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "assert_statement",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 190,
+      "snippet": "assert meth is not None, f\"Unimplemented method {request.method!r}\"",
+      "note": "Assert statement outside a test — disabled under `python -O`. See B5."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "refused_bequest",
+      "smell_hint": "A8",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 83,
+      "snippet": "raise NotImplementedError()",
+      "note": "Base View class requires subclasses to implement dispatch_request - classic template method pattern that may indicate refused bequest if subclasses don't properly override."
+    },
+    {
+      "kind": "mutable_class_attribute",
+      "smell_hint": "B10",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 64,
+      "snippet": "decorators: t.ClassVar[list[t.Callable[..., t.Any]]] = []",
+      "note": "Mutable default class attribute `decorators = []` shared across all View subclasses - modifications affect all instances."
+    },
+    {
+      "kind": "method_count_observation",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/views.py",
+      "line": 30,
+      "snippet": "def dispatch_request(self, name):",
+      "note": "Module has 9 method definitions in 61 SLOC - moderate method density for view base classes."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A8",
+      "pattern": "raise\\s+NotImplementedError",
+      "hits": 1
+    },
+    {
+      "smell_hint": "A1",
+      "pattern": "^\\s*(async\\s+)?def\\s+\\w+",
+      "hits": 9
+    },
+    {
+      "smell_hint": "A3",
+      "pattern": "^class\\s+\\w+",
+      "hits": 2
+    },
+    {
+      "smell_hint": "B19",
+      "pattern": "def __eq__\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B7/B8",
+      "pattern": "def \\w+\\(.*\\)\\s*->\\s*(\\w+)",
+      "hits": 5
+    },
+    {
+      "smell_hint": "B10",
+      "pattern": "^class[\\s\\S]*?\\n\\s+\\w+\\s*=\\s*(\\[\\]|\\{\\}|set\\()",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "flask.views provides class-based view abstractions with View and MethodView base classes. The module shows classic template method pattern with NotImplementedError in base dispatch_request (A8 smell). A mutable class attribute `decorators = []` (B10) creates shared state across all View subclasses. The existing structural observation flags an assert statement (B5) for unimplemented HTTP methods. With 61 SLOC and 2 classes, this is a focused module implementing the class-based view pattern. The searcher should examine whether the mutable class attribute poses actual risk and whether the template method pattern is properly implemented.",
+  "open_questions": [
+    "Line 64 shows `decorators: t.ClassVar[list[t.Callable[..., t.Any]]] = []` - does this mutable default cause issues when subclasses modify the list?",
+    "The NotImplementedError at line 83 enforces template method pattern - do all subclasses properly implement dispatch_request or are there incomplete implementations?",
+    "The assert at line 190 validates HTTP method dispatch - should this be a runtime check instead of assert?",
+    "With View and MethodView as the only classes, is the module appropriately scoped or should view-related utilities be consolidated here?"
+  ]
+}

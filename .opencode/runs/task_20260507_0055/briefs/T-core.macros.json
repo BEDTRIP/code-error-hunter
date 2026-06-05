@@ -1,0 +1,62 @@
+{
+  "task_id": "T-core.macros",
+  "task_type": "module",
+  "module": "core.macros",
+  "modules": [],
+  "files": [
+    "playground/ksrs_saxs_copy/core/macros/__init__.py"
+  ],
+  "metric_observations": [],
+  "graph_observations": [
+    {
+      "kind": "isolated",
+      "value": "isolated",
+      "comparison": "role = isolated",
+      "note": "No incoming or outgoing imports inside the analyzed scope. May be unused, or imported via a non-static mechanism."
+    }
+  ],
+  "structural_observations": [],
+  "scout_observations": [
+    {
+      "kind": "completely_empty_init",
+      "smell_hint": "A4",
+      "file": "playground/ksrs_saxs_copy/core/macros/__init__.py",
+      "line": 1,
+      "snippet": "",
+      "note": "Package __init__.py is completely empty (0 bytes content). This may indicate missing exports for the macros subpackage."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B12",
+      "pattern": "def __init__\\([\\s\\S]*?\\braise\\b",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B21",
+      "pattern": "print\\(",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B5",
+      "pattern": "assert\\s+\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "The `core.macros` module is an empty __init__.py file (0 bytes) serving as a package marker. According to the project map, this package contains `core.macros.saxs_motion` (23 SLOC, 2 functions) which implements a `home` macro class. The empty __init__.py suggests the package may not be designed for star imports or may rely on explicit imports of submodules. As a completely empty file, there are no code smells to audit within this specific file. The searcher should verify whether the empty __init__.py is intentional or if exports from `saxs_motion.py` should be re-exported at the package level.",
+  "open_questions": [
+    "Should `core.macros/__init__.py` re-export the `home` macro from `core.macros.saxs_motion` to enable `from core.macros import home` imports?",
+    "Is the empty __init__.py intentional for namespace isolation, or is it an oversight given the presence of `saxs_motion.py` with actual functionality?",
+    "Are there any import patterns in the codebase that expect `core.macros` to provide specific attributes that would need to be added to __init__.py?"
+  ]
+}

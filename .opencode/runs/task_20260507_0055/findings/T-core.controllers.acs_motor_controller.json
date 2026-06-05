@@ -1,0 +1,159 @@
+{
+  "task_id": "T-core.controllers.acs_motor_controller",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "This module implements a Sardana MotorController for ACS (Advanced Control Systems) motor devices, wrapping ACSMotor Tango devices to provide Sardana-compatible motor control. It manages up to 8 motor axes, communicates with Tango device servers, handles state transitions, parameter management, and error recovery for a scientific beamline (SAXS) environment. The brief highlighted high cyclomatic complexity (3 functions with CC ≥ 10) and 4 instances of overly broad exception handling. The code depends on core.device_servers.acs_logging for debugging decorators.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "ACSMotorController.SendToCtrl (CC=15) is a Long Method that handles multiple command types with complex string parsing and conditional logic.",
+      "source": "brief.metric_observations[2]",
+      "outcome": "confirmed",
+      "evidence_note": "Method parses commands, validates axis, checks axis existence, handles 4 command types with different logic, builds multi-line status reports with optional attributes, and has nested try-except."
+    },
+    {
+      "id": "H2",
+      "statement": "ACSMotorController.GetAxisPar (CC=12) is a Long Method with many parameter-specific branches.",
+      "source": "brief.metric_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Method has 8+ branches for different parameter names (velocity, acceleration, deceleration, base_rate, backlash, step_per_unit, offset), maps some to same attribute, returns hardcoded defaults, falls back to superclass."
+    },
+    {
+      "id": "H3",
+      "statement": "ACSMotorController.StateOne (CC=10) is a Long Method with multiple try-except blocks for limit checking and state mapping.",
+      "source": "brief.metric_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Method checks right/left limits with try-except, gets Tango state/status, maps 3 Tango states to Sardana states, returns tuple with state, status, limit_switches."
+    },
+    {
+      "id": "H4",
+      "statement": "The 4 'except Exception as e:' catches are overly broad (B4).",
+      "source": "brief.structural_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 146, 152 catch all exceptions when checking limit switch attributes; line 188 catches all when stopping motor; line 332 catches all when getting device status. Hardware controllers should catch specific exceptions."
+    },
+    {
+      "id": "H5",
+      "statement": "ACSMotorController.SetAxisPar has inconsistent behavior: deceleration maps to acceleration attribute (bug).",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 237-240: 'deceleration' parameter sets dp.acc attribute (same as acceleration), logging says 'mapped to ACC' but this is inconsistent and potentially wrong."
+    },
+    {
+      "id": "H6",
+      "statement": "ACSMotorController.GetAxisPar returns 0.0 for many parameters without warning, potentially hiding misconfiguration.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Lines 267-274 return hardcoded defaults (0.0, 1.0) for base_rate, backlash, step_per_unit, offset without logging warning that these parameters aren't supported."
+    },
+    {
+      "id": "H7",
+      "statement": "The import logic for log_method (lines 41-48) is fragile with multiple try-except blocks.",
+      "source": "self",
+      "outcome": "inconclusive",
+      "evidence_note": "Tries 3 import paths (SAXS.core..., core..., acs_logging). While defensive for deployment scenarios, could import wrong module. May be necessary given deployment constraints."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "ACSMotorController.SendToCtrl is a Long Method with multiple responsibilities",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [[283, 346]],
+      "symbol": "ACSMotorController.SendToCtrl",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 15 (radon rank C)",
+        "Parses command strings, validates axis numbers, checks axis existence",
+        "Handles 4 command types (status, enable, disable, home) with different logic",
+        "For 'status' command, builds multi-line report checking 8+ optional device attributes",
+        "Has nested try-except block for status gathering"
+      ],
+      "consequence": "Hard to maintain and test; changes to one command type risk breaking others; debugging is difficult due to intertwined logic.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "ACSMotorController.GetAxisPar is a Long Method with many parameter branches",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [[250, 281]],
+      "symbol": "ACSMotorController.GetAxisPar",
+      "evidence_bullets": [
+        "Cyclomatic complexity = 12 (radon rank C)",
+        "8+ branches for different parameter names (velocity, acceleration, deceleration, base_rate, backlash, step_per_unit, offset)",
+        "Velocity, acceleration, deceleration all map to dp.acc attribute",
+        "Returns hardcoded defaults (0.0, 1.0) for unsupported parameters",
+        "Falls back to superclass with try-except wrapper"
+      ],
+      "consequence": "Adding new parameters requires modifying this large method; hard to understand which parameters are actually supported; inconsistent mapping (3 parameters map to same attribute).",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "Overly broad exception handling in ACSMotorController methods",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [[146, 146], [152, 152], [188, 188], [332, 332]],
+      "symbol": null,
+      "evidence_bullets": [
+        "Line 146: 'except Exception as e:' when checking dp.faultFlagRL attribute",
+        "Line 152: 'except Exception as e:' when checking dp.faultFlagLL attribute",
+        "Line 188: 'except Exception as e:' in StopOne when setting position to stop motor",
+        "Line 332: 'except Exception as e:' in SendToCtrl when gathering device status",
+        "Catches all exceptions including KeyboardInterrupt, SystemExit, and unrelated bugs"
+      ],
+      "consequence": "Important errors (hardware communication failures, configuration issues) may be swallowed; debugging is harder without specific exception types; may mask serious problems in production.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F4",
+      "category": "inconsistent-parameter-mapping",
+      "smell_hint": null,
+      "title": "ACSMotorController.SetAxisPar maps deceleration to acceleration attribute",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [[237, 241]],
+      "symbol": "ACSMotorController.SetAxisPar",
+      "evidence_bullets": [
+        "Lines 237-240: 'deceleration' parameter sets dp.acc attribute",
+        "Same attribute as 'acceleration' parameter (lines 233-236)",
+        "Log message says 'mapped to ACC' but provides no explanation",
+        "Hardware may not support separate deceleration or this may be a bug"
+      ],
+      "consequence": "Setting deceleration actually modifies acceleration, potentially causing unsafe motor behavior; users expecting independent control of acceleration/deceleration will get wrong behavior.",
+      "initial_severity": "high",
+      "confidence": "high",
+      "hypothesis_ids": ["H5"]
+    },
+    {
+      "id": "F5",
+      "category": "hardcoded-parameter-defaults",
+      "smell_hint": null,
+      "title": "ACSMotorController.GetAxisPar returns hardcoded defaults for unsupported parameters",
+      "file": "playground/ksrs_saxs_copy/core/controllers/acs_motor_controller.py",
+      "line_ranges": [[267, 275]],
+      "symbol": "ACSMotorController.GetAxisPar",
+      "evidence_bullets": [
+        "Returns 0.0 for 'base_rate' (line 267)",
+        "Returns 0.0 for 'backlash' (line 269)",
+        "Returns 1.0 for 'step_per_unit' (line 271)",
+        "Returns 0.0 for 'offset' (line 273)",
+        "No warning or error that these parameters aren't supported by ACS hardware"
+      ],
+      "consequence": "Configuration errors may go undetected; Sardana may rely on correct values for these parameters for motion planning; users may think parameters are set correctly when they're actually using defaults.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H6"]
+    }
+  ],
+  "summary_note": "Controller has multiple Long Methods with high cyclomatic complexity, overly broad exception handling that could mask hardware errors, and inconsistent parameter mapping that could cause unsafe motor behavior."
+}

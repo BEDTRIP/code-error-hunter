@@ -1,0 +1,152 @@
+{
+  "task_id": "T-flask.cli",
+  "type": "module",
+  "status": "complete",
+  "interpretation": "The flask.cli module implements Flask's command-line interface with 1127 LOC and 39 functions. It handles application discovery, environment loading, and provides commands for running development servers, interactive shells, and route display. The brief highlighted high complexity functions (routes_command CC=18), security-sensitive eval usage, broad exception handling, and intensive coupling through private method access. The module serves as the main CLI entry point with significant responsibility for application lifecycle management and user interaction.",
+  "hypotheses_considered": [
+    {
+      "id": "H1",
+      "statement": "routes_command (CC=18) is a Long Method that mixes route collection, filtering, formatting, and table rendering logic.",
+      "source": "brief.metric_observations[3]",
+      "outcome": "confirmed",
+      "evidence_note": "Function (47 lines) does: 1) collect routes, 2) filter methods, 3) build table rows, 4) determine headers, 5) sort, 6) calculate column widths, 7) format table - mixing data collection, transformation, and presentation."
+    },
+    {
+      "id": "H2",
+      "statement": "eval(compile(f.read(), startup, \"exec\"), ctx) at line 1023 executes arbitrary code from user-controlled PYTHONSTARTUP file - security risk (B14).",
+      "source": "brief.structural_observations[3]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 1023 in shell_command() evaluates arbitrary Python code from file specified by PYTHONSTARTUP environment variable with no validation or sandboxing, running in app context."
+    },
+    {
+      "id": "H3",
+      "statement": "except Exception: at lines 650 and 956 catches all exceptions including KeyboardInterrupt and SystemExit - overly broad error handling (B4).",
+      "source": "brief.structural_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 650 catches all exceptions when listing commands (could swallow KeyboardInterrupt); line 956 catches all exceptions when loading app in run_command."
+    },
+    {
+      "id": "H4",
+      "statement": "current_app._get_current_object() at line 631 accesses private method _get_current_object() - Intensive Coupling (A7).",
+      "source": "brief.scout_observations[0]",
+      "outcome": "confirmed",
+      "evidence_note": "Line 631 accesses private method (starts with _) from current_app proxy object, coupling CLI to internal implementation details of flask.globals."
+    },
+    {
+      "id": "H5",
+      "statement": "is comparison with literal string \"adhoc\" at line 845 relies on CPython string interning - should use == (B6).",
+      "source": "brief.structural_observations[1]",
+      "outcome": "refuted",
+      "evidence_note": "Line 845 is inside a string literal error message ('When \"--cert\" is \"adhoc\"...'), not actual code. The actual comparison at line 833 uses cert == \"adhoc\"."
+    },
+    {
+      "id": "H6",
+      "statement": "FlaskGroup.__init__ (8 params) and run_command (10 params) have Long Parameter Lists (A2).",
+      "source": "brief.structural_observations[4]",
+      "outcome": "confirmed",
+      "evidence_note": "FlaskGroup.__init__ has 6 parameters + **extra; run_command has 10 parameters mapping to CLI options. Parameters could be grouped into config objects."
+    },
+    {
+      "id": "H7",
+      "statement": "find_app_by_string (CC=14) has high complexity due to AST parsing and validation - could be simplified or better structured.",
+      "source": "self",
+      "outcome": "confirmed",
+      "evidence_note": "Function (78 lines, CC=14) parses Python expressions using ast.parse, handles variable/function calls, validates arguments. Complex but somewhat justified for parsing user input."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "long-method",
+      "smell_hint": "A1",
+      "title": "routes_command mixes route processing and table formatting",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [[1061, 1108]],
+      "symbol": "routes_command",
+      "evidence_bullets": [
+        "Cyclomatic complexity 18 (radon rank C)",
+        "47 lines performing 7 distinct tasks: route collection, method filtering, row building, header determination, sorting, width calculation, table formatting",
+        "Mixes data processing (lines 1063-1085) with presentation logic (lines 1086-1108)"
+      ],
+      "consequence": "Hard to test individual components; changes to formatting logic require understanding of data collection; difficult to reuse route processing logic elsewhere.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H1"]
+    },
+    {
+      "id": "F2",
+      "category": "eval-on-untrusted-input",
+      "smell_hint": "B14",
+      "title": "shell_command executes arbitrary code from PYTHONSTARTUP file",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [[1023, 1023]],
+      "symbol": "shell_command",
+      "evidence_bullets": [
+        "eval(compile(f.read(), startup, \"exec\"), ctx) executes arbitrary Python code",
+        "File path from PYTHONSTARTUP environment variable (user-controlled)",
+        "No validation of file content or sandboxing",
+        "Runs in Flask application context with elevated privileges"
+      ],
+      "consequence": "Malicious PYTHONSTARTUP file could execute arbitrary code in Flask app context, potentially accessing sensitive data or modifying application state.",
+      "initial_severity": "critical",
+      "confidence": "high",
+      "hypothesis_ids": ["H2"]
+    },
+    {
+      "id": "F3",
+      "category": "broad-except",
+      "smell_hint": "B4",
+      "title": "Overly broad Exception catching in list_commands and run_command",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [[650, 650], [956, 956]],
+      "symbol": "FlaskGroup.list_commands, run_command",
+      "evidence_bullets": [
+        "Line 650: except Exception: catches all exceptions when loading app commands",
+        "Line 956: except Exception as e: catches all exceptions when loading app in run_command",
+        "Catches KeyboardInterrupt, SystemExit, and unrelated bugs",
+        "Intention is error reporting but swallows signals"
+      ],
+      "consequence": "Ctrl+C (KeyboardInterrupt) may not work as expected; SystemExit from subprocesses may be swallowed; debugging harder as unrelated exceptions are caught.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H3"]
+    },
+    {
+      "id": "F4",
+      "category": "intensive-coupling",
+      "smell_hint": "A7",
+      "title": "CLI accesses private method current_app._get_current_object()",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [[631, 631]],
+      "symbol": "FlaskGroup.get_command",
+      "evidence_bullets": [
+        "Line 631: current_app._get_current_object() accesses private method",
+        "Couples CLI to internal implementation of flask.globals.current_app proxy",
+        "Private method (starts with _) indicates implementation detail not part of public API"
+      ],
+      "consequence": "Changes to flask.globals implementation could break CLI; violates encapsulation; makes code harder to understand and maintain.",
+      "initial_severity": "medium",
+      "confidence": "high",
+      "hypothesis_ids": ["H4"]
+    },
+    {
+      "id": "F5",
+      "category": "long-parameter-list",
+      "smell_hint": "A2",
+      "title": "FlaskGroup.__init__ and run_command have lengthy parameter lists",
+      "file": "playground/flask/src/flask/cli.py",
+      "line_ranges": [[563, 571], [935, 945]],
+      "symbol": "FlaskGroup.__init__, run_command",
+      "evidence_bullets": [
+        "FlaskGroup.__init__: 6 parameters + **extra (total 7+) controlling CLI configuration",
+        "run_command: 10 parameters mapping to CLI options",
+        "Parameters could be grouped into configuration objects (e.g., RunConfig, CliConfig)"
+      ],
+      "consequence": "Hard to remember parameter order; difficult to add new options without breaking callers; testing requires many argument combinations.",
+      "initial_severity": "low",
+      "confidence": "high",
+      "hypothesis_ids": ["H6"]
+    }
+  ],
+  "summary_note": "Found 5 issues: 1 critical security risk (eval on untrusted input), 2 medium maintainability smells (long method, intensive coupling), and 2 lower-severity issues (broad exception handling, long parameter lists). The CLI module has significant complexity and security responsibilities."
+}

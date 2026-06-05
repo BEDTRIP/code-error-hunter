@@ -1,0 +1,146 @@
+{
+  "task_id": "T-flask.cli",
+  "task_type": "module",
+  "module": "flask.cli",
+  "modules": [],
+  "files": [
+    "playground/flask/src/flask/cli.py"
+  ],
+  "metric_observations": [
+    {
+      "kind": "high_loc",
+      "value": 1127,
+      "comparison": "> p90 (~682)",
+      "note": "Module is large by line count. Worth checking for Long Method / Large Class smells."
+    },
+    {
+      "kind": "high_max_cc",
+      "value": 18,
+      "comparison": ">= 15 (radon C+)",
+      "note": "At least one function has high cyclomatic complexity."
+    },
+    {
+      "kind": "many_high_cc_funcs",
+      "value": 5,
+      "comparison": ">= 3 high-CC functions",
+      "note": "Complexity is dispersed, not isolated to a single hot spot."
+    },
+    {
+      "kind": "high_top_cc_function",
+      "value": 18,
+      "comparison": "routes_command @ src/flask/cli.py:1061",
+      "note": "Likely Long Method candidate; start the investigation here."
+    }
+  ],
+  "graph_observations": [],
+  "structural_observations": [
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 650,
+      "snippet": "except Exception:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "is_for_literal",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 845,
+      "snippet": "'When \"--cert\" is \"adhoc\", \"--key\" is not used.', ctx, param",
+      "note": "`is` used with a literal — relies on CPython interning. Use `==`. See B6."
+    },
+    {
+      "kind": "broad_except",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 956,
+      "snippet": "except Exception as e:",
+      "note": "Catching Exception is broad — verify it's intentional. See B4."
+    },
+    {
+      "kind": "eval_or_exec",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1023,
+      "snippet": "eval(compile(f.read(), startup, \"exec\"), ctx)",
+      "note": "eval/exec — arbitrary code execution risk. See B14."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 563,
+      "snippet": "def __init__(",
+      "note": "8 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    },
+    {
+      "kind": "long_signature",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 935,
+      "snippet": "def run_command(",
+      "note": "10 parameters — long parameter list (Lanza/Marinescu A2). Consider grouping into a config object."
+    }
+  ],
+  "scout_observations": [
+    {
+      "kind": "intensive_coupling",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 631,
+      "snippet": "if not current_app or current_app._get_current_object() is not app:",
+      "note": "Accessing private method `_get_current_object()` from current_app (flask.globals) to compare object identity."
+    },
+    {
+      "kind": "long_method_candidate",
+      "smell_hint": "A1",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 1061,
+      "snippet": "def routes_command(sort: str, all_methods: bool) -> None:",
+      "note": "Function with CC=18 (per metric_observations) formats and displays route table; complex output logic could be extracted."
+    },
+    {
+      "kind": "private_state_management",
+      "smell_hint": "A7",
+      "file": "playground/flask/src/flask/cli.py",
+      "line": 331,
+      "snippet": "self._loaded_app: Flask | None = None",
+      "note": "Multiple private attributes (_loaded_app, _loaded_plugin_commands) track state; check for proper initialization/reset."
+    }
+  ],
+  "scout_queries": [
+    {
+      "smell_hint": "A7",
+      "pattern": "\\._[a-z]\\w+",
+      "hits": 10
+    },
+    {
+      "smell_hint": "B9",
+      "pattern": "async\\s+def",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B11",
+      "pattern": "open\\(",
+      "hits": 1
+    },
+    {
+      "smell_hint": "B15",
+      "pattern": "(?i)(api[_-]?key|secret|token|passwd|password|bearer)\\s*=\\s*[\"']",
+      "hits": 0
+    },
+    {
+      "smell_hint": "B24",
+      "pattern": "@(?:functools\\.)?lru_cache\\s*\\(\\s*(?:maxsize\\s*=\\s*None\\s*)?\\)",
+      "hits": 0
+    },
+    {
+      "smell_hint": "A5",
+      "pattern": "self\\.\\w+\\.\\w+\\.\\w+",
+      "hits": 0
+    }
+  ],
+  "investigation_brief": "`flask.cli` is a large CLI module (1127 LOC) with multiple high-CC functions including `routes_command` (CC=18). Seed observations show `eval` usage (B14), broad exception handling (B4), and long parameter lists (A2). Scout found intensive coupling (A7) with access to `current_app._get_current_object()` for context management, and multiple private attributes tracking CLI state. The `routes_command` is a Long Method candidate with complex table formatting logic. As a CLI module, check whether the `eval` at line 1023 is safe from user input and whether error handling adequately reports CLI failures.",
+  "open_questions": [
+    "scout_observations[0] shows `current_app._get_current_object()` at line 631 — why does CLI need to compare object identity, and could a public API like `is_active(app)` be provided?",
+    "scout_observations[1] flags `routes_command` (CC=18) — could the table formatting logic be extracted to a `_format_route_table` helper?",
+    "Seed shows `eval(compile(f.read(), startup, \"exec\"), ctx)` at line 1023 — is user-controlled `startup` file validated, and what sandboxing exists?",
+    "scout_observations[2] notes private attributes `_loaded_app`, `_loaded_plugin_commands` — are these properly reset between CLI invocations, especially in testing?",
+    "Seed shows `except Exception:` at lines 650 and 956 — what CLI error scenarios justify catching all exceptions, and are errors properly reported to users?"
+  ]
+}
